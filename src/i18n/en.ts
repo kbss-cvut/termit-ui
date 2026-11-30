@@ -1090,8 +1090,10 @@ const en = {
     "error.annotation.term.unsupportedLanguage":
       "Text analysis service does not support the language of this term's definition.",
 
-    "error.customAttribute.conflict":
+    "error.customAttribute.conflict.domainRange":
       "A custom attribute with the same identifier already exists with a different {property, select, domain {domain} range {range} other {value of {property}}}.",
+    "error.customAttribute.conflict.label":
+      'A custom attribute wit label "{label}" already exists.',
 
     "history.label": "Change history",
     "history.loading": "Loading history...",

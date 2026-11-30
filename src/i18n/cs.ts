@@ -1097,8 +1097,10 @@ const cs = {
     "error.annotation.term.unsupportedLanguage":
       "Služba textové analýza nepodporuje jazyk definice pojmu.",
 
-    "error.customAttribute.conflict":
+    "error.customAttribute.conflict.domainRange":
       "Vlastní atribut se shodným identifikátorem již existuje s {property, select, domain {odlišnou doménou} range {odlišným oborem hodnot} other {odlišnou hodnotou atributu {property}}}.",
+    "error.customAttribute.conflict.label":
+      'Vlastní atribut s názvem "{label}" již existuje.',
 
     "history.label": "Historie změn",
     "history.loading": "Načítám historii...",
