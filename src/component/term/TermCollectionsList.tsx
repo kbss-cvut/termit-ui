@@ -9,7 +9,7 @@ import {
 } from "../../action/AsyncCollectionActions";
 import { useI18n } from "../hook/useI18n";
 // @ts-ignore
-import { List } from "reactstrap";
+import { FormGroup, List } from "reactstrap";
 import { CollectionLink } from "../collection/CollectionLink";
 import BadgeButton from "../misc/BadgeButton";
 import { FaPlus } from "react-icons/fa6";
@@ -22,6 +22,9 @@ import If from "../misc/If";
 import AsyncActionStatus from "../../action/AsyncActionStatus";
 import { isVocabularyActionAuthorized } from "../vocabulary/authorization/IfVocabularyActionAuthorized";
 import AccessLevel from "../../model/acl/AccessLevel";
+import { Link } from "react-router-dom";
+import Routes from "../../util/Routes";
+import { Routing, Vocabularies } from "../../util/Routing";
 
 const TERM_COLLECTIONS_LIST_PROMSIE_AREA = "TERM_COLLECTIONS_LIST_PROMSIE_AREA";
 
@@ -126,12 +129,25 @@ export const TermCollectionsList: FunctionComponent<{
           confirmKey={"collection.members.add"}
           confirmDisabled={selectedCollection == null}
         >
-          <CollectionSelect
-            vocabulary={vocabulary}
-            value={selectedCollection}
-            setValue={setSelectedCollection}
-            exclude={collections}
-          />
+          <FormGroup>
+            <div className="d-flex justify-content-end">
+              <Link
+                to={Routing.getTransitionPath(
+                  Routes.createVocabularyCollection,
+                  Vocabularies.getVocabularyRoutingOptions(vocabulary)
+                )}
+                className="btn btn-primary btn-sm align-self-end mb-1"
+              >
+                {i18n("collection.create")}
+              </Link>
+            </div>
+            <CollectionSelect
+              vocabulary={vocabulary}
+              value={selectedCollection}
+              setValue={setSelectedCollection}
+              exclude={collections}
+            />
+          </FormGroup>
         </ConfirmCancelDialog>
       </If>
     </>
