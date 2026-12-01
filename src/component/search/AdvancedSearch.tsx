@@ -71,6 +71,12 @@ const AdvancedSearch: React.FC = () => {
     Object.keys(facetParams).length > 0
   );
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(() => {
+    return Math.min(
+      Number(BrowserStorage.get(Constants.STORAGE_TABLE_PAGE_SIZE_KEY)) || 20,
+      Constants.MAX_PAGE_SIZE
+    );
+  });
   const [results, setResults] = useState<ResultPage<SearchResult> | null>(null);
 
   React.useEffect(() => {
@@ -81,13 +87,6 @@ const AdvancedSearch: React.FC = () => {
     () => customAttributes.filter((a) => a.domainIri === VocabularyUtils.TERM),
     [customAttributes]
   );
-
-  const pageSize = useMemo(() => {
-    return Math.min(
-      Number(BrowserStorage.get(Constants.STORAGE_TABLE_PAGE_SIZE_KEY)) || 20,
-      Constants.MAX_PAGE_SIZE
-    );
-  }, []);
 
   const toggleFacet = (key: FacetKey) => {
     const iri = FACET_PARAM_MAP[key];
@@ -139,7 +138,8 @@ const AdvancedSearch: React.FC = () => {
       lang: string,
       target: SearchTarget,
       params: { [key: string]: SearchParam },
-      pageNo: number
+      pageNo: number,
+      size: number = pageSize
     ) => {
       const facetParams = advancedOpen ? aggregateSearchParams(params) : [];
       const searchParams = [...facetParams, ...buildTypeParam(target)];
@@ -153,7 +153,7 @@ const AdvancedSearch: React.FC = () => {
         dispatch(
           executeAdvancedSearch(query, lang, searchParams, {
             page: pageNo,
-            size: pageSize,
+            size,
           })
         ),
         "unified-search"
@@ -291,6 +291,16 @@ const AdvancedSearch: React.FC = () => {
     }
   };
 
+  const onPageSizeChange = useCallback(
+    (newPageSize: number) => {
+      setPage(0);
+      setPageSize(newPageSize);
+      debouncedSearch.cancel();
+      runSearch(searchString, language, target, facetParams, 0, newPageSize);
+    },
+    [runSearch, debouncedSearch, searchString, language, target, facetParams]
+  );
+
   const toggleAdvanced = () => {
     const willBeOpen = !advancedOpen;
     setAdvancedOpen(willBeOpen);
@@ -359,6 +369,7 @@ const AdvancedSearch: React.FC = () => {
         page={page}
         pageSize={pageSize}
         onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
         noFts={searchString.trim().length === 0}
       />
     </div>
