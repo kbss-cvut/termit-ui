@@ -89,7 +89,7 @@ interface AdvancedSearchFacetsProps {
   onFacetChange: (value: SearchParam, debounce?: boolean) => void;
   toggleFacet: (key: FacetKey) => void;
   onCustomAttributeToggle: (att: RdfProperty) => void;
-  onReset: () => void;
+  onClear: () => void;
 }
 
 const AdvancedSearchFacets: React.FC<AdvancedSearchFacetsProps> = ({
@@ -100,7 +100,7 @@ const AdvancedSearchFacets: React.FC<AdvancedSearchFacetsProps> = ({
   onFacetChange,
   toggleFacet,
   onCustomAttributeToggle,
-  onReset,
+  onClear,
 }) => {
   const { i18n } = useI18n();
 
@@ -145,9 +145,9 @@ const AdvancedSearchFacets: React.FC<AdvancedSearchFacetsProps> = ({
                 color="link"
                 size="sm"
                 style={{ marginLeft: "auto" }}
-                onClick={onReset}
+                onClick={onClear}
               >
-                {i18n("search.advanced.reset")}
+                {i18n("search.advanced.clear")}
               </Button>
               <div className="w-100" />
               {termAttributes.map((att) => {
