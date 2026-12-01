@@ -1,15 +1,14 @@
 import * as React from "react";
-import { ChangeEvent } from "react";
 import {
   Pagination as BootstrapPagination,
   PaginationItem,
   PaginationLink,
 } from "reactstrap";
-import Select from "../Select";
 import Constants from "../../../util/Constants";
 import { useI18n } from "../../hook/useI18n";
 import BrowserStorage from "../../../util/BrowserStorage";
 import "./Pagination.scss";
+import { PageSizeSelector } from "./PageSizeSelector";
 
 interface PaginationTableState {
   pagination: {
@@ -89,7 +88,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   table,
   allowSizeChange = false,
 }) => {
-  const { i18n, formatMessage } = useI18n();
+  const { i18n } = useI18n();
 
   const pageIndex: number = table.getState().pagination.pageIndex;
   const pageSize: number = table.getState().pagination.pageSize;
@@ -105,12 +104,6 @@ export const Pagination: React.FC<PaginationProps> = ({
       table.setPageSize(Number(savedPageSize));
     }
   }, [table]);
-
-  const onPageSizeSelect = (e: ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    BrowserStorage.set(Constants.STORAGE_TABLE_PAGE_SIZE_KEY, value);
-    table.setPageSize(Number(value));
-  };
 
   const paginationRange = getPaginationRange(pageCount, pageIndex + 1);
   const items: React.ReactElement[] = paginationRange.map((page, idx) =>
@@ -163,21 +156,10 @@ export const Pagination: React.FC<PaginationProps> = ({
         </BootstrapPagination>
       )}
       {allowSizeChange && (
-        <div className="page-size-select">
-          <Select value={pageSize.toString()} onChange={onPageSizeSelect}>
-            {PAGE_SIZES.map((s) => (
-              <option key={s} value={s}>
-                {formatMessage("table.paging.pageSize.select", { pageSize: s })}
-              </option>
-            ))}
-            <option
-              key={Constants.MAX_PAGE_SIZE}
-              value={Constants.MAX_PAGE_SIZE}
-            >
-              {i18n("table.paging.pageSize.select.all")}
-            </option>
-          </Select>
-        </div>
+        <PageSizeSelector
+          pageSize={pageSize}
+          onPageSizeSelect={table.setPageSize}
+        />
       )}
     </>
   );
