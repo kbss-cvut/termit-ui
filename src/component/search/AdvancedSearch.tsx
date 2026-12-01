@@ -32,10 +32,10 @@ import { createTermNonTerminalStateMatcher } from "../term/TermTreeSelectHelper"
 import "./label/Search.scss";
 import AdvancedSearchInputCard from "./AdvancedSearchInputCard";
 import AdvancedSearchFacets, {
-  FACET_KEYS,
   FACET_PARAM_MAP,
+  FACET_PROPERTY_MAP,
   FacetKey,
-  VisibleFacets,
+  isFacetActive,
 } from "./AdvancedSearchFacets";
 import AdvancedSearchResults from "./AdvancedSearchResults";
 import BrowserStorage from "../../util/BrowserStorage";
@@ -47,15 +47,6 @@ function mapIndexedLanguages(languages?: string[]): Language[] {
     .map(getLanguageByShortCode)
     .filter((l): l is Language => !!l);
 }
-
-const EMPTY_FACETS: Readonly<VisibleFacets> = Object.freeze({
-  vocabulary: false,
-  type: false,
-  state: false,
-  notation: false,
-  example: false,
-  relationshipAnnotation: false,
-});
 
 const AdvancedSearch: React.FC = () => {
   const { i18n, locale } = useI18n();
@@ -83,10 +74,6 @@ const AdvancedSearch: React.FC = () => {
   const [page, setPage] = useState(0);
   const [results, setResults] = useState<ResultPage<SearchResult> | null>(null);
 
-  const [visibleFacets, setVisibleFacets] = useState<VisibleFacets>({
-    ...EMPTY_FACETS,
-  });
-
   React.useEffect(() => {
     dispatch(getCustomAttributes());
   }, [dispatch]);
@@ -104,7 +91,23 @@ const AdvancedSearch: React.FC = () => {
   }, []);
 
   const toggleFacet = (key: FacetKey) => {
-    setVisibleFacets((prev) => ({ ...prev, [key]: !prev[key] }));
+    const iri = FACET_PARAM_MAP[key];
+    if (isFacetActive(key, facetParams)) {
+      const next = { ...facetParams };
+      delete next[iri];
+      dispatch(updateSearchFilter({ facetParams: next }));
+      setPage(0);
+      debouncedSearch.cancel();
+      runSearch(searchString, language, target, next, 0);
+    } else {
+      const { property, matchType } = FACET_PROPERTY_MAP[key];
+      const next = {
+        ...facetParams,
+        [iri]: createSearchParam(property, undefined, matchType),
+      };
+      dispatch(updateSearchFilter({ facetParams: next }));
+      setPage(0);
+    }
   };
 
   // Build the rdf:type filter param for the given search target
@@ -263,36 +266,7 @@ const AdvancedSearch: React.FC = () => {
     [debouncedSearch, dispatch, language, runSearch, searchString, target]
   );
 
-  // Clear facet params when facets are toggled off
-  React.useEffect(() => {
-    let changed = false;
-    const nextParams = { ...facetParams };
-    FACET_KEYS.forEach((k) => {
-      if (!visibleFacets[k]) {
-        const iri = FACET_PARAM_MAP[k];
-        if (nextParams[iri]) {
-          delete nextParams[iri];
-          changed = true;
-        }
-      }
-    });
-    if (changed) {
-      refreshSearch(nextParams);
-    }
-  }, [
-    dispatch,
-    facetParams,
-    visibleFacets,
-    debouncedSearch,
-    runSearch,
-    searchString,
-    language,
-    target,
-    refreshSearch,
-  ]);
-
   const resetFacet = () => {
-    setVisibleFacets({ ...EMPTY_FACETS });
     refreshSearch({});
   };
 
@@ -368,7 +342,6 @@ const AdvancedSearch: React.FC = () => {
         <AdvancedSearchFacets
           isOpen={advancedOpen}
           facetParams={facetParams}
-          visibleFacets={visibleFacets}
           termAttributes={termAttributes}
           shortLocale={shortLocale}
           onFacetChange={onFacetChange}
