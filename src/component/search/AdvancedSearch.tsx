@@ -11,7 +11,6 @@ import VocabularyUtils from "../../util/VocabularyUtils";
 import Constants from "../../util/Constants";
 import {
   executeAdvancedSearch,
-  resetSearchFilter,
   updateSearchFilter,
 } from "../../action/SearchActions";
 import { trackPromise } from "react-promise-tracker";
@@ -222,11 +221,11 @@ const AdvancedSearch: React.FC = () => {
     runSearch(searchString, language, target, fp, 0);
   };
 
-  const resetSearch = () => {
-    dispatch(resetSearchFilter());
+  const resetFtsSearch = () => {
+    dispatch(updateSearchFilter({ searchString: "" }));
     setPage(0);
-    setResults(null);
     debouncedSearch.cancel();
+    runSearch("", language, target, facetParams, 0);
   };
 
   const onPageChange = (newPage: number) => {
@@ -334,7 +333,7 @@ const AdvancedSearch: React.FC = () => {
             onSearchKeyPress={onSearchKeyPress}
             onLanguageChange={onLanguageChange}
             onTargetChange={onTargetChange}
-            resetSearch={resetSearch}
+            resetSearch={resetFtsSearch}
             toggleAdvanced={toggleAdvanced}
           />
         </CardBody>
