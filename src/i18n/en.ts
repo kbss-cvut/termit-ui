@@ -892,6 +892,7 @@ const en = {
     "search.target.vocabularies": "Vocabularies",
     "search.advanced.show": "Show advanced filters",
     "search.advanced.hide": "Hide advanced filters",
+    "search.advanced.clear": "Clear filters",
     "search.help": "Enter a search query above to start searching.",
     "search.no-value": "No value",
     "search.no-value.checkbox.hint":

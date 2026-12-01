@@ -266,8 +266,10 @@ const AdvancedSearch: React.FC = () => {
     [debouncedSearch, dispatch, language, runSearch, searchString, target]
   );
 
-  const resetFacet = () => {
-    refreshSearch({});
+  const clearFacets = () => {
+    const cleared = { ...facetParams };
+    Object.values(cleared).forEach((param) => (param.value = []));
+    refreshSearch(cleared);
   };
 
   const onCustomAttributeToggle = (att: RdfProperty) => {
@@ -347,7 +349,7 @@ const AdvancedSearch: React.FC = () => {
           onFacetChange={onFacetChange}
           toggleFacet={toggleFacet}
           onCustomAttributeToggle={onCustomAttributeToggle}
-          onReset={resetFacet}
+          onClear={clearFacets}
         />
       )}
 

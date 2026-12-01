@@ -863,6 +863,7 @@ const de = {
     "search.target.vocabularies": "Vokabulare",
     "search.advanced.show": "Erweiterte Filter anzeigen",
     "search.advanced.hide": "Erweiterte Filter ausblenden",
+    "search.advanced.clear": "Filter löschen",
     "search.help":
       "Geben Sie oben einen Suchbegriff ein, um die Suche zu starten.",
     "search.no-value": "Kein Wert",
