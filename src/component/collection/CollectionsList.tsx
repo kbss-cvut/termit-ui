@@ -20,7 +20,7 @@ import { useDispatch } from "react-redux";
 import { loadSkosCollections } from "../../action/AsyncCollectionActions";
 import VocabularyUtils from "../../util/VocabularyUtils";
 import "./CollectionsList.scss";
-import { INITIAL_PAGINATION } from "../../util/UISettingsUtil";
+import { getInitialPagination } from "../../util/UISettingsUtil";
 import { OrderedCollectionIcon } from "./OrderedCollectionIcon";
 import { CollectionLink } from "./CollectionLink";
 import If from "../misc/If";
@@ -55,21 +55,22 @@ export const CollectionsList: FunctionComponent<CollectionsListProps> = ({
   const collectionsPage = useAppSelector((state) => state.skosCollections);
   const totalCount = collectionsPage?.totalCount;
 
-  const [pagination, setPagination] =
-    useState<PaginationState>(INITIAL_PAGINATION);
+  const [pagination, setPagination] = useState<PaginationState>(
+    getInitialPagination()
+  );
 
   const [searchValue, setSearchValue] = useState<string>("");
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>("");
 
   // Reset pagination when vocabulary changes
   useEffect(() => {
-    setPagination(INITIAL_PAGINATION);
+    setPagination(getInitialPagination());
     setSearchValue("");
     setDebouncedSearchValue("");
   }, [vocabulary.iri]);
 
   const loadCollections = useCallback(
-    (searchString) => {
+    (searchString: string) => {
       const controller = new AbortController();
       const vocabularyIri = VocabularyUtils.create(vocabulary.iri);
       trackPromise(
@@ -96,21 +97,8 @@ export const CollectionsList: FunctionComponent<CollectionsListProps> = ({
   );
 
   useEffect(() => {
-    // vocabulary IRI changed
-    loadCollections("");
-  }, [loadCollections, vocabulary.iri]);
-
-  useEffect(() => {
-    // page or search value changed
-    loadCollections(debouncedSearchValue);
-  }, [loadCollections, debouncedSearchValue, pagination, shortLocale]);
-
-  useEffect(() => {
-    // page not loaded
-    if (collectionsPage == null) {
-      loadCollections(debouncedSearchValue);
-    }
-  }, [loadCollections, collectionsPage, debouncedSearchValue]);
+    return loadCollections(debouncedSearchValue);
+  }, [loadCollections, debouncedSearchValue]);
 
   const columns = useMemo<ColumnDef<SkosCollection>[]>(
     () => [

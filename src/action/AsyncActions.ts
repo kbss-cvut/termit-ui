@@ -106,7 +106,7 @@ import { SkosCollection } from "../model/Collection";
  * Stores pending promises with requests the backend, mostly calls to get labels or TermInfo, where it happens that
  * multiple requests to get the same resource are send almost simultaneously. This allows reusing the same promise.
  */
-const pendingRequests: { [key: string]: Promise<any> } = {};
+export const pendingRequests: { [key: string]: Promise<any> } = {};
 
 /**
  * @returns true if there is a pending action that has not been aborted
