@@ -41,7 +41,7 @@ import { publishMessage } from "../../../action/SyncActions";
 import Message from "../../../model/Message";
 import MessageType from "../../../model/MessageType";
 import HelpIcon from "../../misc/HelpIcon";
-import { INITIAL_PAGINATION } from "../../../util/UISettingsUtil";
+import { getInitialPagination } from "../../../util/UISettingsUtil";
 
 export interface CustomAttributeRemoveDialogProps {
   /**
@@ -147,8 +147,9 @@ const CustomAttributeRemoveDialog: React.FC<
   const dispatch: ThunkDispatch = useDispatch();
   const [usageStatements, setUsageStatements] = useState<RdfStatement[]>([]);
   const [totalStatements, setTotalStatements] = useState<number>(0);
-  const [pagination, setPagination] =
-    useState<PaginationState>(INITIAL_PAGINATION);
+  const [pagination, setPagination] = useState<PaginationState>(
+    getInitialPagination()
+  );
   const [doRemoveUsages, setDoRemoveUsages] = useState(true);
   const [confirmationAttributeName, setConfirmationAttributeName] =
     useState("");
@@ -188,7 +189,7 @@ const CustomAttributeRemoveDialog: React.FC<
   useEffect(() => {
     setDoRemoveUsages(true);
     setConfirmationAttributeName("");
-    setPagination(INITIAL_PAGINATION);
+    setPagination(getInitialPagination());
   }, [customAttribute, attributeIri]);
 
   useEffect(() => {

@@ -29,9 +29,11 @@ export function getInitialPageSize() {
 }
 
 /**
- * Initial table/content pagination with user's preferences for page size
+ * Gets initial table/content pagination with user's preferences for page size.
  */
-export const INITIAL_PAGINATION = Object.freeze({
-  pageSize: getInitialPageSize(),
-  pageIndex: 0,
-});
+export function getInitialPagination() {
+  return {
+    pageSize: getInitialPageSize(),
+    pageIndex: 0,
+  };
+}

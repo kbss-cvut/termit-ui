@@ -27,7 +27,7 @@ import Table from "../misc/table/Table";
 import RdfValueNode, { IriType } from "../misc/RdfValueNode";
 import { useI18n } from "../hook/useI18n";
 import "./TermRemoveDialog.scss";
-import { INITIAL_PAGINATION } from "../../util/UISettingsUtil";
+import { getInitialPagination } from "../../util/UISettingsUtil";
 
 export interface TermRemoveDialogProps {
   /** Whether the dialog is visible. */
@@ -164,8 +164,9 @@ const TermRemoveDialog: React.FC<TermRemoveDialogProps> = ({
   const dispatch: ThunkDispatch = useDispatch();
   const [references, setReferences] = useState<RdfStatement[]>([]);
   const [totalReferences, setTotalReferences] = useState(0);
-  const [pagination, setPagination] =
-    useState<PaginationState>(INITIAL_PAGINATION);
+  const [pagination, setPagination] = useState<PaginationState>(
+    getInitialPagination()
+  );
   const [subTermsStrategy, setSubTermsStrategy] =
     useState<SubTermRemovalStrategy>(DEFAULT_STRATEGY_OPTION);
   const [removeOccurrences, setRemoveOccurrences] = useState(false);
@@ -176,7 +177,7 @@ const TermRemoveDialog: React.FC<TermRemoveDialogProps> = ({
   useEffect(() => {
     setReferences([]);
     setTotalReferences(0);
-    setPagination(INITIAL_PAGINATION);
+    setPagination(getInitialPagination());
     setSubTermsStrategy(DEFAULT_STRATEGY_OPTION);
     setRemoveOccurrences(false);
     setRemoveRelationships(false);
