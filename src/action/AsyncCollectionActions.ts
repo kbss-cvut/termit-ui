@@ -26,7 +26,7 @@ import {
 } from "../model/Collection";
 import { ErrorData } from "../model/ErrorInfo";
 import { EMPTY_PAGE, ResultPage } from "../model/ResultPage";
-import { AxiosResponse } from "axios";
+import { AxiosResponse, isCancel } from "axios";
 import Term from "../model/Term";
 import { selectMultilingualCustomAttributeIris } from "../store/StateSelectors";
 import { recompactMultilingualCustomAttributeValues } from "../model/MultilingualString";
@@ -125,9 +125,12 @@ export function loadSkosCollections(
             dispatch(asyncActionSuccessWithPayload(action, page))
           );
       })
-      .catch((error: ErrorData) =>
-        asyncActionFailureWithMessage(error, action, dispatch)
-      );
+      .catch((error: ErrorData) => {
+        if (isCancel(error)) {
+          return dispatch(asyncActionFailure(action, error));
+        }
+        return asyncActionFailureWithMessage(error, action, dispatch);
+      });
   };
 }
 

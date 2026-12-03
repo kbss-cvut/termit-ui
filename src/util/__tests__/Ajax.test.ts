@@ -17,6 +17,7 @@ import {
   AxiosInstance,
   AxiosRequestConfig,
   AxiosResponse,
+  CanceledError,
 } from "axios";
 import { ErrorData } from "../../model/ErrorInfo";
 import SecurityUtils from "../SecurityUtils";
@@ -137,6 +138,13 @@ describe("Ajax", () => {
         expect(data.status).toEqual(Constants.STATUS_FORBIDDEN);
         expect(data.messageId).toEqual("auth.action.unauthorized");
       });
+    });
+
+    it("rejects cancellations without converting them to connection errors", async () => {
+      const error = new CanceledError("canceled");
+      mock.onGet("/users/current").reply(() => Promise.reject(error));
+
+      await expect(sut.get("/users/current")).rejects.toBe(error);
     });
 
     it("returns connection error object when network error occurs", () => {
