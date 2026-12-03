@@ -17,6 +17,7 @@ import {
   AxiosInstance,
   AxiosRequestConfig,
   AxiosResponse,
+  CanceledError,
 } from "axios";
 import { ErrorData } from "../../model/ErrorInfo";
 import SecurityUtils from "../SecurityUtils";
@@ -39,6 +40,8 @@ describe("Ajax", () => {
   const jwt = "12345";
 
   let headers: AxiosHeaders;
+
+  const methods = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"];
 
   beforeEach(() => {
     mock.reset();
@@ -135,6 +138,13 @@ describe("Ajax", () => {
         expect(data.status).toEqual(Constants.STATUS_FORBIDDEN);
         expect(data.messageId).toEqual("auth.action.unauthorized");
       });
+    });
+
+    it("rejects cancellations without converting them to connection errors", async () => {
+      const error = new CanceledError("canceled");
+      mock.onGet("/users/current").reply(() => Promise.reject(error));
+
+      await expect(sut.get("/users/current")).rejects.toBe(error);
     });
 
     it("returns connection error object when network error occurs", () => {
@@ -429,7 +439,7 @@ describe("Ajax", () => {
           expect(resp.headers).toEqual(headers);
         })
         .catch(() => {
-          fail("Should not have been called.");
+          expect.fail("Should not have been called.");
         });
     });
   });
@@ -447,9 +457,54 @@ describe("Ajax", () => {
           expect(spy.mock.calls.length).toEqual(1);
           const reqConfig = spy.mock.calls[0][1];
           expect(reqConfig).toBeDefined();
-          expect(reqConfig!.params.namespace).toEqual(namespace);
+          expect(reqConfig!.params).toEqual({ namespace });
         });
     });
+  });
+
+  describe("excludeCredentials", () => {
+    const captureRequest = async (send: () => Promise<unknown>) => {
+      let captured: AxiosRequestConfig | undefined;
+      mock.onAny().reply((config: AxiosRequestConfig) => {
+        captured = config;
+        return [201, {}, headers];
+      });
+      await send();
+      return captured!;
+    };
+
+    beforeEach(() => {
+      SecurityUtils.loadToken = vi.fn().mockReturnValue(jwt);
+    });
+
+    it.each(methods)(
+      "does not set Authorization header nor withCredentials on %s when credentials are excluded",
+      async (method) => {
+        const config = await captureRequest(() =>
+          sut[method.toLowerCase()]("/path", params({}).excludeCredentials())
+        );
+
+        expect(
+          (config.headers as AxiosHeaders).getAuthorization()
+        ).toBeNullable();
+        expect(config.withCredentials).toBeFalsy();
+        expect(SecurityUtils.loadToken).not.toHaveBeenCalled();
+      }
+    );
+
+    it.each(methods)(
+      "sets Authorization header and withCredentials on %s when credentials are not excluded",
+      async (method) => {
+        const config = await captureRequest(() =>
+          sut[method.toLowerCase()]("/path", params({}))
+        );
+
+        expect((config.headers as AxiosHeaders).getAuthorization()).toContain(
+          jwt
+        );
+        expect(config.withCredentials).toBe(true);
+      }
+    );
   });
 });
 

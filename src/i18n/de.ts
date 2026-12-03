@@ -22,6 +22,7 @@ const de = {
     time: "Uhrzeit",
     close: "Schließen",
     copy: "Kopieren",
+    filters: "Filter",
     "copy.success": "Kopiert!",
     "basic-information": "Grundlegende Informationen",
     "created-info": "Erstellt von {author} am {date}",
@@ -249,6 +250,8 @@ const de = {
       "Die Bezeichnung der Benutzergruppe darf nicht leer sein.",
     "administration.groups.members": "Gruppenmitglieder",
     "administration.customization.title": "Anpassung",
+    "administration.customization.customAttribute":
+      "Benutzerdefinierte Attribut",
     "administration.customization.customAttributes.title":
       "Benutzerdefinierte Attribute",
     "administration.customization.customAttributes.domain": "Domain",
@@ -264,6 +267,64 @@ const de = {
       "Anwendbar auf Beziehungseigenschaften",
     "administration.customization.customAttributes.annotatedRelationships.help":
       "Wählen Sie aus, welche Term-Beziehungseigenschaften dieses benutzerdefinierte Attribut annotieren kann. Gilt nur, wenn die Domäne 'Term-Beziehung' ist.",
+    "administration.customization.customAttributes.removal.description":
+      'Sind Sie sicher, dass Sie das benutzerdefinierte Attribut "{label}" dauerhaft entfernen möchten?',
+    "administration.customization.customAttributes.removal.removeUsages":
+      "Alle Verwendungen des benutzerdefinierten Attributs entfernen.",
+    "administration.customization.customAttributes.removal.removeUsages.tooltip":
+      "Wenn Sie sich entscheiden, die Verwendungen nicht zu entfernen, bleibt der Attributwert in den Daten erhalten (verfügbar und editierbar unter „Weitere attribute“).",
+    "administration.customization.customAttributes.removal.confirm":
+      "Um das Löschen des benutzerdefinierten Attributs und all seiner Verwendungen zu bestätigen, geben Sie den Attributnamen ein",
+    "administration.customization.customAttributes.migrate.iri.title":
+      "Identifikator eines benutzerdefinierten Attributs ändern",
+    "administration.customization.customAttributes.migrate.iri.confirmLabel":
+      "Geben Sie zur Bestätigung den Namen des benutzerdefinierten Attributs ein",
+
+    "administration.customization.customAttributes.symmetric": "Symmetrisch",
+    "administration.customization.customAttributes.symmetric.tooltip":
+      "Das Attribut ist symmetrisch.",
+    "administration.customization.customAttributes.symmetric.help":
+      "Für ein symmetrisches Attribut gilt, dass wenn Sie sie in eine Richtung setzen, sie automatisch in die Gegensrichtung angewendet wird.",
+
+    "administration.customization.customAttributes.profile.import.title":
+      "Profil importieren",
+    "administration.customization.customAttributes.profile.import.heading":
+      "Profil benutzerdefinierter Attribute importieren",
+    "administration.customization.customAttributes.profile.import.description":
+      "Importieren Sie ein Profil benutzerdefinierter Attribute aus einer Datei oder über seine URI. Die im Profil enthaltenen benutzerdefinierten Attribute werden zu dieser TermIt-Instanz hinzugefügt.",
+    "administration.customization.customAttributes.profile.import.url.label":
+      "Profil-URI",
+    "administration.customization.customAttributes.profile.import.url.hint":
+      "Geben Sie die direkte URI des Profils ein. Das Profil wird automatisch heruntergeladen.",
+    "administration.customization.customAttributes.profile.import.selectProfile":
+      "Kein Profil ausgewählt",
+    "administration.customization.customAttributes.profile.import.downloadFailed":
+      "Das Profil konnte nicht von der angegebenen URI heruntergeladen werden",
+    "administration.customization.customAttributes.profile.import.invalidProfile":
+      "Ungültiges Profil",
+    "administration.customization.customAttributes.profile.import.loading":
+      "Profil wird geladen...",
+    "administration.customization.customAttributes.profile.import.attributes":
+      "Die folgenden benutzerdefinierten Attribute werden importiert:",
+    "administration.customization.customAttributes.profile.import.success":
+      "Profil wurde erfolgreich importiert.",
+    "administration.customization.customAttributes.profile.import.tabs.uri":
+      "URI",
+    "administration.customization.customAttributes.profile.import.tabs.file":
+      "Datei",
+
+    "administration.customization.customAttributes.profile.export.title":
+      "Profil exportieren",
+    "administration.customization.customAttributes.profile.export.heading":
+      "Profil benutzerdefinierter Attribute exportieren",
+    "administration.customization.customAttributes.profile.export.description":
+      "Geben Sie den Namen und die Beschreibung des zu exportierenden Profils ein und wählen Sie die benutzerdefinierten Attribute aus, die das Profil enthalten soll.",
+    "administration.customization.customAttributes.profile.export.description2":
+      "Name und Beschreibung des Profils werden den Administratoren vor dem Import angezeigt. Sie können das exportierte Profil als Datei weitergeben oder, falls es online veröffentlicht ist, über seine URI.",
+    "administration.customization.customAttributes.profile.name": "Profilname",
+    "administration.customization.customAttributes.profile.description":
+      "Profilbeschreibung",
+
     "asset.link.tooltip": "Details zu diesem Asset anzeigen",
     "asset.iri": "Kennung",
     "asset.create.iri.help":
@@ -280,6 +341,46 @@ const de = {
     "asset.modify.dialog.title": 'Ändern Sie {type} "{label}"',
     "asset.remove.dialog.text":
       'Sind Sie sicher, dass Sie {type} "{label}" entfernen möchten?',
+
+    "asset.migrate.iri.label": "Ändern Identifikator",
+    "asset.migrate.iri.dangerZone.label": "Gefahrenzone",
+    "asset.migrate.iri.dangerZone.description":
+      "Identifikatoren sollten eindeutig und unveränderlich sein. Ihre Änderung unterbricht externe Verknüpfungen von Ressourcen und Clients außerhalb von TermIt!",
+    "asset.migrate.iri.originalIri": "Ursprünglicher Identifikator",
+    "asset.migrate.iri.newIri": "Neuer Identifikator",
+    "asset.migrate.iri.error.sameAsOriginal":
+      "Der neue Identifikator darf nicht mit dem ursprünglichen Identifikator identisch sein",
+    "asset.migrate.iri.error.preferredNamespace":
+      "Der neue Identifikator muss den Namespace des Vokabulars verwenden: {namespace}",
+    "asset.migrate.iri.error.invalidIri": "Ungültiger Identifikator",
+    "asset.migrate.iri.error.failure":
+      "Migration des Identifikators fehlgeschlagen",
+    "asset.migrate.iri.started":
+      "Die Änderung des Identifikators wird im Hintergrund durchgeführt. Bitte nehmen Sie keine weiteren Änderungen vor, bis sie abgeschlossen ist.",
+    "asset.migrate.iri.completed": "Änderung des Identifikators abgeschlossen",
+
+    "term.remove.description":
+      'Möchten Sie den Begriff "{label}" wirklich dauerhaft entfernen? Wählen Sie, wie mit abhängigen Daten verfahren werden soll.',
+    "term.remove.references.found":
+      "Auf diesen Begriff {count, plural, one {verweist # Beziehung} other {verweisen # Beziehungen}}.",
+    "term.remove.references.source": "Verweisende Entität",
+    "term.remove.references.relationship": "Beziehung",
+    "term.remove.subTermsStrategy": "Umgang mit Unterbegriffen",
+    "term.remove.subTermsStrategy.reconnect":
+      "Unterbegriffe eine Ebene nach oben verschieben",
+    "term.remove.subTermsStrategy.reconnect.description":
+      "Jeder Unterbegriff wird den übergeordneten Begriffen des zu entfernenden Begriffs untergeordnet. Bei einem Wurzelbegriff werden seine Unterbegriffe zu Wurzelbegriffen.",
+    "term.remove.subTermsStrategy.cascade": "Alle Unterbegriffe entfernen",
+    "term.remove.subTermsStrategy.cascade.description":
+      "Entfernt rekursiv alle Unterbegriffe.",
+    "term.remove.occurrences": "Vorkommen des Begriffs entfernen",
+    "term.remove.occurrences.hint":
+      "Wenn diese Option nicht ausgewählt ist und der Begriff Vorkommen hat, schlägt das Entfernen fehl.",
+    "term.remove.relationships":
+      "Beziehungen entfernen, die auf diesen Begriff verweisen",
+    "term.remove.relationships.hint":
+      "Wenn diese Option nicht ausgewählt ist und eine Beziehung auf den Begriff verweist, schlägt das Entfernen fehl.",
+
     "asset.modify.error.cannotRemoveVocabularyPrimaryLanguage":
       "Die Übersetzung im Vokabular der Primärsprache kann nicht entfernt werden!",
     "document.remove.tooltip.disabled":
@@ -296,6 +397,10 @@ const de = {
     "vocabulary.vocabularies.select.placeholder":
       "Beginnen Sie mit der Eingabe, um Vokabulare nach Namen zu filtern",
     "vocabulary.title": "Titel",
+    "vocabulary.migrate.iri.title": "Identifikator des Vokabulars ändern",
+    "vocabulary.migrate.iri.confirmLabel":
+      "Geben Sie zur Bestätigung den Namen des Vokabulars ein",
+
     "vocabulary.primaryLanguage": "Primäres Vokabular der Sprache",
     "vocabulary.preferredNamespaceUri": "Bevorzugte Namespace-URI",
     "vocabulary.preferredNamespaceUri.editReadonly":
@@ -348,7 +453,7 @@ const de = {
     "vocabulary.summary.import.dialog.label":
       "Laden Sie eine exportierte Version dieses Vokabulars hoch",
     "vocabulary.summary.import.dialog.skosImport":
-      "Im SKOS-Format und mit einem einzelnen skos:ConceptScheme mit IRI '<'IRI-OF-THIS-VOCABULARY'>'/glosář",
+      "Im SKOS-Format und mit genau einem skos:ConceptScheme, dessen IRI der IRI dieses Vokabulars entspricht.",
     "vocabulary.summary.import.dialog.excelImport":
       "Als MS-Excel-Datei entsprechend <a>dieser Vorlage</a>",
     "vocabulary.summary.import.excel.template.tooltip":
@@ -451,6 +556,14 @@ const de = {
       "Zugriffskontrolldatensatz aktualisieren",
     "vocabulary.acl.record.update.success":
       "Zugriffskontrolldatensatz erfolgreich aktualisiert.",
+    "vocabulary.batchEdit.title": "Begriffe stapelweise bearbeiten",
+    "vocabulary.batchEdit.propertyToEdit": "Zu bearbeitende Eigenschaft",
+    "vocabulary.batchEdit.propertySelect.placeholder": "Eigenschaft auswählen",
+    "vocabulary.batchEdit.button": "Stapelweise bearbeiten ({count})",
+    "vocabulary.batchEdit.selectedTerms": "Ausgewählte Begriffe",
+    "vocabulary.batchEdit.noExistingValues": "Keine bestehenden Werte",
+    "vocabulary.batchEdit.hideValues": "Aktuelle Werte ausblenden",
+    "vocabulary.batchEdit.showValues": "Aktuelle Werte anzeigen",
     "vocabulary.term.created.message": "Begriff erfolgreich erstellt.",
     "vocabulary.select-vocabulary": "Wählen Sie ein Vokabular aus",
     "vocabulary.remove.dialog.text.nonEmpty":
@@ -514,7 +627,8 @@ const de = {
       "Begriffsdaten in der Sprache anzeigen: {nativeLang} ({lang})",
     "term.language.add.placeholder": "Wählen...",
     "term.iri.help":
-      "Begriffsidentifikator in Form eines Internationalized Resource Identifier (IRI). ",
+      "Begriffsidentifikator in Form eines Internationalized Resource Identifier (IRI). " +
+      "Er muss zum Namespace des Vokabulars gehören.",
     "term.label.help":
       '(Erforderlicher) Text, der das gegebene Konzept/die Bedeutung innerhalb des aktuellen Vokabulars eindeutig beschreibt. Abkürzungen sind nicht erlaubt ("Mehrwertsteuer" statt "VAT"). ',
     "term.definition.help":
@@ -551,6 +665,8 @@ const de = {
     "term.metadata.status": "Status",
     "term.updated.message": "Begriff erfolgreich aktualisiert.",
     "term.updated.error.message": "Begriff konnte nicht aktualisiert werden.",
+    "term.created.error.iriNotInVocabularyNamespace":
+      'Der gewählte Identifikator gehört nicht zum Namespace des Vokabulars: "{namespace}"',
     "term.metadata.labelExists.message":
       'Der Begriff mit der Bezeichnung "{label}" existiert bereits in diesem Vokabular',
     "term.metadata.multipleSources.message":
@@ -562,6 +678,10 @@ const de = {
       "(Optional) verwandter Begriff (ohne Angaben zur Art der Beziehung zu machen). ",
     "term.metadata.vocabulary.tooltip":
       "Vokabular, zu dem dieser Begriff gehört",
+    "term.metadata.collection.tooltip":
+      "Sammlungen, zu denen dieser Begriff gehört",
+    "term.metadata.collection.add.title":
+      "Begriff zu einer Sammlung hinzufügen",
     "term.metadata.related.tab.title": "Weitere verwandte Begriffe",
     "term.metadata.related.ontologically": "Ontologisch",
     "term.metadata.related.definitionally": "Definitiv",
@@ -604,6 +724,9 @@ const de = {
       "Das Attribut hat mehr als {threshold} Werte. Klicken Sie hier, um sie anzuzeigen.",
     "term.largeValueList.open":
       "Das Attribut hat mehr als {threshold} Werte. Klicken Sie hier, um sie auszublenden.",
+    "term.migrate.iri.title": "Identifikator des Begriffs ändern",
+    "term.migrate.iri.confirmLabel":
+      "Geben Sie zur Bestätigung den Namen des Begriffs ein",
 
     "glossary.title": "Bedingungen",
     "glossary.termCount.tooltip":
@@ -656,6 +779,7 @@ const de = {
     "glossary.table.workspace.open": "Tabellenansicht öffnen",
     "glossary.table.workspace.open.help":
       "Öffnet eine dedizierte Tabellenansicht für Massenbearbeitung und Metadaten-Übersicht.",
+    "glossary.table.filters.clear": "Filter löschen",
     "glossary.table.workspace.back": "Zurück zum Vokabular",
     "glossary.table.workspace.back.help": "Zurück zur Vokabular-Detailansicht.",
     "glossary.table.fontSize": "Schriftgröße",
@@ -739,6 +863,7 @@ const de = {
     "search.target.vocabularies": "Vokabulare",
     "search.advanced.show": "Erweiterte Filter anzeigen",
     "search.advanced.hide": "Erweiterte Filter ausblenden",
+    "search.advanced.clear": "Filter löschen",
     "search.help":
       "Geben Sie oben einen Suchbegriff ein, um die Suche zu starten.",
     "search.no-value": "Kein Wert",
@@ -870,16 +995,16 @@ const de = {
     "annotator.unknown.unauthorized": "Begriff nicht ausgewählt.",
     "message.welcome": "Willkommen bei TermIt!",
     "link.external.title": "{url} – in einem neuen Browser-Tab öffnen",
-    "properties.edit.title": "Zusätzliche Eigenschaften",
-    "properties.empty": "Es gibt hier keine zusätzlichen Eigenschaften.",
-    "properties.edit.remove": "Entfernen Sie diesen Eigenschaftswert",
+    "properties.edit.title": "Weitere attribute",
+    "properties.empty": "Es gibt hier keine weiteren attribute.",
+    "properties.edit.remove": "Entfernen Sie diesen Attributwert",
     "properties.edit.remove.text": "Entfernen",
-    "properties.edit.property": "Eigenschaft",
-    "properties.edit.property.select.placeholder": "Eigenschaft auswählen",
+    "properties.edit.property": "Attribut",
+    "properties.edit.property.select.placeholder": "Attribut auswählen",
     "properties.edit.value": "Wert",
-    "properties.edit.add.title": "Der Eigenschaft einen Wert hinzufügen",
+    "properties.edit.add.title": "Dem Attribut einen Wert hinzufügen",
     "properties.edit.add.text": "Hinzufügen",
-    "properties.edit.new": "Eigenschaft erstellen",
+    "properties.edit.new": "Attribut erstellen",
     "properties.edit.new.iri": "Ressourcenkennung",
     "properties.edit.new.label": "Label",
     "properties.edit.new.comment": "Kommentar",
@@ -896,9 +1021,12 @@ const de = {
     "type.user": "Benutzer",
     "type.usergroup": "Benutzergruppe",
     "type.userrole": "Benutzerrolle",
-    "datatype.string": "Zeichenfolge",
+    "type.collection": "Sammlung",
+    "datatype.string": "Textzeichenfolge",
+    "datatype.langString": "Mehrsprachige Zeichenfolge",
     "datatype.integer": "Ganzzahl",
     "datatype.resource": "Ressource (IRI/URI/URL)",
+
     "log-viewer.title": "Protokoll",
     "log-viewer.timestamp": "Zeitstempel",
     "log-viewer.error": "Fehler",
@@ -918,8 +1046,8 @@ const de = {
     "error.term.remove.annotationsExist":
       "Der Begriff kann nicht gelöscht werden. ",
     "error.term.remove.hasSubTerms": "Der Begriff kann nicht gelöscht werden. ",
-    "error.term.remove.skosRelationshipsExist":
-      "Der Begriff kann nicht gelöscht werden. ",
+    "error.term.remove.relationshipsExist":
+      "Der Begriff kann nicht gelöscht werden, da er mit anderen Objekten verknüpft ist!",
     "error.invalidUriCharacter":
       'Ungültiger Bezeichner: "{uri}", unerwartetes Zeichen "{char}" bei {index}.',
     "error.invalidIdentifier": 'Ungültiger Bezeichner: "{uri}"',
@@ -927,6 +1055,10 @@ const de = {
       "Der Textanalysedienst unterstützt die Sprache dieser Datei nicht.",
     "error.annotation.term.unsupportedLanguage":
       "Der Textanalysedienst unterstützt die Sprache der Definition dieses Begriffs nicht.",
+    "error.customAttribute.conflict.domainRange":
+      "Ein benutzerdefiniertes Attribut mit demselben Bezeichner existiert bereits mit {property, select, domain {einer abweichenden Domäne} range {einem abweichenden Wertebereich} other {einem abweichenden Wert von {property}}}.",
+    "error.customAttribute.conflict.label":
+      'Ein benutzerdefiniertes Attribut mit der Bezeichnung "{label}" existiert bereits.',
     "history.label": "Verlauf ändern",
     "history.loading": "Verlauf wird geladen...",
     "history.empty":
@@ -936,9 +1068,15 @@ const de = {
     "history.type.persist": "Erzeugung",
     "history.type.update": "Aktualisierung",
     "history.type.delete": "Streichung",
+    "history.type.identifierChange": "Änderung des Identifikators",
     "history.changedAttribute": "Attribut",
     "history.originalValue": "Ursprünglicher Wert",
     "history.newValue": "Neuer Wert",
+    "history.rollback": "Änderung rückgängig machen",
+    "history.rollback.success":
+      "Die Änderung wurde erfolgreich rückgängig gemacht.",
+    "history.rollback.failure":
+      "Die Änderung konnte nicht rückgängig gemacht werden.",
     "changefrequency.label": "Aktivität",
     "tooltip.copy-iri": "IRI kopieren",
     "tooltip.copied": "Kopiert!",
@@ -1009,6 +1147,53 @@ const de = {
     "longrunningtasks.name.documentAnnotationGeneration":
       "Erstellung einer Dateianmerkung",
     "longrunningtasks.name.restoreBackup": "Wiederherstellung von Sicherung",
+    "longrunningtasks.name.migration.identifier":
+      "Änderung des Ressourcenidentifikators",
+
+    "collections.title": "Sammlungen",
+    "collections.navigate.to.list":
+      "Gehen Sie zur Liste aller Sammlungen im Vokabular",
+    "collections.empty": "In diesem Vokabular gibt es keine Sammlungen.",
+    "collection.create": "Neue Sammlung",
+    "collection.title": "Sammlung",
+    "collection.description": "Beschreibung",
+    "collection.iri.help":
+      "Sammlungsidentifikator in Form eines Internationalized Resource Identifier (IRI). Er wird " +
+      "automatisch anhand des angegebenen Titels generiert, kann aber manuell angepasst werden. " +
+      "Bei bestehenden Sammlungen kann der Identifikator nicht geändert werden.",
+    "collection.remove.description":
+      'Sind Sie sicher, dass Sie die Sammlung "{label}" dauerhaft entfernen möchten?',
+    "collection.remove.confirm":
+      "Geben Sie zur Bestätigung des Löschens der Sammlung deren Bezeichnung ein",
+    "collection.ordered": "Geordnete Sammlung",
+    "collection.ordered.toggle.description":
+      "Die Mitglieder einer geordneten Sammlung werden in einer festgelegten Reihenfolge gehalten.",
+    "collection.ordered.toggle.dialog.title": "Reihenfolge der Sammlung ändern",
+    "collection.ordered.toggle.dialog.description.toOrdered":
+      "Sind Sie sicher, dass Sie den Typ der Sammlung auf „Geordnet“ ändern möchten? Die Mitglieder der Sammlung werden zunächst nach ihrem Identifikator sortiert.",
+    "collection.ordered.toggle.dialog.description.toUnordered":
+      "Sind Sie sicher, dass Sie den Typ der Sammlung auf „Ungeordnet“ ändern möchten? Die aktuelle Reihenfolge der Mitglieder geht verloren!",
+    "collection.members": "Mitglieder",
+    "collection.members.add": "Mitglied hinzufügen",
+    "collection.members.add.title": "Sammlungsmitglied hinzufügen",
+    "collection.members.add.description":
+      "Wählen Sie eine Sammlung oder einen Begriff aus, die bzw. der zur Sammlung hinzugefügt werden soll.",
+    "collection.members.empty": "Diese Sammlung hat keine Mitglieder.",
+    "collection.members.noMatch":
+      "In dieser Sammlung gibt es keine Mitglieder, die der gesuchten Bezeichnung entsprechen.",
+    "collection.members.remove": "Mitglied entfernen",
+    "collection.members.remove.title": "Mitglied aus dieser Sammlung entfernen",
+    "collection.members.remove.description":
+      'Sind Sie sicher, dass Sie das Mitglied "{label}" aus der Sammlung entfernen möchten?',
+    "collection.snapshot.message":
+      "Diese Sammlung ist ein Snapshot und schreibgeschützt. Klicken Sie, um die aktuelle Version anzuzeigen.",
+    "collection.migrate.iri.title": "Identifikator der Sammlung ändern",
+    "collection.migrate.iri.confirmLabel":
+      "Geben Sie zur Bestätigung den Namen der Sammlung ein",
+
+    "boolean.true": "Wahr",
+    "boolean.false": "Falsch",
+    "boolean.none": "Kein Wert",
 
     "demo.notice":
       "Dies ist eine Demo-Bereitstellung. Verwenden Sie <b>demo</b>/<b>demo</b>, um sich anzumelden, oder registrieren Sie ein neues Konto. " +

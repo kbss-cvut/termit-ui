@@ -7,10 +7,12 @@ import { Badge, Col, Label, List, Row } from "reactstrap";
 import Utils from "../../util/Utils";
 import {
   getLocalized,
+  getLocalizedPlural,
   MultilingualString,
+  PluralMultilingualString,
 } from "../../model/MultilingualString";
 import { getShortLocale } from "../../util/IntlUtil";
-import { RdfProperty } from "../../model/RdfsResource";
+import { CustomAttribute, RdfProperty } from "../../model/RdfsResource";
 import {
   HasUnmappedProperties,
   PropertyValueType,
@@ -19,16 +21,17 @@ import {
 import VocabularyUtils from "../../util/VocabularyUtils";
 import TermIriLink from "../term/TermIriLink";
 import { ThunkDispatch } from "../../util/Types";
-import { getCustomAttributes } from "../../action/AsyncActions";
+import { getCustomAttributes } from "../../action/AsyncCustomizationActions";
 import OutgoingLink from "../misc/OutgoingLink";
 import { RelationshipAnnotationButton } from "../term/relationship-annotation/RelationshipAnnotationButton";
 import { HasIdentifier } from "../../model/Asset";
 
 export const CustomAttributesValues: React.FC<{
   asset: HasUnmappedProperties & HasIdentifier & { label: MultilingualString };
-}> = ({ asset }) => {
+  language: string;
+}> = ({ asset, language }) => {
   const { locale } = useI18n();
-  const lang = getShortLocale(locale);
+  const uiLang = getShortLocale(locale);
   const customAttributes = useSelector(
     (state: TermItState) => state.customAttributes
   );
@@ -46,35 +49,29 @@ export const CustomAttributesValues: React.FC<{
             <Col xl={2} md={4}>
               <Label
                 className="attribute-label mb-3"
-                title={getLocalized(att.comment, lang)}
+                title={getLocalized(att.comment, uiLang)}
               >
-                {getLocalized(att.label, lang)}
+                {getLocalized(att.label, uiLang)}
               </Label>
             </Col>
             <Col xl={10} md={8}>
-              {Utils.sanitizeArray(asset.unmappedProperties.get(att.iri))
-                .length === 1 ? (
-                <CustomAttributeValue
-                  attribute={att}
-                  value={asset.unmappedProperties.get(att.iri)![0]}
-                />
+              {Utils.sanitizeArray<
+                PropertyValueType | PluralMultilingualString
+              >(asset.unmappedProperties.get(att.iri)).length === 1 ? (
+                renderValue(
+                  att,
+                  asset.unmappedProperties.get(att.iri)![0],
+                  asset,
+                  uiLang,
+                  language
+                )
               ) : (
                 <List type="unstyled" className="mb-3">
-                  {asset.unmappedProperties.get(att.iri)?.map((val) => (
+                  {Utils.sanitizeArray<
+                    PropertyValueType | PluralMultilingualString
+                  >(asset.unmappedProperties.get(att.iri))?.map((val) => (
                     <li key={stringifyPropertyValue(val)}>
-                      <CustomAttributeValue attribute={att} value={val} />
-                      {(val as any).iri && (
-                        <RelationshipAnnotationButton
-                          relationship={{
-                            subject: asset,
-                            predicate: att.iri,
-                            predicateLabel: getLocalized(att.label, lang),
-                            object: val as HasIdentifier & {
-                              label: MultilingualString;
-                            },
-                          }}
-                        />
-                      )}
+                      {renderValue(att, val, asset, uiLang, language)}
                     </li>
                   ))}
                 </List>
@@ -86,24 +83,76 @@ export const CustomAttributesValues: React.FC<{
   );
 };
 
+function renderValue(
+  att: CustomAttribute,
+  val: PropertyValueType | PluralMultilingualString,
+  asset: HasUnmappedProperties &
+    HasIdentifier & {
+      label: MultilingualString;
+    },
+  uiLang: string,
+  selectedLang: string
+) {
+  return (
+    <>
+      <CustomAttributeValue
+        attribute={att}
+        value={val}
+        language={selectedLang}
+      />
+      {(val as any).iri && (
+        <RelationshipAnnotationButton
+          relationship={{
+            subject: asset,
+            predicate: att.iri,
+            predicateLabel: getLocalized(att.label, uiLang),
+            object: val as HasIdentifier & {
+              label: MultilingualString;
+            },
+          }}
+          language={selectedLang}
+        />
+      )}
+    </>
+  );
+}
+
 export const CustomAttributeValue: React.FC<{
   attribute: RdfProperty;
-  value: PropertyValueType;
-}> = ({ attribute, value }) => {
-  const strValue = stringifyPropertyValue(value);
+  value: PropertyValueType | PluralMultilingualString;
+  language: string;
+}> = ({ attribute, value, language }) => {
+  const { i18n } = useI18n();
+  const strValue = stringifyPropertyValue(value as PropertyValueType);
   switch (attribute.rangeIri) {
     case VocabularyUtils.TERM:
       return <TermIriLink iri={strValue} showVocabularyBadge={true} />;
     case VocabularyUtils.XSD_BOOLEAN:
       return (
         <Badge
-          color={value["@value"] ? "success" : "dark"}
+          color={strValue === "true" ? "success" : "dark"}
           pill={true}
           className="align-text-top"
         >
-          {strValue}
+          {i18n("boolean." + strValue)}
         </Badge>
       );
+    case VocabularyUtils.RDF_LANGSTRING:
+      const values = getLocalizedPlural(
+        value as PluralMultilingualString,
+        language
+      );
+      if (values.length === 1) {
+        return <>{values[0]}</>;
+      } else {
+        return (
+          <List type="unstyled" className="mb-3">
+            {values.map((value, index) => (
+              <li key={index}>{value}</li>
+            ))}
+          </List>
+        );
+      }
     default:
       return (
         <>

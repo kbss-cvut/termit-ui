@@ -1,11 +1,12 @@
-import { RDFStatement, RDFSTATEMENT_CONTEXT } from "../RDFStatement";
+import { RDF_IRI_STATEMENT_CONTEXT, RdfIriStatement } from "../RdfStatement";
 import VocabularyUtils from "../../util/VocabularyUtils";
 import { ASSET_CONTEXT, HasIdentifier } from "../Asset";
+import { PropertyValuesType } from "../WithUnmappedProperties";
 
 const ctx = {
   relationship: {
     "@id": VocabularyUtils.RDF_SUBJECT,
-    "@context": RDFSTATEMENT_CONTEXT,
+    "@context": RDF_IRI_STATEMENT_CONTEXT,
   },
   attribute: VocabularyUtils.RDF_PREDICATE,
   value: VocabularyUtils.RDF_OBJECT,
@@ -14,7 +15,7 @@ const ctx = {
 export const CONTEXT = Object.assign({}, ctx, ASSET_CONTEXT);
 
 export default interface RelationshipAnnotation {
-  relationship: RDFStatement;
+  relationship: RdfIriStatement;
   attribute: HasIdentifier;
-  value: any[];
+  value: PropertyValuesType;
 }

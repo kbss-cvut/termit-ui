@@ -22,6 +22,8 @@ import { LongRunningTask } from "./LongRunningTask";
 import RelationshipAnnotation from "./meta/RelationshipAnnotation";
 import AnnotatedTermRelationship from "./meta/AnnotatedTermRelationship";
 import UserGroup from "./UserGroup";
+import { SkosCollection } from "./Collection";
+import { ResultPage } from "./ResultPage";
 
 /**
  * This is the basic shape of the application's state managed by Redux.
@@ -31,11 +33,20 @@ export default class TermItState {
   public user: User;
   public vocabulary: Vocabulary;
   public selectedFile: File;
+  /**
+   * Describes whether {@link #vocabularies} were already loaded or not.
+   */
+  public areVocabulariesLoaded: boolean;
   public vocabularies: { [key: string]: Vocabulary };
   public fileContent: string | null;
   public messages: Message[];
   public intl: IntlData;
   public selectedTerm: Term | null;
+
+  public selectedCollection: SkosCollection | null;
+  // The current page of SKOS collections
+  public skosCollections: ResultPage<SkosCollection> | null;
+
   public queryResults: { [key: string]: QueryResultIF };
   public searchListenerCount: number;
   public searchInProgress: boolean;
@@ -83,11 +94,16 @@ export default class TermItState {
     this.user = EMPTY_USER;
     this.vocabulary = EMPTY_VOCABULARY;
     this.selectedFile = EMPTY_FILE;
+    this.areVocabulariesLoaded = false;
     this.vocabularies = {};
     this.fileContent = null;
     this.messages = [];
     this.intl = en;
     this.selectedTerm = null;
+
+    this.selectedCollection = null;
+    this.skosCollections = null;
+
     this.queryResults = {};
     this.searchListenerCount = 0;
     this.searchInProgress = false;

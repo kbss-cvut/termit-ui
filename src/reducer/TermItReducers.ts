@@ -49,6 +49,10 @@ import { LongRunningTask } from "../model/LongRunningTask";
 import { loadTermsFlatListPreference } from "../util/UISettingsUtil";
 import RelationshipAnnotation from "../model/meta/RelationshipAnnotation";
 import AnnotatedTermRelationship from "../model/meta/AnnotatedTermRelationship";
+import { SkosCollection } from "../model/Collection";
+import { ResultPage } from "../model/ResultPage";
+import cloneDeep from "lodash/cloneDeep";
+import { recompactMultilingualCustomAttributeValues } from "../model/MultilingualString";
 
 function isAsyncSuccess(action: Action) {
   return (action as AsyncAction).status === AsyncActionStatus.SUCCESS;
@@ -129,7 +133,7 @@ function intl(
 
 function vocabulary(
   state: Vocabulary = EMPTY_VOCABULARY,
-  action: AsyncActionSuccess<Vocabulary | string[]>
+  action: AsyncActionSuccess<Vocabulary | string[] | CustomAttribute[]>
 ): Vocabulary {
   switch (action.type) {
     case ActionType.LOAD_VOCABULARY:
@@ -150,6 +154,18 @@ function vocabulary(
         : state;
     case ActionType.LOAD_TERM_COUNT:
       return onTermCountLoaded(state, action);
+    case ActionType.GET_CUSTOM_ATTRIBUTES:
+      if (
+        action.status === AsyncActionStatus.SUCCESS &&
+        state !== EMPTY_VOCABULARY
+      ) {
+        return recompactMultilingualCustomAttributeValues(
+          state,
+          (action as AsyncActionSuccess<CustomAttribute[]>).payload
+        );
+      } else {
+        return state;
+      }
     case ActionType.LOGOUT:
       return EMPTY_VOCABULARY;
     default:
@@ -191,6 +207,32 @@ function selectedFile(
   }
 }
 
+/**
+ * Follows the actions of {@link vocabularies} and sets the respective value for {@link TermItState#areVocabulariesLoaded}
+ */
+function areVocabulariesLoaded(
+  state: boolean = false,
+  action: AsyncActionSuccess<any>
+): boolean {
+  switch (action.type) {
+    case ActionType.LOAD_VOCABULARIES:
+      if (isAsyncSuccess(action)) {
+        return true;
+      }
+      return state;
+    case ActionType.LOGOUT:
+      return false;
+    case ActionType.IMPORT_VOCABULARY:
+      if (isAsyncSuccess(action)) {
+        return false;
+      }
+      return state;
+    case ActionType.LOAD_VOCABULARY: // ignoring loading of a single vocabulary
+    default:
+      return state;
+  }
+}
+
 function vocabularies(
   state: { [key: string]: Vocabulary } | any = {},
   action: AsyncActionSuccess<Vocabulary[] | Vocabulary>
@@ -227,7 +269,9 @@ function vocabularies(
 
 function selectedTerm(
   state: Term | null = null,
-  action: SelectingTermsAction | AsyncActionSuccess<Term | string>
+  action:
+    | SelectingTermsAction
+    | AsyncActionSuccess<Term | string | CustomAttribute[]>
 ) {
   switch (action.type) {
     case ActionType.SELECT_VOCABULARY_TERM:
@@ -244,6 +288,18 @@ function selectedTerm(
             })
           )
         : state;
+    case ActionType.GET_CUSTOM_ATTRIBUTES:
+      if (
+        (action as AsyncAction).status === AsyncActionStatus.SUCCESS &&
+        state !== null
+      ) {
+        return recompactMultilingualCustomAttributeValues(
+          state,
+          (action as AsyncActionSuccess<CustomAttribute[]>).payload
+        );
+      } else {
+        return state;
+      }
     case ActionType.LOGOUT:
       return null;
     default:
@@ -826,10 +882,59 @@ function showTermsFlatList(
   return state;
 }
 
+function selectedCollection(
+  state: SkosCollection | null = null,
+  action: AsyncActionSuccess<SkosCollection>
+) {
+  switch (action.type) {
+    case ActionType.LOAD_COLLECTION:
+      if (isAsyncSuccess(action)) {
+        return action.payload;
+      }
+      break;
+    case ActionType.GET_CUSTOM_ATTRIBUTES:
+      if (isAsyncSuccess(action) && state !== null) {
+        return recompactMultilingualCustomAttributeValues(
+          cloneDeep(state),
+          (action as unknown as AsyncActionSuccess<CustomAttribute[]>).payload
+        );
+      }
+      break;
+    case ActionType.SET_COLLECTION:
+      if (isAsyncSuccess(action) && action.payload instanceof SkosCollection) {
+        return action.payload;
+      }
+      break;
+  }
+  return state;
+}
+
+function skosCollections(
+  state: ResultPage<SkosCollection> | null = null,
+  action: AsyncActionSuccess<ResultPage<SkosCollection>>
+) {
+  switch (action.type) {
+    case ActionType.LOAD_COLLECTIONS:
+      if (isAsyncSuccess(action)) {
+        return action.payload;
+      }
+      break;
+    case ActionType.CREATE_COLLECTION: // fallthrough
+    case ActionType.REMOVE_COLLECTION: // fallthrough
+    case ActionType.IMPORT_VOCABULARY:
+      if (isAsyncSuccess(action)) {
+        return null; // reset data to force refetch
+      }
+      break;
+  }
+  return state;
+}
+
 const rootReducer = combineReducers<TermItState>({
   user,
   loading,
   vocabulary,
+  areVocabulariesLoaded,
   vocabularies,
   selectedFile,
   messages,
@@ -868,6 +973,8 @@ const rootReducer = combineReducers<TermItState>({
   accessLevels,
   runningTasks,
   showTermsFlatList,
+  selectedCollection,
+  skosCollections,
 });
 
 export default rootReducer;

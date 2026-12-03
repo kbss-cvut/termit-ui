@@ -1,10 +1,9 @@
 import React from "react";
 import SearchParam, { MatchType } from "../../../model/search/SearchParam";
 import { FormGroup, Label } from "reactstrap";
-import Toggle from "react-bootstrap-toggle";
 import { useI18n } from "../../hook/useI18n";
-import "../../misc/CustomToggle.scss";
 import CustomInput from "../../misc/CustomInput";
+import CustomToggle from "../../misc/CustomToggle";
 
 interface TextFacetProps {
   id: string;
@@ -37,8 +36,8 @@ const TextFacet: React.FC<TextFacetProps> = ({
   return (
     <>
       <FormGroup>
-        <div className="d-flex justify-content-between">
-          <Label className="attribute-label mb-3">{label}</Label>
+        <div className="d-flex justify-content-between align-items-end mb-2">
+          <Label className="attribute-label mb-0">{label}</Label>
           {value.matchType !== MatchType.IRI && !disableMatchTypeToggle && (
             <ExactMatchToggle
               active={value.matchType === MatchType.EXACT_MATCH}
@@ -63,26 +62,13 @@ const ExactMatchToggle: React.FC<{
   onToggle: () => void;
 }> = ({ active, id, onToggle }) => {
   const { i18n } = useI18n();
-  let toggleStyle = {
-    height: "calc(1.5 * 0.875rem + 0.5rem + 2px)",
-    margin: "0 0 0.125rem 0",
-    alignSelf: "flex-end",
-  };
   return (
-    <Toggle
+    <CustomToggle
       id={id}
       onClick={onToggle}
       on={i18n("search.faceted.matchType.exact")}
       off={i18n("search.faceted.matchType.substring")}
-      onstyle="primary"
-      offstyle="secondary"
-      size="sm"
-      onClassName="toggle-custom"
-      offClassName="toggle-custom"
-      handleClassName="toggle-handle-custom"
-      style={toggleStyle}
       active={active}
-      recalculateOnResize={true}
     />
   );
 };

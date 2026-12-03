@@ -1,5 +1,5 @@
 import React from "react";
-import { PropertyValueType } from "../../model/WithUnmappedProperties";
+import { PropertyValuesType } from "../../model/WithUnmappedProperties";
 import { useSelector } from "react-redux";
 import TermItState from "../../model/TermItState";
 import { Col, Row } from "reactstrap";
@@ -7,16 +7,30 @@ import { CustomAttributeValueEdit } from "./CustomAttributeValueEdit";
 import Utils from "../../util/Utils";
 import VocabularyUtils from "../../util/VocabularyUtils";
 
+export enum CustomAttributeAssetType {
+  TERM = "term",
+  VOCABULARY = "vocabulary",
+  COLLECTION = "collection",
+}
+
+export type CustomAttributeAssetTypeValue = `${CustomAttributeAssetType}`;
+
+const ASSET_TO_DOMAIN_MAP = {
+  [CustomAttributeAssetType.TERM]: VocabularyUtils.TERM,
+  [CustomAttributeAssetType.VOCABULARY]: VocabularyUtils.VOCABULARY,
+  [CustomAttributeAssetType.COLLECTION]: VocabularyUtils.SKOS_COLLECTION,
+};
+
 export const CustomAttributesValuesEdit: React.FC<{
-  assetType: "term" | "vocabulary";
-  values: Map<string, PropertyValueType[]>;
-  onChange: (property: string, value: PropertyValueType[]) => void;
-}> = ({ assetType, values, onChange }) => {
+  assetType: CustomAttributeAssetType | CustomAttributeAssetTypeValue;
+  values: Map<string, PropertyValuesType>;
+  onChange: (property: string, value: PropertyValuesType) => void;
+  language: string;
+}> = ({ assetType, values, onChange, language }) => {
   const customAttributes = useSelector(
     (state: TermItState) => state.customAttributes
   );
-  const filterDomain =
-    assetType === "term" ? VocabularyUtils.TERM : VocabularyUtils.VOCABULARY;
+  const filterDomain = ASSET_TO_DOMAIN_MAP[assetType];
   const actualAttributes = React.useMemo(
     () => customAttributes.filter((att) => att.domainIri === filterDomain),
     [customAttributes, filterDomain]
@@ -30,8 +44,9 @@ export const CustomAttributesValuesEdit: React.FC<{
             <CustomAttributeValueEdit
               key={Utils.hashCode(att.iri)}
               attribute={att}
-              values={Utils.sanitizeArray(values.get(att.iri)) || []}
+              values={values.get(att.iri) || []}
               onChange={(attribute, values) => onChange(attribute.iri, values)}
+              language={language}
             />
           </Col>
         </Row>

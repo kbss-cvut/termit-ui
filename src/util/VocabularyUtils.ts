@@ -45,6 +45,7 @@ const _NS_DATA_DESCRIPTION =
 const _NS_TERMIT = "http://onto.fel.cvut.cz/ontologies/application/termit/";
 const _NS_RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
 const _NS_RDFS = "http://www.w3.org/2000/01/rdf-schema#";
+const _NS_OWL = "http://www.w3.org/2002/07/owl#";
 const _NS_SKOS = "http://www.w3.org/2004/02/skos/core#";
 const _NS_DC = "http://purl.org/dc/terms/";
 const _NS_SH = "http://www.w3.org/ns/shacl#";
@@ -77,6 +78,10 @@ const VocabularyUtils = {
   SKOS_RELATED_MATCH: _NS_SKOS + "relatedMatch",
   SKOS_NOTATION: _NS_SKOS + "notation",
   SKOS_EXAMPLE: _NS_SKOS + "example",
+  SKOS_MEMBER: _NS_SKOS + "member",
+  SKOS_MEMBER_LIST: _NS_SKOS + "memberList",
+  SKOS_COLLECTION: _NS_SKOS + "Collection",
+  SKOS_ORDERED_COLLECTION: _NS_SKOS + "OrderedCollection",
   IS_OCCURRENCE_OF_TERM: _NS_TERMIT + "is-assignment-of-term",
   IS_DEFINITION_OF_TERM: _NS_TERMIT + "is-term-definition-occurrence",
   HAS_TERM_STATE: _NS_DATA_DESCRIPTION + "has-state-of-term",
@@ -130,6 +135,10 @@ const VocabularyUtils = {
   RDF_SUBJECT: _NS_RDF + "subject",
   RDF_PREDICATE: _NS_RDF + "predicate",
   RDF_NIL: _NS_RDF + "nil",
+  RDF_VALUE: _NS_RDF + "value",
+  RDF_LANGUAGE: _NS_RDF + "language",
+  RDF_COMPOUND_LITERAL: _NS_RDF + "CompoundLiteral",
+  OWL_SYMMETRIC_PROPERTY: _NS_OWL + "SymmetricProperty",
   PREFIX_DC: _NS_DC,
   DC_TITLE: _NS_DC + "title",
   DC_DESCRIPTION: _NS_DC + "description",
@@ -141,6 +150,7 @@ const VocabularyUtils = {
   DC_IDENTIFIER: _NS_DC + "identifier",
   DC_SUBJECT: _NS_DC + "subject",
   DC_RELATION: _NS_DC + "relation",
+  DC_TYPE: _NS_DC + "type",
   AS_RELATIONSHIP: _NS_ACTIVITY_STREAMS + "relationship",
   VANN_PREFERRED_NAMESPACE_URI:
     "http://purl.org/vocab/vann/preferredNamespaceUri",
@@ -153,6 +163,7 @@ const VocabularyUtils = {
   XSD_INT: _NS_XSD + "int",
   XSD_BOOLEAN: _NS_XSD + "boolean",
   XSD_STRING: _NS_XSD + "string",
+  RDF_LANGSTRING: _NS_RDF + "langString",
 
   SH_RESULT_SEVERITY: _NS_SH + "resultSeverity",
   SH_SOURCE_SHAPE: _NS_SH + "sourceShape",
@@ -170,11 +181,16 @@ const VocabularyUtils = {
   PERSIST_EVENT: _NS_DATA_DESCRIPTION + "creation-of-entity",
   UPDATE_EVENT: _NS_DATA_DESCRIPTION + "update-of-entity",
   DELETE_EVENT: _NS_DATA_DESCRIPTION + "deletion-of-entity",
+  REPLACEMENT_OF_ENTITY: _NS_DATA_DESCRIPTION + "replacement-of-entity",
+  ORDERED_COLLECTION_MEMBERS_UPDATE_EVENT:
+    _NS_TERMIT + "update-of-ordered-collection-members",
 
   TERM_SNAPSHOT: _NS_DATA_DESCRIPTION + "version-of-term",
   VOCABULARY_SNAPSHOT: _NS_DATA_DESCRIPTION + "version-of-vocabulary",
+  COLLECTION_SNAPSHOT: _NS_DATA_DESCRIPTION + "version-of-collection",
   IS_SNAPSHOT_OF_TERM: _NS_DATA_DESCRIPTION + "is-version-of-term",
   IS_SNAPSHOT_OF_VOCABULARY: _NS_DATA_DESCRIPTION + "is-version-of-vocabulary",
+  IS_SNAPSHOT_OF_COLLECTION: _NS_DATA_DESCRIPTION + "is-version-of-collection",
 
   ACCESS_CONTROL_LIST: _NS_TERMIT + "access-control-list",
   HAS_ACCESS_CONTROL_RECORD: _NS_TERMIT + "has-access-control-record",
@@ -186,6 +202,9 @@ const VocabularyUtils = {
 
   IS_READ_ONLY: _NS_TERMIT + "read-only",
   IS_FORBIDDEN: _NS_TERMIT + "forbidden",
+
+  REVERSIBLE_CHANGE: _NS_TERMIT + "reversible-change",
+  HAS_CUSTOM_ATTRIBUTE: _NS_TERMIT + "has-custom-attribute",
 
   getFragment(iri: string): string {
     return this.create(iri).fragment;

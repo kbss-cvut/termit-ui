@@ -2,12 +2,15 @@ import React from "react";
 import { RdfProperty } from "../../model/RdfsResource";
 import {
   extractPropertyValue,
+  PropertyValuesType,
   PropertyValueType,
 } from "../../model/WithUnmappedProperties";
 import { useI18n } from "../hook/useI18n";
 import VocabularyUtils from "../../util/VocabularyUtils";
-import CustomCheckBoxInput from "../misc/CustomCheckboxInput";
-import { getLocalized } from "../../model/MultilingualString";
+import {
+  getLocalized,
+  PluralMultilingualString,
+} from "../../model/MultilingualString";
 import { getShortLocale } from "../../util/IntlUtil";
 import ValueListEdit from "../misc/ValueListEdit";
 import { TermSelector } from "../term/TermSelector";
@@ -15,27 +18,44 @@ import Term from "src/model/Term";
 import { Label } from "reactstrap";
 import HelpIcon from "../misc/HelpIcon";
 import Utils from "../../util/Utils";
+import { OptionalBooleanSelect } from "./OptionalBooleanSelect";
 
 export const CustomAttributeValueEdit: React.FC<{
   attribute: RdfProperty;
-  values: PropertyValueType[];
-  onChange: (attribute: RdfProperty, values: PropertyValueType[]) => void;
-}> = ({ attribute, values, onChange }) => {
+  values: PropertyValuesType;
+  onChange: (attribute: RdfProperty, values: PropertyValuesType) => void;
+  language: string;
+}> = ({ attribute, values, onChange, language }) => {
   const { locale } = useI18n();
   const lang = getShortLocale(locale);
+  const onMultilingualChange = (newList: string[]) => {
+    const newValues = Array.isArray(values)
+      ? { ...(values as PluralMultilingualString[])[0] }
+      : { ...(values as PluralMultilingualString) };
+    newValues[language] = newList;
+    onChange(attribute, newValues);
+  };
+
   if (attribute.rangeIri === VocabularyUtils.XSD_BOOLEAN) {
+    const valuesArr = Utils.sanitizeArray(values as PropertyValueType[]);
     const checked =
-      values.length > 0 && Boolean(extractPropertyValue(values[0]));
+      valuesArr.length > 0
+        ? Boolean(extractPropertyValue(valuesArr[0])).toString()
+        : VocabularyUtils.RDF_NIL;
     return (
-      <div className="form-group">
-        <CustomCheckBoxInput
-          checked={checked}
-          onChange={() => onChange(attribute, [!checked])}
-          label={getLocalized(attribute.label, lang)}
-          title={getLocalized(attribute.comment, lang)}
-          className="relative ml-0"
-        />
-      </div>
+      <OptionalBooleanSelect
+        value={checked}
+        label={getLocalized(attribute.label, lang)}
+        helpText={getLocalized(attribute.comment, lang)}
+        className="relative ml-0"
+        onChange={(value) => {
+          if (value == VocabularyUtils.RDF_NIL) {
+            onChange(attribute, []);
+          } else {
+            onChange(attribute, [value]);
+          }
+        }}
+      />
     );
   }
   if (attribute.rangeIri === VocabularyUtils.XSD_INT) {
@@ -44,7 +64,11 @@ export const CustomAttributeValueEdit: React.FC<{
         <ValueListEdit<number>
           type="number"
           onChange={(newList) => onChange(attribute, newList)}
-          list={values.map((v) => extractPropertyValue(v)) as number[]}
+          list={
+            Utils.sanitizeArray(values as PropertyValueType[]).map((v) =>
+              extractPropertyValue(v)
+            ) as number[]
+          }
           label={getLocalized(attribute.label, lang)}
           helpText={getLocalized(attribute.comment, lang)}
         />
@@ -54,7 +78,11 @@ export const CustomAttributeValueEdit: React.FC<{
   if (attribute.rangeIri === VocabularyUtils.TERM) {
     return (
       <TermSelector
-        value={values.map((v) => extractPropertyValue(v)) as string[]}
+        value={
+          Utils.sanitizeArray(values as PropertyValueType[]).map((v) =>
+            extractPropertyValue(v)
+          ) as string[]
+        }
         onChange={(sel: readonly Term[]) =>
           onChange(
             attribute,
@@ -83,10 +111,32 @@ export const CustomAttributeValueEdit: React.FC<{
               newList.map((s) => ({ iri: s }))
             )
           }
-          list={values.map((v) => extractPropertyValue(v)) as string[]}
+          list={
+            Utils.sanitizeArray(values as PropertyValueType[]).map((v) =>
+              extractPropertyValue(v)
+            ) as string[]
+          }
           label={getLocalized(attribute.label, lang)}
           helpText={getLocalized(attribute.comment, lang)}
           validator={(s) => Utils.isUri(s)}
+        />
+      </div>
+    );
+  }
+  if (attribute.rangeIri === VocabularyUtils.RDF_LANGSTRING) {
+    const valueList = Array.isArray(values)
+      ? (values as PluralMultilingualString[]).flatMap(
+          (str) => str[language] || []
+        )
+      : Utils.sanitizeArray((values as PluralMultilingualString)[language]);
+    return (
+      <div className="form-group">
+        <ValueListEdit
+          onChange={onMultilingualChange}
+          list={valueList}
+          label={getLocalized(attribute.label, lang)}
+          helpText={getLocalized(attribute.comment, lang)}
+          multilingual={true}
         />
       </div>
     );
@@ -95,7 +145,7 @@ export const CustomAttributeValueEdit: React.FC<{
     <div className="form-group">
       <ValueListEdit
         onChange={(newList) => onChange(attribute, newList)}
-        list={values as string[]}
+        list={Utils.sanitizeArray(values as string[])}
         label={getLocalized(attribute.label, lang)}
         helpText={getLocalized(attribute.comment, lang)}
       />

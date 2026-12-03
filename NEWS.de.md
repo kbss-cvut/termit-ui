@@ -1,3 +1,25 @@
+#### Version 5.3.0
+
+- Unterstützung für SKOS (geordnete) Kollektionen hinzugefügt
+- Unterstützung für den Import/Export benutzerdefinierter Attributprofile hinzugefügt
+- Verbesserungen in der erweiterten Suche - Unterstützung für das Zurücksetzen, verbesserte Filterung nach booleschen Werten
+
+#### Version 5.2.0
+
+- Unterstützung für symmetrische benutzerdefinierte Attribute hinzugefügt
+- Unterstützung für die Sortierung von Begriffen im Vokabelblatt‑Ansicht hinzugefügt (nach Bezeichnung, Notation)
+- Unterstützung für die Migration von Begriff‑ und Vokabel identifikatoren hinzugefügt
+- Unterstützung für mehrsprachige Zeichenkettenwerte benutzerdefinierter Attribute hinzugefügt
+- Automatisches Erzeugen des bevorzugten Namensraums des Vokabulars hinzugefügt
+
+#### Version 5.1.0
+
+- Unterstützung für das Zurücksetzen von Asset-Änderungen hinzugefügt
+- Unterstützung für die Filterung in der Vokabular-Tabellenansicht hinzugefügt
+- Unterstützung für das erzwungene Entfernen von Begriffen, auf die verwiesen wird (diese Verweise werden entfernt), sowie für das Entfernen einschließlich der Unterbegriffe hinzugefügt
+- Unterstützung für die Stapelbearbeitung ausgewählter Begriffsattribute in der Vokabular-Tabellenansicht hinzugefügt
+- Unterstützung für das Entfernen benutzerdefinierter Attribute hinzugefügt
+
 #### Version 5.0.0
 
 - Bessere Ausrichtung des Datenmodells an SKOS - die Struktur `Vocabulary = Glossary + Model` wird durch nur `Vocabulary` (~ SKOS ConceptScheme) ersetzt, die Disjunktheit von SKOS-Eigenschaften wird validiert

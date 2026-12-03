@@ -15,6 +15,9 @@ const VocabularySummary = React.lazy(() => import("./VocabularySummary"));
 const ResourceFileDetail = React.lazy(
   () => import("../resource/ResourceFileDetail")
 );
+const CollectionRoute = React.lazy(
+  () => import("../collection/CollectionRoute")
+);
 
 const VocabularyRoute: React.FC = () => {
   const { i18n } = useI18n();
@@ -48,6 +51,12 @@ const VocabularyRoute: React.FC = () => {
         asset="selectedFile"
         path={Routes.annotateFile.path}
         component={ResourceFileDetail}
+        includeSearch={true}
+      />
+      <BreadcrumbRoute
+        title={i18n("collections.title")}
+        path={Routes.vocabularyCollectionPath.path}
+        component={CollectionRoute}
         includeSearch={true}
       />
       <Route

@@ -15,13 +15,14 @@ const cs = {
     optional: "Nepovinné",
     actions: "Akce",
     description: "Popis",
-    submit: "Předložit",
+    submit: "Odeslat",
     approve: "Schválit",
     backups: "Zálohy",
     date: "Datum",
     time: "Čas",
     close: "Zavřít",
     copy: "Zkopírovat",
+    filters: "Filtrovat",
     "copy.success": "Zkopírováno!",
     "basic-information": "Základní informace",
     "created-info": "Vytvořeno uživatelem {author} dne {date}",
@@ -254,6 +255,7 @@ const cs = {
     "administration.groups.label.invalid": "Název skupiny nesmí být prázdný.",
     "administration.groups.members": "Členové skupiny",
     "administration.customization.title": "Přizpůsobení",
+    "administration.customization.customAttribute": "Vlastní atribut",
     "administration.customization.customAttributes.title": "Vlastní atributy",
     "administration.customization.customAttributes.domain": "Doména",
     "administration.customization.customAttributes.range": "Obor hodnot",
@@ -267,6 +269,65 @@ const cs = {
       "Vztahuje se na vlastnosti vztahů",
     "administration.customization.customAttributes.annotatedRelationships.help":
       "Vyberte, které vlastnosti vztahů mezi pojmy může tento vlastní atribut anotovat. Platí pouze když doména je 'Vztah mezi pojmy'.",
+    "administration.customization.customAttributes.removal.description":
+      'Opravdu chcete odstranit atribut "{label}"?',
+    "administration.customization.customAttributes.removal.removeUsages":
+      "Odebrat všechna použití vlastního atributu.",
+    "administration.customization.customAttributes.removal.removeUsages.tooltip":
+      "Pokud se rozhodnete použití zachovat, zůstanou v datech hodnoty atributu (dostupné a editovatelné v části 'Ostatní atributy').",
+    "administration.customization.customAttributes.removal.confirm":
+      "Pro potvrzení odstranění vlastního atributu a všech jeho použití zadejte název atributu",
+    "administration.customization.customAttributes.migrate.iri.title":
+      "Změnit identifikátor vlastního atributu",
+    "administration.customization.customAttributes.migrate.iri.confirmLabel":
+      "Pro potvrzení zadejte název vlastního atributu",
+
+    "administration.customization.customAttributes.symmetric": "Symetrický",
+    "administration.customization.customAttributes.symmetric.tooltip":
+      "Atribut je symetrický",
+    "administration.customization.customAttributes.symmetric.help":
+      "Pro symetrický vztah platí, že pokud jej nastavíte v jednom směru, automaticky se vytvoří i ve směru opačném.",
+
+    "administration.customization.customAttributes.profile.import.title":
+      "Importovat profil",
+    "administration.customization.customAttributes.profile.import.heading":
+      "Import profilu vlastních atributů",
+    "administration.customization.customAttributes.profile.import.description":
+      "Importujte profil vlastních atributů ze souboru nebo z jeho URI. Vlastní atributy obsažené v profilu budou přidány do této instance TermItu.",
+    "administration.customization.customAttributes.profile.import.url.label":
+      "URI profilu",
+    "administration.customization.customAttributes.profile.import.url.hint":
+      "Zadejte přímou URI profilu. Profil bude automaticky stažen.",
+    "administration.customization.customAttributes.profile.import.selectProfile":
+      "Není vybrán žádný profil",
+    "administration.customization.customAttributes.profile.import.downloadFailed":
+      "Profil se nepodařilo stáhnout ze zadané URI",
+    "administration.customization.customAttributes.profile.import.invalidProfile":
+      "Neplatný profil",
+    "administration.customization.customAttributes.profile.import.loading":
+      "Načítání profilu...",
+    "administration.customization.customAttributes.profile.import.attributes":
+      "Budou importovány následující vlastní atributy:",
+    "administration.customization.customAttributes.profile.import.success":
+      "Profil byl úspěšně importován.",
+    "administration.customization.customAttributes.profile.import.tabs.uri":
+      "URI",
+    "administration.customization.customAttributes.profile.import.tabs.file":
+      "Soubor",
+
+    "administration.customization.customAttributes.profile.export.title":
+      "Exportovat profil",
+    "administration.customization.customAttributes.profile.export.heading":
+      "Export profilu vlastních atributů",
+    "administration.customization.customAttributes.profile.export.description":
+      "Zadejte název a popis exportovaného profilu a vyberte vlastní atributy, které má profil obsahovat.",
+    "administration.customization.customAttributes.profile.export.description2":
+      "Název a popis profilu se administrátorům zobrazí před jeho importem. Exportovaný profil můžete sdílet jako soubor, nebo, pokud je zveřejněn online, pomocí jeho URI.",
+    "administration.customization.customAttributes.profile.name":
+      "Název profilu",
+    "administration.customization.customAttributes.profile.description":
+      "Popis profilu",
+
     "asset.link.tooltip": "Zobrazit detail záznamu",
     "asset.iri": "Identifikátor",
     "asset.create.iri.help":
@@ -283,6 +344,43 @@ const cs = {
     "asset.remove.dialog.title": 'Odstranit {type} "{label}"?',
     "asset.modify.dialog.title": 'Upravit {type} "{label}"',
     "asset.remove.dialog.text": 'Určitě chcete odstranit {type} "{label}"?',
+
+    "asset.migrate.iri.label": "Změnit identifikátor",
+    "asset.migrate.iri.dangerZone.label": "Nebezpečná zóna",
+    "asset.migrate.iri.dangerZone.description":
+      "Identifikátory by měly být unikátní a neměnné. Jejich změna naruší externí vazby zdrojů a klientů mimo TermIt!",
+    "asset.migrate.iri.originalIri": "Původní identifikátor",
+    "asset.migrate.iri.newIri": "Nový identifikátor",
+    "asset.migrate.iri.error.sameAsOriginal":
+      "Nový identifikátor nesmí být stejný jako původní identifikátor",
+    "asset.migrate.iri.error.preferredNamespace":
+      "Nový identifikátor musí používat jmenný prostor slovníku: {namespace}",
+    "asset.migrate.iri.error.invalidIri": "Neplatný identifikátor",
+    "asset.migrate.iri.error.failure": "Migrace identifikátoru selhala",
+    "asset.migrate.iri.started":
+      "Změna identifikátoru bude provedena na pozadí. Dokud nebude dokončena, neprovádějte další změny.",
+    "asset.migrate.iri.completed": "Změna identifikátoru dokončena",
+
+    "term.remove.description":
+      'Opravdu chcete trvale odstranit pojem "{label}"? Vyberte, jak se má naložit se závislými daty.',
+    "term.remove.references.found":
+      "Na tento pojem {count, plural, one {odkazuje # vztah} few {odkazují # vztahy} other {odkazuje # vztahů}}.",
+    "term.remove.references.source": "Odkazující",
+    "term.remove.references.relationship": "Vztah",
+    "term.remove.subTermsStrategy": "Zpracování podřazených pojmů",
+    "term.remove.subTermsStrategy.reconnect":
+      "Přesunout podřazené pojmy o úroveň výše",
+    "term.remove.subTermsStrategy.reconnect.description":
+      "Každý podřazený pojem se stane potomkem nadřazených pojmů odstraňovaného pojmu. U kořenového pojmu se jeho podřazené pojmy stanou kořenovými.",
+    "term.remove.subTermsStrategy.cascade": "Odstranit všechny podřazené pojmy",
+    "term.remove.subTermsStrategy.cascade.description":
+      "Rekurzivně odstraní všechny podřazené pojmy.",
+    "term.remove.occurrences": "Odstranit výskyty pojmu",
+    "term.remove.occurrences.hint":
+      "Pokud tato volba není vybrána a pojem má výskyty, odstranění selže.",
+    "term.remove.relationships": "Odstranit vztahy odkazující na tento pojem",
+    "term.remove.relationships.hint":
+      "Pokud tato volba není vybrána a na pojem odkazuje nějaký vztah, odstranění selže.",
     "asset.modify.error.cannotRemoveVocabularyPrimaryLanguage":
       "Nelze odebrat překlad pro hlavní jazyk slovníku!",
 
@@ -349,7 +447,7 @@ const cs = {
     "vocabulary.summary.import.dialog.label":
       "Nahrajte vyexportovanou verzi tohoto slovníku",
     "vocabulary.summary.import.dialog.skosImport":
-      "Ve formátu SKOS a obsahující jediný skos:ConceptScheme s IRI ve tvaru '<'IRI-TOHOTO-SLOVNÍKU'>'/glosář.",
+      "Ve formátu SKOS a obsahující jediný skos:ConceptScheme s IRI odpovídající IRI tohoto slovníku.",
     "vocabulary.summary.import.dialog.excelImport":
       "Ve formátu MS Excel odpovídající <a>této šabloně</a>",
     "vocabulary.summary.import.excel.template.tooltip":
@@ -458,6 +556,14 @@ const cs = {
       "Upravit záznam řízení přístupu",
     "vocabulary.acl.record.update.success":
       "Záznam řízení přístupu úspěšně upraven.",
+    "vocabulary.batchEdit.title": "Hromadná úprava pojmů",
+    "vocabulary.batchEdit.propertyToEdit": "Atribut k úpravě",
+    "vocabulary.batchEdit.propertySelect.placeholder": "Vyberte atribut",
+    "vocabulary.batchEdit.button": "Hromadná úprava ({count})",
+    "vocabulary.batchEdit.noExistingValues": "Žádné existující hodnoty",
+    "vocabulary.batchEdit.selectedTerms": "Vybrané pojmy",
+    "vocabulary.batchEdit.hideValues": "Skrýt aktuální hodnoty",
+    "vocabulary.batchEdit.showValues": "Zobrazit aktuální hodnoty",
 
     "vocabulary.term.created.message": "Pojem úspěšně vytvořen.",
     "vocabulary.select-vocabulary": "Vyberte slovník",
@@ -480,6 +586,10 @@ const cs = {
       "Existuje {termsRelations, plural, one {<b>1</b> vazba na pojem} other {<b>#</b> vazeb na pojmy}} z tohoto slovníku.",
     "vocabulary.remove.dialog.input.label":
       "Pro ověření, zadejte název slovníku",
+
+    "vocabulary.migrate.iri.title": "Změnit identifikátor slovníku",
+    "vocabulary.migrate.iri.confirmLabel":
+      "Pro potvrzení zadejte název slovníku",
 
     "resource.created.message": "Zdroj úspěšně vytvořen.",
     "resource.updated.message": "Zdroj úspěšně uložen.",
@@ -525,7 +635,7 @@ const cs = {
       " vygenerován automaticky na základě názvu, ale může být ručně upraven. Jedná se o možnost pro pokročilé uživatele." +
       "Identifikátor může obsahovat pouze " +
       'alfanumerické znaky a pomlčky ("-"). Lomítka ("/") se používají pouze k oddělení hierarchických komponent ' +
-      "identifikátoru.",
+      "identifikátoru. Musí náležet do jmenného prostoru slovníku.",
     "term.label.help":
       "(Povinné) označení, které daný pojem/význam jednoznačně v rámci slovníku identifikuje. " +
       "Jako názvy pojmů se nepoužívají zkratky ('daň z přidané hodnoty' místo 'DPH'). Celý název pojmu " +
@@ -591,6 +701,8 @@ const cs = {
       "pojem s názvem 'Kopaná' může mít vyhledávací text 'fočus'. ",
     "term.updated.message": "Pojem úspěšně aktualizován.",
     "term.updated.error.message": "Pojem se nepodařilo aktualizovat.",
+    "term.created.error.iriNotInVocabularyNamespace":
+      'Zvolený identifikátor nenáleží jmennému prostoru slovníku: "{namespace}"',
     "term.metadata.labelExists.message":
       'Pojem s názvem "{label}" již v tomto slovníku existuje',
     "term.metadata.multipleSources.message":
@@ -602,6 +714,8 @@ const cs = {
       "Může se jednat o pojem z aktuálního slovníku nebo z jiného slovníku. Např. pojem 'vozidlo' souvisí s pojmem 'řidič'. " +
       "Nevybírejte pojem, který už je označen jako 'nadřazený pojem', nebo 'pojem se stejným významem'.",
     "term.metadata.vocabulary.tooltip": "Slovník, do kterého tento pojem patří",
+    "term.metadata.collection.tooltip": "Kolekce, do kterých tento pojem patří",
+    "term.metadata.collection.add.title": "Přidat pojem do kolekce",
     "term.metadata.related.tab.title": "Další související pojmy",
     "term.metadata.related.ontologically": "Ontologicky",
     "term.metadata.related.definitionally": "Definičně",
@@ -645,6 +759,8 @@ const cs = {
       "Atribut má více než {threshold} hodnot. Klikněte pro jejich zobrazení.",
     "term.largeValueList.open":
       "Atribut má více než {threshold} hodnot. Klikněte pro jejich skrytí.",
+    "term.migrate.iri.title": "Změnit identifikátor pojmu",
+    "term.migrate.iri.confirmLabel": "Pro potvrzení zadejte název pojmu",
 
     "glossary.title": "Pojmy",
     "glossary.termCount.tooltip":
@@ -698,6 +814,7 @@ const cs = {
     "glossary.table.workspace.open": "Otevřít tabulkové zobrazení",
     "glossary.table.workspace.open.help":
       "Otevře oddělené tabulkové zobrazení pojmů pro hromadné úpravy a zobrazení metadat.",
+    "glossary.table.filters.clear": "Vymazat filtry",
     "glossary.table.workspace.back": "Zpět na detail slovníku",
     "glossary.table.workspace.back.help": "Vrátí vás na detail slovníku.",
     "glossary.table.fontSize": "Velikost písma",
@@ -785,6 +902,7 @@ const cs = {
     "search.target.vocabularies": "Slovníky",
     "search.advanced.show": "Zobrazit pokročilé filtry",
     "search.advanced.hide": "Skrýt pokročilé filtry",
+    "search.advanced.clear": "Zrušit filtry",
     "search.help": "Zadejte hledaný výraz do pole výše.",
     "search.no-value": "Bez hodnoty",
     "search.no-value.checkbox.hint":
@@ -907,7 +1025,7 @@ const cs = {
 
     "message.welcome": "Vítejte v aplikaci TermIt!",
     "link.external.title": "{url} - otevřít v nové záložce",
-    "properties.edit.title": "Další atributy",
+    "properties.edit.title": "Ostatní atributy",
     "properties.empty": "Žádné další atributy nebyly nalezeny.",
     "properties.edit.remove": "Odebrat tuto hodnotu",
     "properties.edit.remove.text": "Odebrat",
@@ -934,7 +1052,9 @@ const cs = {
     "type.user": "Uživatel",
     "type.usergroup": "Uživatelská skupina",
     "type.userrole": "Uživatelská role",
-    "datatype.string": "Textový řetězec",
+    "type.collection": "Kolekce",
+    "datatype.string": "Textový řetězec (bez jazyka)",
+    "datatype.langString": "Vícejazyčný textový řetězec",
     "datatype.integer": "Celé číslo",
     "datatype.resource": "Obecný zdroj (IRI/URI/URL)",
 
@@ -965,8 +1085,8 @@ const cs = {
       "Pojem nelze odstranit, protože se je použit k anotaci jiných pojmů či zdrojů: {resources}",
     "error.term.remove.hasSubTerms":
       "Pojem nelze odstranit, protože má podřazené pojmy: {subTerms}",
-    "error.term.remove.skosRelationshipsExist":
-      "Pojem nelze odstranit, protože je propojen s jinými pojmy těmito SKOS vztahy: {properties}",
+    "error.term.remove.relationshipsExist":
+      "Pojem nelze odstranit, protože je propojen s jinými objekty!",
 
     "error.invalidUriCharacter":
       'Neplatný identifikátor: "{uri}", neočekávaný znak "{char}" na pozici {index}.',
@@ -977,6 +1097,11 @@ const cs = {
     "error.annotation.term.unsupportedLanguage":
       "Služba textové analýza nepodporuje jazyk definice pojmu.",
 
+    "error.customAttribute.conflict.domainRange":
+      "Vlastní atribut se shodným identifikátorem již existuje s {property, select, domain {odlišnou doménou} range {odlišným oborem hodnot} other {odlišnou hodnotou atributu {property}}}.",
+    "error.customAttribute.conflict.label":
+      'Vlastní atribut s názvem "{label}" již existuje.',
+
     "history.label": "Historie změn",
     "history.loading": "Načítám historii...",
     "history.empty": "Zaznamenaná historie je prázdná.",
@@ -985,9 +1110,13 @@ const cs = {
     "history.type.persist": "Vytvoření",
     "history.type.update": "Změna",
     "history.type.delete": "Smazání",
+    "history.type.identifierChange": "Změna identifikátoru",
     "history.changedAttribute": "Atribut",
     "history.originalValue": "Původní hodnota",
     "history.newValue": "Nová hodnota",
+    "history.rollback": "Vrátit změnu",
+    "history.rollback.success": "Změna byla úspěšně vrácena.",
+    "history.rollback.failure": "Změnu se nepodařilo vrátit.",
 
     "changefrequency.label": "Aktivita",
 
@@ -1065,6 +1194,51 @@ const cs = {
     "longrunningtasks.name.documentAnnotationGeneration":
       "Generování anotací dokumentu",
     "longrunningtasks.name.restoreBackup": "Obnovení zálohy",
+    "longrunningtasks.name.migration.identifier": "Změna identifikátoru zdroje",
+
+    "collections.title": "Kolekce",
+    "collections.navigate.to.list": "Přejít na seznam všech kolekcí slovníku",
+    "collections.empty": "V tomto slovníku nejsou žádné kolekce.",
+    "collection.create": "Nová kolekce",
+    "collection.title": "Kolekce",
+    "collection.description": "Popis",
+    "collection.iri.help":
+      "Identifikátor kolekce ve formě Internationalized Resource Identifier (IRI). Je " +
+      "vygenerován automaticky na základě názvu, ale může být ručně upraven. " +
+      "U existujících kolekcí identifikátor nelze změnit.",
+    "collection.remove.description":
+      'Opravdu chcete trvale odstranit kolekci "{label}"?',
+    "collection.remove.confirm":
+      "Pro potvrzení odstranění kolekce zadejte její název",
+    "collection.ordered": "Seřazená kolekce",
+    "collection.ordered.toggle.description":
+      "Členové seřazené kolekce jsou udržováni v určeném pořadí.",
+    "collection.ordered.toggle.dialog.title": "Změna řazení kolekce",
+    "collection.ordered.toggle.dialog.description.toOrdered":
+      "Opravdu chcete změnit typ kolekce na seřazenou? Členové kolekce budou nejprve seřazeni podle svého identifikátoru.",
+    "collection.ordered.toggle.dialog.description.toUnordered":
+      "Opravdu chcete změnit typ kolekce na neseřazenou? Současné pořadí členů bude ztraceno!",
+    "collection.members": "Členové",
+    "collection.members.add": "Přidat člena",
+    "collection.members.add.title": "Přidat člena kolekce",
+    "collection.members.add.description":
+      "Vyberte kolekci nebo pojem, který chcete do kolekce přidat.",
+    "collection.members.empty": "Tato kolekce nemá žádné členy.",
+    "collection.members.noMatch":
+      "V této kolekci nejsou žádní členové odpovídající hledanému názvu.",
+    "collection.members.remove": "Odebrat člena",
+    "collection.members.remove.title": "Odebrat člena z této kolekce",
+    "collection.members.remove.description":
+      'Opravdu chcete odebrat člena "{label}" z kolekce?',
+    "collection.snapshot.message":
+      "Tato kolekce je revize a je určena pouze pro čtení. Kliknutím přejdete na aktuální verzi.",
+    "collection.migrate.iri.title": "Změnit identifikátor kolekce",
+    "collection.migrate.iri.confirmLabel":
+      "Pro potvrzení zadejte název kolekce",
+
+    "boolean.true": "Pravda",
+    "boolean.false": "Nepravda",
+    "boolean.none": "Bez hodnoty",
 
     "demo.notice":
       "Toto je demo instance. K přihlášení můžete použít <b>demo</b>/<b>demo</b> nebo se zaregistrujte. " +

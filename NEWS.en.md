@@ -1,3 +1,25 @@
+#### Version 5.3.0
+
+- Added support for SKOS (ordered) collections
+- Added support for import/export of custom attribute profiles
+- Improvements in advanced search - support reset, improved filtering by boolean values
+
+#### Version 5.2.0
+
+- Added support for symmetric custom attributes
+- Added support for term sorting in the vocabulary sheet view (by label, notation)
+- Added support for term and vocabulary identifier migration
+- Added support for multilingual string values of custom attributes
+- Automatically generate vocabulary preferred namespace
+
+#### Version 5.1.0
+
+- Added support for asset change rollback
+- Added support for filtering in the vocabulary sheet view
+- Added support for force term removal when there are references to it (these references are removed) and removal including subterms
+- Added support for batch editing of selected term attributes in vocabulary sheet view
+- Added support for removing custom attributes
+
 #### Version 5.0.0
 
 - Better align data model with SKOS - replace structure `Vocabulary = Glossary + Model` with just `Vocabulary` (~ SKOS ConceptScheme), validate SKOS property disjointness

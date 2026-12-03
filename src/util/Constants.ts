@@ -140,7 +140,7 @@ const constants = {
   SEARCH_DEBOUNCE_DELAY: 400,
 
   // Size of page fetched from server
-  DEFAULT_PAGE_SIZE: 100,
+  DEFAULT_TREE_SELECT_FETCH_SIZE: 100,
   MAX_PAGE_SIZE: 0x7fffffff, // This corresponds to Java Integer.MAX_VALUE
   // size of the page for change records in vocabulary activity tab
   VOCABULARY_CONTENT_HISTORY_LIMIT: 15,
@@ -153,6 +153,8 @@ const constants = {
       "/vocabularies/text_analysis/finished/file",
     LONG_RUNNING_TASKS_UPDATE: "/long-running-tasks/update",
     VOCABULARIES_TEXT_ANALYSIS_FAILED: "/vocabularies/text_analysis/failed",
+    /** Used for announcing resource identifier migration */
+    IDENTIFIER_MIGRATION_COMPLETED: "/migration/identifier",
   },
   // Number of milliseconds after which a websocket request should be retried
   WEBSOCKET_REQUEST_TIMEOUT: 60 * 1000 /* 1 minute */,

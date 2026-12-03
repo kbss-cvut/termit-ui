@@ -9,6 +9,9 @@ export type SelectorOption = {
   label?: string;
 };
 
+// When extending RANGE_OPTIONS or DOMAIN_OPTIONS, make sure that
+// RdfValueNode.tsx is able to render the new type
+
 export const RANGE_OPTIONS: SelectorOption[] = [
   {
     value: VocabularyUtils.XSD_BOOLEAN,
@@ -27,6 +30,10 @@ export const RANGE_OPTIONS: SelectorOption[] = [
     labelKey: "datatype.string",
   },
   {
+    value: VocabularyUtils.RDF_LANGSTRING,
+    labelKey: "datatype.langString",
+  },
+  {
     value: VocabularyUtils.RDFS_RESOURCE,
     labelKey: "datatype.resource",
   },
@@ -40,6 +47,10 @@ export const DOMAIN_OPTIONS: SelectorOption[] = [
   {
     value: VocabularyUtils.VOCABULARY,
     labelKey: "type.vocabulary",
+  },
+  {
+    value: VocabularyUtils.SKOS_COLLECTION,
+    labelKey: "collection.title",
   },
   {
     value: VocabularyUtils.RDF_STATEMENT,

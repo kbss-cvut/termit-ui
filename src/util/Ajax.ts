@@ -13,6 +13,7 @@ class RequestConfigBuilder {
   private mHeaders: {};
   private mAbortSignal?: AbortSignal;
   private preserveAcceptHeader: boolean;
+  private mExcludeCredentials: boolean;
 
   constructor() {
     this.mHeaders = {};
@@ -21,6 +22,7 @@ class RequestConfigBuilder {
     this.mResponseType = undefined;
     this.mAbortSignal = undefined;
     this.preserveAcceptHeader = false;
+    this.mExcludeCredentials = false;
   }
 
   public content(value: any): RequestConfigBuilder {
@@ -124,9 +126,31 @@ class RequestConfigBuilder {
     return this.mAbortSignal;
   }
 
-  public signal(controller: AbortController) {
-    this.mAbortSignal = controller.signal;
+  public signal(controller?: AbortController | AbortSignal) {
+    if (controller == null) {
+      return this;
+    }
+    if ("signal" in controller) {
+      this.mAbortSignal = controller.signal;
+    } else {
+      this.mAbortSignal = controller;
+    }
     return this;
+  }
+
+  /**
+   * When applied, the request wont include credentials
+   */
+  public excludeCredentials() {
+    this.mExcludeCredentials = true;
+    return this;
+  }
+
+  /**
+   * Whether credentials should be excluded from the request
+   */
+  public shouldExcludeCredentials() {
+    return this.mExcludeCredentials;
   }
 }
 
@@ -204,8 +228,10 @@ export class Ajax {
       if (!reqConfig.headers) {
         reqConfig.headers = new AxiosHeaders();
       }
-      reqConfig.headers.setAuthorization(SecurityUtils.loadToken());
-      reqConfig.withCredentials = true;
+      if (reqConfig["shouldExcludeCredentials"] !== true) {
+        reqConfig.headers.setAuthorization(SecurityUtils.loadToken());
+        reqConfig.withCredentials = true;
+      }
       return reqConfig;
     });
     this.axiosInstance.interceptors.response.use(
@@ -218,6 +244,9 @@ export class Ajax {
         return resp;
       },
       (error) => {
+        if (axios.isCancel(error)) {
+          return Promise.reject(error);
+        }
         if (!error.response) {
           return Promise.reject({
             message: error.message ? error.message : undefined,
@@ -282,6 +311,7 @@ export class Ajax {
     const conf = {
       params: config.getParams(),
       signal: config.getAbortSignal(),
+      shouldExcludeCredentials: config.shouldExcludeCredentials(),
       paramsSerializer,
     };
     return this.axiosInstance.head(path, conf);
@@ -310,6 +340,7 @@ export class Ajax {
       responseType: config.getResponseType(),
       signal: config.getAbortSignal(),
       validateStatus: Ajax.validateGetStatus,
+      shouldExcludeCredentials: config.shouldExcludeCredentials(),
       paramsSerializer,
     };
     return this.axiosInstance.get(path, conf);
@@ -333,6 +364,7 @@ export class Ajax {
     const conf = {
       headers: config.getHeaders(),
       signal: config.getAbortSignal(),
+      shouldExcludeCredentials: config.shouldExcludeCredentials(),
       paramsSerializer,
     };
     if (!config.shouldPreserveAcceptHeader()) {
@@ -362,6 +394,7 @@ export class Ajax {
       params: config.getParams(),
       headers: config.getHeaders(),
       signal: config.getAbortSignal(),
+      shouldExcludeCredentials: config.shouldExcludeCredentials(),
       paramsSerializer,
     };
     if (
@@ -378,6 +411,7 @@ export class Ajax {
       params: config.getParams(),
       headers: config.getHeaders(),
       signal: config.getAbortSignal(),
+      shouldExcludeCredentials: config.shouldExcludeCredentials(),
       paramsSerializer,
     };
     return this.axiosInstance.patch(path, config.getContent(), conf);
@@ -389,6 +423,7 @@ export class Ajax {
       conf = {
         params: config.getParams(),
         signal: config.getAbortSignal(),
+        shouldExcludeCredentials: config.shouldExcludeCredentials(),
         paramsSerializer,
       };
       if (config.getContent()) {

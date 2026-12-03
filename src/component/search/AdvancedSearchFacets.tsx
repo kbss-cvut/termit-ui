@@ -1,11 +1,10 @@
 import React from "react";
-import { Card, CardBody, Col, Collapse, Row } from "reactstrap";
+import { Button, Card, CardBody, Col, Collapse, Row } from "reactstrap";
 import { useI18n } from "../hook/useI18n";
 import VocabularyUtils from "../../util/VocabularyUtils";
 import SearchParam, { MatchType } from "../../model/search/SearchParam";
 import { RdfProperty } from "../../model/RdfsResource";
 import { getLocalized } from "../../model/MultilingualString";
-import { createSearchParam } from "./facet/FacetedSearchUtil";
 import TextFacet from "./facet/TextFacet";
 import TermTypeFacet from "./facet/TermTypeFacet";
 import VocabularyFacet from "./facet/VocabularyFacet";
@@ -13,6 +12,7 @@ import TermStateFacet from "./facet/TermStateFacet";
 import FacetToggle from "./facet/FacetToggle";
 import { TermSelectorFacet } from "./facet/TermSelectorFacet";
 import { CustomAttributeFacets } from "./facet/CustomAttributeFacets";
+import "./AdvancedSearch.scss";
 
 export const FACET_KEYS = [
   "vocabulary",
@@ -23,7 +23,6 @@ export const FACET_KEYS = [
   "relationshipAnnotation",
 ] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
-export type VisibleFacets = Record<FacetKey, boolean>;
 export const FACET_PARAM_MAP: Record<FacetKey, string> = {
   vocabulary: VocabularyUtils.SKOS_IN_SCHEME,
   type: VocabularyUtils.RDF_TYPE,
@@ -32,27 +31,76 @@ export const FACET_PARAM_MAP: Record<FacetKey, string> = {
   example: VocabularyUtils.SKOS_EXAMPLE,
   relationshipAnnotation: VocabularyUtils.AS_RELATIONSHIP,
 };
+export const FACET_PROPERTY_MAP: Record<
+  FacetKey,
+  { property: RdfProperty; matchType?: MatchType }
+> = {
+  vocabulary: {
+    property: new RdfProperty({
+      iri: VocabularyUtils.SKOS_IN_SCHEME,
+      range: { iri: VocabularyUtils.VOCABULARY },
+    }),
+  },
+  type: {
+    property: new RdfProperty({
+      iri: VocabularyUtils.RDF_TYPE,
+      range: { iri: VocabularyUtils.RDFS_RESOURCE },
+    }),
+  },
+  state: {
+    property: new RdfProperty({
+      iri: VocabularyUtils.HAS_TERM_STATE,
+      range: { iri: VocabularyUtils.RDFS_RESOURCE },
+    }),
+  },
+  notation: {
+    property: new RdfProperty({
+      iri: VocabularyUtils.SKOS_NOTATION,
+      range: { iri: VocabularyUtils.XSD_STRING },
+    }),
+    matchType: MatchType.EXACT_MATCH,
+  },
+  example: {
+    property: new RdfProperty({
+      iri: VocabularyUtils.SKOS_EXAMPLE,
+      range: { iri: VocabularyUtils.XSD_STRING },
+    }),
+  },
+  relationshipAnnotation: {
+    property: new RdfProperty({
+      iri: VocabularyUtils.AS_RELATIONSHIP,
+      range: { iri: VocabularyUtils.TERM },
+    }),
+  },
+};
+
+export function isFacetActive(
+  key: FacetKey,
+  facetParams: { [key: string]: SearchParam }
+): boolean {
+  return !!facetParams[FACET_PARAM_MAP[key]];
+}
 
 interface AdvancedSearchFacetsProps {
   isOpen: boolean;
   facetParams: { [key: string]: SearchParam };
-  visibleFacets: VisibleFacets;
   termAttributes: RdfProperty[];
   shortLocale: string;
   onFacetChange: (value: SearchParam, debounce?: boolean) => void;
   toggleFacet: (key: FacetKey) => void;
   onCustomAttributeToggle: (att: RdfProperty) => void;
+  onClear: () => void;
 }
 
 const AdvancedSearchFacets: React.FC<AdvancedSearchFacetsProps> = ({
   isOpen,
   facetParams,
-  visibleFacets,
   termAttributes,
   shortLocale,
   onFacetChange,
   toggleFacet,
   onCustomAttributeToggle,
+  onClear,
 }) => {
   const { i18n } = useI18n();
 
@@ -64,35 +112,43 @@ const AdvancedSearchFacets: React.FC<AdvancedSearchFacetsProps> = ({
           <Row className="mb-3">
             <Col xs={12} className="d-flex align-items-start flex-wrap">
               <FacetToggle
-                active={visibleFacets.vocabulary}
+                active={isFacetActive("vocabulary", facetParams)}
                 label={i18n("type.vocabulary")}
                 onClick={() => toggleFacet("vocabulary")}
               />
               <FacetToggle
-                active={visibleFacets.type}
+                active={isFacetActive("type", facetParams)}
                 label={i18n("term.metadata.types")}
                 onClick={() => toggleFacet("type")}
               />
               <FacetToggle
-                active={visibleFacets.state}
+                active={isFacetActive("state", facetParams)}
                 label={i18n("term.metadata.status")}
                 onClick={() => toggleFacet("state")}
               />
               <FacetToggle
-                active={visibleFacets.notation}
+                active={isFacetActive("notation", facetParams)}
                 label={i18n("term.metadata.notation.label")}
                 onClick={() => toggleFacet("notation")}
               />
               <FacetToggle
-                active={visibleFacets.example}
+                active={isFacetActive("example", facetParams)}
                 label={i18n("term.metadata.example.label")}
                 onClick={() => toggleFacet("example")}
               />
               <FacetToggle
-                active={visibleFacets.relationshipAnnotation}
+                active={isFacetActive("relationshipAnnotation", facetParams)}
                 label={i18n("search.faceted.relationshipAnnotation")}
                 onClick={() => toggleFacet("relationshipAnnotation")}
               />
+              <Button
+                color="link"
+                size="sm"
+                style={{ marginLeft: "auto" }}
+                onClick={onClear}
+              >
+                {i18n("search.advanced.clear")}
+              </Button>
               <div className="w-100" />
               {termAttributes.map((att) => {
                 const active = !!facetParams[att.iri];
@@ -110,107 +166,57 @@ const AdvancedSearchFacets: React.FC<AdvancedSearchFacetsProps> = ({
           </Row>
 
           {/* Facet widgets */}
-          <Row>
-            {visibleFacets.vocabulary && (
+          <Row className="align-items-end">
+            {isFacetActive("vocabulary", facetParams) && (
               <Col xl={4} md={6} xs={12} className="mb-3">
                 <VocabularyFacet
-                  value={
-                    facetParams[VocabularyUtils.SKOS_IN_SCHEME] ||
-                    createSearchParam(
-                      new RdfProperty({
-                        iri: VocabularyUtils.SKOS_IN_SCHEME,
-                        range: { iri: VocabularyUtils.VOCABULARY },
-                      })
-                    )
-                  }
+                  value={facetParams[FACET_PARAM_MAP.vocabulary]}
                   onChange={onFacetChange}
                 />
               </Col>
             )}
-            {visibleFacets.type && (
+            {isFacetActive("type", facetParams) && (
               <Col xl={4} md={6} xs={12} className="mb-3">
                 <TermTypeFacet
-                  value={
-                    facetParams[VocabularyUtils.RDF_TYPE] ||
-                    createSearchParam(
-                      new RdfProperty({
-                        iri: VocabularyUtils.RDF_TYPE,
-                        range: { iri: VocabularyUtils.RDFS_RESOURCE },
-                      })
-                    )
-                  }
+                  value={facetParams[FACET_PARAM_MAP.type]}
                   onChange={onFacetChange}
                 />
               </Col>
             )}
-            {visibleFacets.state && (
+            {isFacetActive("state", facetParams) && (
               <Col xl={4} md={6} xs={12} className="mb-3">
                 <TermStateFacet
-                  value={
-                    facetParams[VocabularyUtils.HAS_TERM_STATE] ||
-                    createSearchParam(
-                      new RdfProperty({
-                        iri: VocabularyUtils.HAS_TERM_STATE,
-                        range: { iri: VocabularyUtils.RDFS_RESOURCE },
-                      })
-                    )
-                  }
+                  value={facetParams[FACET_PARAM_MAP.state]}
                   onChange={onFacetChange}
                 />
               </Col>
             )}
-            {visibleFacets.notation && (
+            {isFacetActive("notation", facetParams) && (
               <Col xl={4} md={6} xs={12} className="mb-3">
                 <TextFacet
                   id="faceted-search-notation"
                   label={i18n("term.metadata.notation.label")}
-                  value={
-                    facetParams[VocabularyUtils.SKOS_NOTATION] ||
-                    createSearchParam(
-                      new RdfProperty({
-                        iri: VocabularyUtils.SKOS_NOTATION,
-                        range: { iri: VocabularyUtils.XSD_STRING },
-                      }),
-                      undefined,
-                      MatchType.EXACT_MATCH
-                    )
-                  }
+                  value={facetParams[FACET_PARAM_MAP.notation]}
                   onChange={onFacetChange}
                 />
               </Col>
             )}
-            {visibleFacets.example && (
+            {isFacetActive("example", facetParams) && (
               <Col xl={4} md={6} xs={12} className="mb-3">
                 <TextFacet
                   id="faceted-search-examples"
                   label={i18n("term.metadata.example.label")}
-                  value={
-                    facetParams[VocabularyUtils.SKOS_EXAMPLE] ||
-                    createSearchParam(
-                      new RdfProperty({
-                        iri: VocabularyUtils.SKOS_EXAMPLE,
-                        range: { iri: VocabularyUtils.XSD_STRING },
-                      })
-                    )
-                  }
+                  value={facetParams[FACET_PARAM_MAP.example]}
                   onChange={onFacetChange}
                 />
               </Col>
             )}
-            {visibleFacets.relationshipAnnotation && (
+            {isFacetActive("relationshipAnnotation", facetParams) && (
               <Col xl={4} md={6} xs={12} className="mb-3">
                 <TermSelectorFacet
                   id="faceted-search-relationship-annotation"
                   label={i18n("search.faceted.relationshipAnnotation")}
-                  value={
-                    facetParams[VocabularyUtils.AS_RELATIONSHIP] ||
-                    createSearchParam(
-                      new RdfProperty({
-                        iri: VocabularyUtils.AS_RELATIONSHIP,
-                        range: { iri: VocabularyUtils.TERM },
-                      })
-                    )
-                  }
+                  value={facetParams[FACET_PARAM_MAP.relationshipAnnotation]}
                   onChange={onFacetChange}
                 />
               </Col>

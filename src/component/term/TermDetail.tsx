@@ -3,8 +3,8 @@ import withI18n, { HasI18n } from "../hoc/withI18n";
 import { RouteComponentProps, withRouter } from "react-router";
 import { connect } from "react-redux";
 import { ThunkDispatch } from "../../util/Types";
+import { getCustomAttributes } from "../../action/AsyncCustomizationActions";
 import {
-  getCustomAttributes,
   loadVocabulary,
   removeTerm,
   updateTerm,
@@ -14,7 +14,13 @@ import CopyIriIcon from "../misc/CopyIriIcon";
 import TermMetadata from "./TermMetadata";
 import Term from "../../model/Term";
 import TermItState from "../../model/TermItState";
-import { Button } from "reactstrap";
+import {
+  Button,
+  DropdownItem,
+  DropdownMenu,
+  DropdownToggle,
+  UncontrolledButtonDropdown,
+} from "reactstrap";
 import { GoPencil } from "react-icons/go";
 import EditableComponent, {
   EditableComponentState,
@@ -28,7 +34,6 @@ import VocabularyUtils, { IRI } from "../../util/VocabularyUtils";
 import xorBy from "lodash/xorBy";
 import Vocabulary from "../../model/Vocabulary";
 import { FaTrashAlt } from "react-icons/fa";
-import RemoveAssetDialog from "../asset/RemoveAssetDialog";
 import {
   getLocalized,
   getLocalizedPlural,
@@ -61,6 +66,12 @@ import {
   loadTermRelationshipAnnotations,
   loadTermRelationshipsAnnotatedBy,
 } from "../../action/AsyncTermRelationshipAnnotationActions";
+import TermRemoveDialog from "./TermRemoveDialog";
+import { TermRemovalOptions } from "../../model/TermRemovalOptions";
+import React from "react";
+import { IoMdMove } from "react-icons/io";
+import TermIriMigrationDialog from "./TermIriMigrationDialog";
+import { trackPromise } from "react-promise-tracker";
 
 const USER_VOCABULARIES_VALIDATION_ENDPOINT =
   "/user" + Constants.WEBSOCKET_ENDPOINT.VOCABULARIES_VALIDATION;
@@ -83,7 +94,7 @@ interface TermDetailProps
     HasStompClient,
     RouteComponentProps<any> {
   updateTerm: (term: Term) => Promise<any>;
-  removeTerm: (term: Term) => Promise<any>;
+  removeTerm: (term: Term, options?: TermRemovalOptions) => Promise<any>;
   requestVocabularyValidation: (
     vocabularyIri: IRI,
     stompClient: StompClient
@@ -94,12 +105,13 @@ interface TermDetailProps
   removeOccurrence: (occurrence: TermOccurrence) => Promise<any>;
   publishNotification: (notification: AppNotification) => void;
   loadCustomAttributes: () => void;
-  loadTermRelationshipAnnotations: (termIri: IRI) => void;
-  loadTermRelationshipsAnnotatedBy: (termIri: IRI) => void;
+  loadTermRelationshipAnnotations: (termIri: IRI) => Promise<any>;
+  loadTermRelationshipsAnnotatedBy: (termIri: IRI) => Promise<any>;
 }
 
 export interface TermDetailState extends EditableComponentState {
   language: string;
+  showIriMigrationDialog: boolean;
 }
 
 export function resolveInitialLanguage(props: CommonTermDetailProps) {
@@ -122,6 +134,7 @@ export class TermDetail extends EditableComponent<
       edit: false,
       showRemoveDialog: false,
       language: resolveInitialLanguage(props),
+      showIriMigrationDialog: false,
     };
   }
 
@@ -157,8 +170,14 @@ export class TermDetail extends EditableComponent<
       .then(() => {
         if (this.props.term) {
           const termIri = VocabularyUtils.create(this.props.term.iri!);
-          this.props.loadTermRelationshipAnnotations(termIri);
-          this.props.loadTermRelationshipsAnnotatedBy(termIri);
+          trackPromise(
+            this.props.loadTermRelationshipAnnotations(termIri),
+            "relationship-annotations"
+          );
+          trackPromise(
+            this.props.loadTermRelationshipsAnnotatedBy(termIri),
+            "annotated-relationships"
+          );
         }
       });
   }
@@ -237,10 +256,22 @@ export class TermDetail extends EditableComponent<
     }
   }
 
-  public onRemove = () => {
-    this.props.removeTerm(this.props.term!).then(() => {
+  public onRemove = (options: TermRemovalOptions) => {
+    if (!this.props.term || !options) {
+      this.onCloseRemove();
+      return;
+    }
+    const removal = this.props.removeTerm(this.props.term, options);
+    removal.then(() => {
       this.onCloseRemove();
     });
+  };
+
+  private onMigrateIriClick = () => {
+    this.setState({ showIriMigrationDialog: true });
+  };
+  private closeIriMigrationDialog = () => {
+    this.setState({ showIriMigrationDialog: false });
   };
 
   public getActions = () => {
@@ -290,6 +321,36 @@ export class TermDetail extends EditableComponent<
         </Button>
       </IfVocabularyActionAuthorized>
     );
+    actions.push(
+      <IfVocabularyActionAuthorized
+        key={"term-detail-more-actions"}
+        vocabulary={this.props.vocabulary}
+        requiredAccessLevel={AccessLevel.SECURITY}
+      >
+        <UncontrolledButtonDropdown>
+          <DropdownToggle
+            size="sm"
+            caret={false}
+            color="primary"
+            style={{ borderRadius: "0.2rem" }}
+          >
+            <span className="dropdown-toggle">
+              {this.props.i18n("moreActions")}
+            </span>
+          </DropdownToggle>
+          <DropdownMenu className="custom-attributes-actions-menu" right={true}>
+            <DropdownItem
+              className="btn-sm"
+              title={this.props.i18n("term.migrate.iri.title")}
+              onClick={this.onMigrateIriClick}
+            >
+              <IoMdMove className="mr-1" />
+              {this.props.i18n("asset.migrate.iri.label")}
+            </DropdownItem>
+          </DropdownMenu>
+        </UncontrolledButtonDropdown>
+      </IfVocabularyActionAuthorized>
+    );
     return actions;
   };
 
@@ -309,9 +370,9 @@ export class TermDetail extends EditableComponent<
         />
 
         <HeaderWithActions title={this.renderTitle()} actions={buttons} />
-        <RemoveAssetDialog
+        <TermRemoveDialog
           show={this.state.showRemoveDialog}
-          asset={term}
+          term={term}
           onCancel={this.onCloseRemove}
           onSubmit={this.onRemove}
         />
@@ -331,6 +392,12 @@ export class TermDetail extends EditableComponent<
             selectLanguage={this.setLanguage}
           />
         )}
+        <TermIriMigrationDialog
+          term={term}
+          vocabulary={vocabulary}
+          isVisible={this.state.showIriMigrationDialog}
+          onClose={this.closeIriMigrationDialog}
+        />
       </div>
     );
   }
@@ -386,7 +453,8 @@ export default connect(
       loadTerm: (termName: string, vocabularyIri: IRI, timestamp?: string) =>
         dispatch(loadTerm(termName, vocabularyIri, timestamp)),
       updateTerm: (term: Term) => dispatch(updateTerm(term)),
-      removeTerm: (term: Term) => dispatch(removeTerm(term)),
+      removeTerm: (term: Term, options?: TermRemovalOptions) =>
+        dispatch(removeTerm(term, options)),
       approveOccurrence: (occurrence: TermOccurrence) =>
         dispatch(approveOccurrence(occurrence)),
       removeOccurrence: (occurrence: TermOccurrence) =>

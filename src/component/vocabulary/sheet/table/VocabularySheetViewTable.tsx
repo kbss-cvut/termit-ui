@@ -1,20 +1,17 @@
 import * as React from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
+  Button,
   DropdownItem,
   DropdownMenu,
   DropdownToggle,
   Input,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupText,
   Spinner,
   UncontrolledDropdown,
 } from "reactstrap";
-import { FaTimes } from "react-icons/fa";
 import { MdFormatSize } from "react-icons/md";
 import { useDebouncedCallback } from "use-debounce";
-import { useSelector, useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Term, { TermInfo } from "../../../../model/Term";
 import Vocabulary from "../../../../model/Vocabulary";
 import TermItState from "../../../../model/TermItState";
@@ -37,9 +34,9 @@ import { useUpdateTerm } from "../../../../query/hook/useUpdateTerm";
 import "./VocabularySheetViewTable.scss";
 import {
   previewValues,
-  resolveTypeLabels,
-  resolveGridColumnWidth,
   resolveAvailableTermLanguages,
+  resolveGridColumnWidth,
+  resolveTypeLabels,
   TermsTableColumn,
 } from "./VocabularySheetViewTableUtils";
 import { ExpandableTextCell } from "./cell/ExpandableTextCell";
@@ -49,15 +46,25 @@ import ContainerMask from "../../../misc/ContainerMask";
 import {
   getLocalizedInLanguage,
   getLocalizedPluralInLanguage,
-  hasLabelInLanguage,
 } from "../../../../model/MultilingualString";
 import TermLink from "../../../term/TermLink";
 import { HoverEditWrapper } from "./cell/HoverEditWrapper";
+import { IndeterminateCheckbox } from "../../../misc/IndeterminateCheckbox";
+import { useBatchEditTerms } from "../../../../query/hook/useBatchEditTerms";
+import { TermBatchEditDto } from "../../../../model/TermBatchEditDto";
+import SearchParam from "../../../../model/search/SearchParam";
+import { aggregateSearchParams } from "../../../search/facet/FacetedSearchUtil";
+import {
+  FaFilter,
+  FaSortAlphaDown,
+  FaSortAlphaUp,
+  FaSort,
+} from "react-icons/fa";
+import { FilterPanel } from "./filter/FilterPanel";
 
 interface VocabularySheetViewTableProps {
   vocabulary: Vocabulary;
   selectedTermIri: string | null;
-  onTermSelect: (term: Term) => void;
 }
 
 const DEFAULT_COLUMN_VISIBILITY: Record<TermsTableColumn["id"], boolean> = {
@@ -79,13 +86,14 @@ const DEFAULT_COLUMN_VISIBILITY: Record<TermsTableColumn["id"], boolean> = {
 const LOAD_MORE_THRESHOLD = 12;
 const VIRTUALIZED_ROW_ESTIMATE_SIZE = 46;
 const VIRTUALIZED_OVERSCAN_ROWS = 10;
+const CHECKBOX_COLUMN_WIDTH_REM = 3;
 
 const FONT_SIZE_OPTIONS = [70, 80, 90, 100] as const;
 type TableFontSize = (typeof FONT_SIZE_OPTIONS)[number];
 
 export const VocabularySheetViewTable: React.FC<
   VocabularySheetViewTableProps
-> = ({ vocabulary, selectedTermIri, onTermSelect }) => {
+> = ({ vocabulary, selectedTermIri }) => {
   const dispatch: ThunkDispatch = useDispatch();
   const { i18n, formatMessage, locale } = useI18n();
   const shortLocale = getShortLocale(locale);
@@ -96,8 +104,6 @@ export const VocabularySheetViewTable: React.FC<
     dispatch(loadTypes());
   }, [dispatch]);
 
-  const [searchInput, setSearchInput] = React.useState("");
-  const [searchString, setSearchString] = React.useState("");
   const [tableLanguage, setTableLanguage] = React.useState(shortLocale);
   const [expandedCellKey, setExpandedCellKey] = React.useState<string | null>(
     null
@@ -109,6 +115,48 @@ export const VocabularySheetViewTable: React.FC<
   const [editingColumnId, setEditingColumnId] = React.useState<
     TermsTableColumn["id"] | null
   >(null);
+
+  const [selectedBatchUris, setSelectedBatchUris] = React.useState<Set<string>>(
+    new Set()
+  );
+  const [isBatchSidebarOpen, setIsBatchSidebarOpen] = React.useState(false);
+
+  const [isFilterPanelOpen, setIsFilterPanelOpen] = React.useState(false);
+  const [facetParams, setFacetParams] = React.useState<{
+    [key: string]: SearchParam;
+  }>({});
+  const [appliedFacetParams, setAppliedFacetParams] = React.useState<{
+    [key: string]: SearchParam;
+  }>({});
+  const [sortColumn, setSortColumn] = React.useState<"label" | "notation">(
+    "label"
+  );
+  const [sortDirection, setSortDirection] = React.useState<"asc" | "desc">(
+    "asc"
+  );
+
+  const debouncedApplyFilters = useDebouncedCallback(
+    (params: { [key: string]: SearchParam }) => {
+      setAppliedFacetParams(params);
+    },
+    Constants.SEARCH_DEBOUNCE_DELAY
+  );
+
+  const handleFacetChange = React.useCallback(
+    (value: SearchParam) => {
+      setFacetParams((prev) => {
+        const next = { ...prev, [value.property]: value };
+        debouncedApplyFilters(next);
+        return next;
+      });
+    },
+    [debouncedApplyFilters]
+  );
+
+  const handleClearFilters = React.useCallback(() => {
+    setFacetParams({});
+    debouncedApplyFilters({});
+  }, [debouncedApplyFilters]);
 
   const [fontSize, setFontSize] = React.useState<TableFontSize>(() => {
     const stored = BrowserStorage.get("TERMS_TABLE_FONT_SIZE");
@@ -149,7 +197,7 @@ export const VocabularySheetViewTable: React.FC<
           ...parsed,
           label: true,
         };
-      } catch (e) {
+      } catch (_) {
         // Fallback to default
       }
     }
@@ -159,20 +207,23 @@ export const VocabularySheetViewTable: React.FC<
 
   const scrollRef = React.useRef<HTMLDivElement>(null);
 
-  const debouncedSearch = useDebouncedCallback((value: string) => {
-    setSearchString(value.trim());
-  }, Constants.SEARCH_DEBOUNCE_DELAY);
-
   const vocabularyIri = React.useMemo(
     () => VocabularyUtils.create(vocabulary.iri!),
     [vocabulary.iri]
   );
 
+  const activeSearchParams = React.useMemo(
+    () => aggregateSearchParams(appliedFacetParams),
+    [appliedFacetParams]
+  );
+
   const termsQuery = useVocabularyTerms({
     apiPrefix,
     vocabularyIri,
-    searchString,
-    language: shortLocale,
+    searchString: "",
+    sortLang: tableLanguage,
+    searchParams: activeSearchParams,
+    sort: `${sortColumn},${sortDirection}`,
   });
 
   const loadedTerms = React.useMemo(
@@ -213,6 +264,29 @@ export const VocabularySheetViewTable: React.FC<
     [editingTermUri, loadedTerms, updateTermMutation, apiPrefix]
   );
 
+  const batchEditMutation = useBatchEditTerms();
+
+  const handleSaveBatchEditedTerms = React.useCallback(
+    async (updatedProperties: Omit<TermBatchEditDto, "targetTerms">) => {
+      if (selectedBatchUris.size === 0) return;
+
+      const payload = {
+        targetTerms: Array.from(selectedBatchUris),
+        ...updatedProperties,
+      };
+
+      await batchEditMutation.mutateAsync({
+        apiPrefix,
+        vocabularyIri: vocabulary.iri!,
+        data: payload,
+      });
+
+      setSelectedBatchUris(new Set());
+      setIsBatchSidebarOpen(false);
+    },
+    [selectedBatchUris, batchEditMutation, apiPrefix, vocabulary.iri]
+  );
+
   const availableTermLanguages = React.useMemo(
     () => resolveAvailableTermLanguages(loadedTerms, shortLocale),
     [loadedTerms, shortLocale]
@@ -220,14 +294,17 @@ export const VocabularySheetViewTable: React.FC<
 
   const displayLanguage = React.useMemo(() => {
     const normalizedCurrent = normalizeLanguageTag(tableLanguage);
-    if (availableTermLanguages.includes(normalizedCurrent)) {
+    if (
+      loadedTerms.length === 0 ||
+      availableTermLanguages.includes(normalizedCurrent)
+    ) {
       return normalizedCurrent;
     }
     if (availableTermLanguages.length > 0) {
       return availableTermLanguages[0];
     }
     return shortLocale;
-  }, [availableTermLanguages, shortLocale, tableLanguage]);
+  }, [availableTermLanguages, loadedTerms.length, shortLocale, tableLanguage]);
 
   React.useEffect(() => {
     if (tableLanguage !== displayLanguage) {
@@ -235,13 +312,7 @@ export const VocabularySheetViewTable: React.FC<
     }
   }, [displayLanguage, tableLanguage]);
 
-  const displayedTerms = React.useMemo(
-    () =>
-      loadedTerms.filter((term) =>
-        hasLabelInLanguage(term.label, displayLanguage)
-      ),
-    [displayLanguage, loadedTerms]
-  );
+  const displayedTerms = loadedTerms;
 
   const resolvedTotalCount = termsQuery.data?.pages.find(
     (page) => page.totalCount !== undefined
@@ -270,6 +341,26 @@ export const VocabularySheetViewTable: React.FC<
       BrowserStorage.set("TERMS_TABLE_FONT_SIZE", size.toString());
     }
   };
+
+  const toggleBatchSelection = React.useCallback((iri: string) => {
+    setSelectedBatchUris((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(iri)) {
+        newSet.delete(iri);
+      } else {
+        newSet.add(iri);
+      }
+      return newSet;
+    });
+  }, []);
+
+  const toggleAllBatchSelection = React.useCallback(() => {
+    if (selectedBatchUris.size === displayedTerms.length) {
+      setSelectedBatchUris(new Set());
+    } else {
+      setSelectedBatchUris(new Set(displayedTerms.map((t) => t.iri)));
+    }
+  }, [displayedTerms, selectedBatchUris.size]);
 
   const renderExpandableTermListCell = React.useCallback(
     (
@@ -316,7 +407,6 @@ export const VocabularySheetViewTable: React.FC<
       getCellKey,
       vocabulary.iri,
       handleEditClick,
-      i18n,
     ]
   );
 
@@ -476,7 +566,10 @@ export const VocabularySheetViewTable: React.FC<
         growFr: 1,
         hideable: true,
         render: (term, rowIndex) => {
-          const text = previewValues(Utils.sanitizeArray(term.notations));
+          const sortedNotations = [...Utils.sanitizeArray(term.notations)].sort(
+            (a, b) => a.localeCompare(b, displayLanguage, { numeric: true })
+          );
+          const text = previewValues(sortedNotations);
           return (
             <HoverEditWrapper
               onEdit={() => handleEditClick(term.iri, "notation")}
@@ -635,8 +728,10 @@ export const VocabularySheetViewTable: React.FC<
     ],
     [
       displayLanguage,
+      expandedCellKey,
+      getCellKey,
+      handleEditClick,
       i18n,
-      onTermSelect,
       renderExpandableTermListCell,
       typeOptions,
     ]
@@ -647,22 +742,23 @@ export const VocabularySheetViewTable: React.FC<
     [columns, columnVisibility]
   );
 
-  const gridTemplateColumns = React.useMemo(
-    () =>
-      visibleColumns.map((column) => resolveGridColumnWidth(column)).join(" "),
-    [visibleColumns]
-  );
+  const gridTemplateColumns = React.useMemo(() => {
+    const dataColumnsGrid = visibleColumns.map((column) =>
+      resolveGridColumnWidth(column)
+    );
+    return [`${CHECKBOX_COLUMN_WIDTH_REM}rem`, ...dataColumnsGrid].join(" ");
+  }, [visibleColumns]);
 
   const editingColumn = React.useMemo(() => {
     return columns.find((c) => c.id === editingColumnId) || null;
   }, [columns, editingColumnId]);
 
   const minGridWidth = React.useMemo(() => {
-    const totalMinWidthRem = visibleColumns.reduce(
+    const dataColumnsMinWidth = visibleColumns.reduce(
       (sum, column) => sum + column.minWidthRem,
       0
     );
-    return `${totalMinWidthRem}rem`;
+    return `${dataColumnsMinWidth + CHECKBOX_COLUMN_WIDTH_REM}rem`;
   }, [visibleColumns]);
 
   const rowVirtualizer = useVirtualizer({
@@ -676,6 +772,8 @@ export const VocabularySheetViewTable: React.FC<
 
   const virtualRows = rowVirtualizer.getVirtualItems();
 
+  const { fetchNextPage, hasNextPage, isFetchingNextPage } = termsQuery;
+
   React.useEffect(() => {
     const lastVirtualRow = virtualRows[virtualRows.length - 1];
 
@@ -685,17 +783,17 @@ export const VocabularySheetViewTable: React.FC<
 
     if (
       lastVirtualRow.index >= displayedTerms.length - LOAD_MORE_THRESHOLD &&
-      termsQuery.hasNextPage &&
-      !termsQuery.isFetchingNextPage
+      hasNextPage &&
+      !isFetchingNextPage
     ) {
-      termsQuery.fetchNextPage();
+      fetchNextPage();
     }
   }, [
     displayedTerms.length,
     loadedTerms.length,
-    termsQuery.fetchNextPage,
-    termsQuery.hasNextPage,
-    termsQuery.isFetchingNextPage,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
     virtualRows,
   ]);
 
@@ -703,7 +801,7 @@ export const VocabularySheetViewTable: React.FC<
     if (scrollRef.current) {
       scrollRef.current.scrollTo({ top: 0, left: 0 });
     }
-  }, [searchString, vocabulary.iri, shortLocale]);
+  }, [appliedFacetParams, vocabulary.iri, shortLocale]);
 
   const updateColumnVisibility = (
     columnId: TermsTableColumn["id"],
@@ -723,12 +821,26 @@ export const VocabularySheetViewTable: React.FC<
     });
   };
 
+  const selectedBatchTerms = React.useMemo(() => {
+    return loadedTerms.filter(
+      (term) => term.iri && selectedBatchUris.has(term.iri)
+    );
+  }, [loadedTerms, selectedBatchUris]);
+
+  const activeFilterCount = React.useMemo(() => {
+    return Object.values(facetParams).filter((p) => {
+      if (!p.value || p.value.length === 0) return false;
+      if (p.value.length === 1 && p.value[0] === "") return false;
+      return true;
+    }).length;
+  }, [facetParams]);
+
   return (
     <div className="vocabulary-sheet-view-table">
       <div className="vocabulary-sheet-view-controls">
         {availableTermLanguages.length > 1 && (
           <div
-            className="vocabulary-sheet-view-language-switcher"
+            className="vocabulary-sheet-view-language-switcher mr-4"
             role="group"
             aria-label="Table term language switcher"
           >
@@ -751,36 +863,18 @@ export const VocabularySheetViewTable: React.FC<
             ))}
           </div>
         )}
-        <InputGroup
+
+        <Button
           size="sm"
-          style={{ width: "24rem" }}
-          className="input-group-merge"
+          color={Object.keys(facetParams).length > 0 ? "primary" : "secondary"}
+          outline={Object.keys(facetParams).length === 0}
+          onClick={() => setIsFilterPanelOpen(!isFilterPanelOpen)}
+          className="mr-2"
         >
-          <Input
-            value={searchInput}
-            onChange={(e) => {
-              const value = e.target.value;
-              setSearchInput(value);
-              debouncedSearch(value);
-            }}
-            placeholder={i18n("glossary.table.filter.placeholder")}
-          />
-          {searchInput && (
-            <InputGroupAddon
-              addonType="append"
-              onClick={() => {
-                debouncedSearch.cancel();
-                setSearchInput("");
-                setSearchString("");
-              }}
-              style={{ cursor: "pointer", zIndex: 5 }}
-            >
-              <InputGroupText title={i18n("search.reset")}>
-                <FaTimes />
-              </InputGroupText>
-            </InputGroupAddon>
-          )}
-        </InputGroup>
+          {i18n("filters")}{" "}
+          {activeFilterCount > 0 ? `(${activeFilterCount})` : ""}
+          <FaFilter className="mb-1" />
+        </Button>
 
         <UncontrolledDropdown className="vocabulary-sheet-view-column-dropdown">
           <DropdownToggle size="sm" color="secondary" caret={true}>
@@ -813,6 +907,18 @@ export const VocabularySheetViewTable: React.FC<
             ))}
           </DropdownMenu>
         </UncontrolledDropdown>
+        {selectedBatchUris.size > 0 && (
+          <Button
+            size="sm"
+            color="primary"
+            className="mr-2"
+            onClick={() => setIsBatchSidebarOpen(true)}
+          >
+            {formatMessage("vocabulary.batchEdit.button", {
+              count: selectedBatchUris.size,
+            })}
+          </Button>
+        )}
 
         <UncontrolledDropdown className="ml-auto">
           <DropdownToggle
@@ -836,6 +942,14 @@ export const VocabularySheetViewTable: React.FC<
           </DropdownMenu>
         </UncontrolledDropdown>
       </div>
+
+      <FilterPanel
+        isOpen={isFilterPanelOpen}
+        facetParams={facetParams}
+        onFacetChange={handleFacetChange}
+        onClearFilters={handleClearFilters}
+        vocabularyIri={vocabulary.iri!}
+      />
 
       <div className="vocabulary-sheet-view-summary">
         <span>
@@ -863,11 +977,74 @@ export const VocabularySheetViewTable: React.FC<
           className="vocabulary-sheet-view-grid-header"
           style={{ gridTemplateColumns, minWidth: minGridWidth }}
         >
-          {visibleColumns.map((column) => (
-            <div key={column.id} className="vocabulary-sheet-view-header-cell">
-              {column.title}
-            </div>
-          ))}
+          <div className="vocabulary-sheet-view-header-cell d-flex align-items-center justify-content-center">
+            <IndeterminateCheckbox
+              id="batch-edit-select-all"
+              checked={
+                selectedBatchUris.size > 0 &&
+                selectedBatchUris.size === displayedTerms.length
+              }
+              indeterminate={
+                selectedBatchUris.size > 0 &&
+                selectedBatchUris.size < displayedTerms.length
+              }
+              onChange={toggleAllBatchSelection}
+            />
+          </div>
+          {visibleColumns.map((column) => {
+            const isSortable =
+              (column.id === "label" || column.id === "notation") &&
+              activeSearchParams.length === 0;
+
+            const toggleSort = () => {
+              if (sortColumn === column.id) {
+                setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
+              } else {
+                setSortColumn(column.id as "label" | "notation");
+                setSortDirection("asc");
+              }
+            };
+
+            return (
+              <div
+                key={column.id}
+                role={isSortable ? "button" : undefined}
+                tabIndex={isSortable ? 0 : undefined}
+                className={classNames(
+                  "vocabulary-sheet-view-header-cell d-flex align-items-center",
+                  {
+                    "sortable-column-header": isSortable,
+                  }
+                )}
+                onClick={isSortable ? toggleSort : undefined}
+                onKeyDown={
+                  isSortable
+                    ? (e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          toggleSort();
+                        }
+                      }
+                    : undefined
+                }
+              >
+                <span>{column.title}</span>
+                {isSortable && (
+                  <span className="ml-2 text-muted">
+                    {sortColumn === column.id ? (
+                      sortDirection === "asc" ? (
+                        <FaSortAlphaDown size={14} />
+                      ) : (
+                        <FaSortAlphaUp size={14} />
+                      )
+                    ) : (
+                      <FaSort size={14} />
+                    )}
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div
@@ -904,22 +1081,34 @@ export const VocabularySheetViewTable: React.FC<
                       <span>{i18n("glossary.table.loadingMore")}</span>
                     </div>
                   ) : (
-                    visibleColumns.map((column) => {
-                      const cellKey = getCellKey(virtualRow.index, column.id);
-                      const isExpandedCell = expandedCellKey === cellKey;
+                    <>
+                      <div className="vocabulary-sheet-view-cell d-flex align-items-center justify-content-center">
+                        <IndeterminateCheckbox
+                          id={`batch-edit-select-${term.iri}`}
+                          checked={selectedBatchUris.has(term.iri)}
+                          onChange={() => toggleBatchSelection(term.iri)}
+                        />
+                      </div>
+                      {visibleColumns.map((column) => {
+                        const cellKey = getCellKey(virtualRow.index, column.id);
+                        const isExpandedCell = expandedCellKey === cellKey;
 
-                      return (
-                        <div
-                          key={`${virtualRow.index}-${column.id}`}
-                          className={classNames("vocabulary-sheet-view-cell", {
-                            "vocabulary-sheet-view-cell-expanded":
-                              isExpandedCell,
-                          })}
-                        >
-                          {column.render(term, virtualRow.index)}
-                        </div>
-                      );
-                    })
+                        return (
+                          <div
+                            key={`${virtualRow.index}-${column.id}`}
+                            className={classNames(
+                              "vocabulary-sheet-view-cell",
+                              {
+                                "vocabulary-sheet-view-cell-expanded":
+                                  isExpandedCell,
+                              }
+                            )}
+                          >
+                            {column.render(term, virtualRow.index)}
+                          </div>
+                        );
+                      })}
+                    </>
                   )}
                 </div>
               );
@@ -941,15 +1130,21 @@ export const VocabularySheetViewTable: React.FC<
         </div>
       </div>
       <TermEditSidebar
-        isOpen={!!editingTermUri}
-        term={editingTermData || null}
-        column={editingColumn}
+        isOpen={!!editingTermUri || isBatchSidebarOpen}
         language={displayLanguage}
         onClose={() => {
           setEditingTermUri(null);
           setEditingColumnId(null);
+          setIsBatchSidebarOpen(false);
         }}
+        term={editingTermData || null}
+        column={editingColumn}
         onSave={handleSaveEditedTerm}
+        inBatchMode={isBatchSidebarOpen}
+        selectedTerms={selectedBatchTerms}
+        selectedTermIris={selectedBatchUris}
+        vocabularyIri={vocabulary.iri}
+        onBatchSave={handleSaveBatchEditedTerms}
       />
     </div>
   );

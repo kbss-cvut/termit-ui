@@ -22,6 +22,7 @@ const en = {
     time: "Time",
     close: "Close",
     copy: "Copy",
+    filters: "Filters",
     "copy.success": "Copied!",
     "basic-information": "Basic Information",
     "created-info": "Created by {author} on {date}",
@@ -242,6 +243,7 @@ const en = {
       "User group label must not be empty.",
     "administration.groups.members": "Group members",
     "administration.customization.title": "Customization",
+    "administration.customization.customAttribute": "Custom attribute",
     "administration.customization.customAttributes.title": "Custom attributes",
     "administration.customization.customAttributes.domain": "Domain",
     "administration.customization.customAttributes.range": "Range",
@@ -255,6 +257,65 @@ const en = {
       "Applicable to relationship properties",
     "administration.customization.customAttributes.annotatedRelationships.help":
       "Select which term relationship properties this custom attribute can annotate. Only applicable when domain is 'Term relationship'.",
+    "administration.customization.customAttributes.removal.description":
+      'Are you sure you want to permanently remove custom attribute "{label}"?',
+    "administration.customization.customAttributes.removal.removeUsages":
+      "Remove all usages of the custom attribute.",
+    "administration.customization.customAttributes.removal.removeUsages.tooltip":
+      "If you decide not to remove the usages, the attribute value will remain in the data (available and editable in 'Other properties').",
+    "administration.customization.customAttributes.removal.confirm":
+      "To confirm the deletion of the custom attribute and all its uses, enter the attribute name",
+    "administration.customization.customAttributes.migrate.iri.title":
+      "Change identifier of a custom attribute",
+    "administration.customization.customAttributes.migrate.iri.confirmLabel":
+      "To confirm, enter the name of the custom attribute",
+
+    "administration.customization.customAttributes.symmetric": "Symmetric",
+    "administration.customization.customAttributes.symmetric.tooltip":
+      "Attribute is symmetric",
+    "administration.customization.customAttributes.symmetric.help":
+      "In a symmetric relationship, setting it in one direction automatically applies it in the opposite direction.",
+
+    "administration.customization.customAttributes.profile.import.title":
+      "Import profile",
+    "administration.customization.customAttributes.profile.import.heading":
+      "Import a profile of custom attributes",
+    "administration.customization.customAttributes.profile.import.description":
+      "Import a profile of custom attributes from a file or from its URI. Custom attributes contained in the profile will be added to this TermIt instance.",
+    "administration.customization.customAttributes.profile.import.url.label":
+      "Profile URI",
+    "administration.customization.customAttributes.profile.import.url.hint":
+      "Enter the direct URI to the profile. The profile will be automatically downloaded.",
+    "administration.customization.customAttributes.profile.import.selectProfile":
+      "No profile selected",
+    "administration.customization.customAttributes.profile.import.downloadFailed":
+      "Failed to download profile from specified URI",
+    "administration.customization.customAttributes.profile.import.invalidProfile":
+      "Invalid profile",
+    "administration.customization.customAttributes.profile.import.loading":
+      "Loading profile...",
+    "administration.customization.customAttributes.profile.import.attributes":
+      "The following custom attributes will be imported:",
+    "administration.customization.customAttributes.profile.import.success":
+      "Profile successfully imported.",
+    "administration.customization.customAttributes.profile.import.tabs.uri":
+      "URI",
+    "administration.customization.customAttributes.profile.import.tabs.file":
+      "File",
+
+    "administration.customization.customAttributes.profile.export.title":
+      "Export profile",
+    "administration.customization.customAttributes.profile.export.heading":
+      "Export a profile of custom attributes",
+    "administration.customization.customAttributes.profile.export.description":
+      "Enter the name and description of the profile to export and select custom attributes that should be included in the profile.",
+    "administration.customization.customAttributes.profile.export.description2":
+      "The profile name and description are shown to administrators before they import the profile. You can share the exported profile as a file or, if it is published online, via its URI.",
+    "administration.customization.customAttributes.profile.name":
+      "Profile name",
+    "administration.customization.customAttributes.profile.description":
+      "Profile description",
+
     "asset.link.tooltip": "View detail of this asset",
     "asset.iri": "Identifier",
     "asset.create.iri.help":
@@ -272,6 +333,43 @@ const en = {
     "asset.modify.dialog.title": 'Modify {type} "{label}"',
     "asset.remove.dialog.text":
       'Are you sure you want to remove {type} "{label}"?',
+
+    "asset.migrate.iri.label": "Change Identifier",
+    "asset.migrate.iri.dangerZone.label": "Danger Zone",
+    "asset.migrate.iri.dangerZone.description":
+      "Identifiers should be unique and immutable. Changing them will break external links from resources and clients outside TermIt!",
+    "asset.migrate.iri.originalIri": "Original identifier",
+    "asset.migrate.iri.newIri": "New identifier",
+    "asset.migrate.iri.error.sameAsOriginal":
+      "The new identifier must not be the same as the original identifier",
+    "asset.migrate.iri.error.preferredNamespace":
+      "The new identifier must use the vocabulary namespace: {namespace}",
+    "asset.migrate.iri.error.invalidIri": "Invalid identifier",
+    "asset.migrate.iri.error.failure": "Identifier migration failed",
+    "asset.migrate.iri.started":
+      "The identifier change will be performed in the background. Please do not make any further changes until it is finished.",
+    "asset.migrate.iri.completed": "Identifier change completed",
+
+    "term.remove.description":
+      'Are you sure you want to permanently remove the term "{label}"? Choose how to handle dependent data.',
+    "term.remove.references.found":
+      "This term is referenced by {count, plural, one {# relationship} other {# relationships}}.",
+    "term.remove.references.source": "Referencing entity",
+    "term.remove.references.relationship": "Relationship",
+    "term.remove.subTermsStrategy": "Handling of sub terms",
+    "term.remove.subTermsStrategy.reconnect": "Move sub terms up one level",
+    "term.remove.subTermsStrategy.reconnect.description":
+      "Each sub term becomes a child of the parent terms of the term being removed. If the term is a root term, its sub terms become root terms.",
+    "term.remove.subTermsStrategy.cascade": "Remove all sub terms",
+    "term.remove.subTermsStrategy.cascade.description":
+      "Recursively removes all sub terms.",
+    "term.remove.occurrences": "Remove term occurrences",
+    "term.remove.occurrences.hint":
+      "If this option is not selected and the term has occurrences, removal will fail.",
+    "term.remove.relationships": "Remove relationships referencing this term",
+    "term.remove.relationships.hint":
+      "If this option is not selected and any relationship references the term, removal will fail.",
+
     "asset.modify.error.cannotRemoveVocabularyPrimaryLanguage":
       "Cannot remove translation in the vocabulary primary language!",
 
@@ -291,6 +389,10 @@ const en = {
     "vocabulary.vocabularies.select.placeholder":
       "Start typing to filter vocabularies by name",
     "vocabulary.title": "Title",
+    "vocabulary.migrate.iri.title": "Change identifier of the vocabulary",
+    "vocabulary.migrate.iri.confirmLabel":
+      "To confirm, enter the name of the vocabulary",
+
     "vocabulary.primaryLanguage": "Primary vocabulary language",
     "vocabulary.preferredNamespaceUri": "Preferred namespace URI",
     "vocabulary.preferredNamespaceUri.editReadonly":
@@ -340,7 +442,7 @@ const en = {
     "vocabulary.summary.import.dialog.label":
       "Upload an exported version of this vocabulary",
     "vocabulary.summary.import.dialog.skosImport":
-      "In the SKOS format and containing a single skos:ConceptScheme with IRI '<'IRI-OF-THIS-VOCABULARY'>'/glosář",
+      "In the SKOS format and containing a single skos:ConceptScheme with IRI corresponding to the IRI of this vocabulary",
     "vocabulary.summary.import.dialog.excelImport":
       "As an MS Excel file corresponding to <a>this template</a>",
     "vocabulary.summary.import.excel.template.tooltip":
@@ -450,6 +552,14 @@ const en = {
     "vocabulary.acl.record.update.dialog.title": "Update access control record",
     "vocabulary.acl.record.update.success":
       "Access control record successfully updated.",
+    "vocabulary.batchEdit.title": "Batch edit terms",
+    "vocabulary.batchEdit.propertyToEdit": "Property to edit",
+    "vocabulary.batchEdit.propertySelect.placeholder": "Select property",
+    "vocabulary.batchEdit.button": "Batch Edit ({count})",
+    "vocabulary.batchEdit.selectedTerms": "Selected Terms",
+    "vocabulary.batchEdit.noExistingValues": "No existing values",
+    "vocabulary.batchEdit.hideValues": "Hide current values",
+    "vocabulary.batchEdit.showValues": "Show current values",
 
     "vocabulary.term.created.message": "Term successfully created.",
     "vocabulary.select-vocabulary": "Select a Vocabulary",
@@ -517,7 +627,7 @@ const en = {
       "Term identifier in the form of Internationalized Resource Identifier (IRI). It will be " +
       "generated automatically based on the specified label, but you can adjust it manually. The identifier " +
       'can contain just alphanumerical characters and dashes ("-"). Slashes ("/") are used to separate ' +
-      "hierarchical components of identifiers.",
+      "hierarchical components of identifiers. It must belong to the vocabulary namespace.",
     "term.label.help":
       "(Required) text uniquely describing the given concept/meaning within the current vocabulary." +
       "Abbreviations are not allowed ('Value added tax' instead of 'VAT'). The whole label text " +
@@ -581,6 +691,8 @@ const en = {
     "term.metadata.status": "State",
     "term.updated.message": "Term successfully updated.",
     "term.updated.error.message": "Failed to update term.",
+    "term.created.error.iriNotInVocabularyNamespace":
+      'The provided identifier does not belong to the vocabulary namespace: "{namespace}"',
     "term.metadata.labelExists.message":
       'Term with label "{label}" already exists in this vocabulary',
     "term.metadata.multipleSources.message":
@@ -593,6 +705,8 @@ const en = {
       "It can be a term from the current vocabulary, or another vocabulary. For example, 'car' is related to 'driver'. " +
       "Do not pick a term which is already selected as a 'parent term', or an 'exact match'.",
     "term.metadata.vocabulary.tooltip": "Vocabulary this term belongs to",
+    "term.metadata.collection.tooltip": "Collections this term belongs to",
+    "term.metadata.collection.add.title": "Add term to a collection",
     "term.metadata.related.tab.title": "More related terms",
     "term.metadata.related.ontologically": "Ontologically",
     "term.metadata.related.definitionally": "Definitionally",
@@ -637,6 +751,8 @@ const en = {
       "Attribute has more than {threshold} values. Click here to show them.",
     "term.largeValueList.open":
       "Attribute has more than {threshold} values. Click here to hide them.",
+    "term.migrate.iri.title": "Change identifier of the term",
+    "term.migrate.iri.confirmLabel": "To confirm, enter the name of the term",
 
     "glossary.title": "Terms",
     "glossary.termCount.tooltip":
@@ -690,6 +806,7 @@ const en = {
     "glossary.table.workspace.open": "Open sheet view",
     "glossary.table.workspace.open.help":
       "Open the dedicated sheet view for bulk updates and metadata overview.",
+    "glossary.table.filters.clear": "Clear filters",
     "glossary.table.workspace.back": "Back to vocabulary",
     "glossary.table.workspace.back.help": "Return to vocabulary detail view.",
     "glossary.table.fontSize": "Font size",
@@ -775,6 +892,7 @@ const en = {
     "search.target.vocabularies": "Vocabularies",
     "search.advanced.show": "Show advanced filters",
     "search.advanced.hide": "Hide advanced filters",
+    "search.advanced.clear": "Clear filters",
     "search.help": "Enter a search query above to start searching.",
     "search.no-value": "No value",
     "search.no-value.checkbox.hint":
@@ -901,7 +1019,7 @@ const en = {
 
     "message.welcome": "Welcome to TermIt!",
     "link.external.title": "{url} - open in a new browser tab",
-    "properties.edit.title": "Additional properties",
+    "properties.edit.title": "Other properties",
     "properties.empty": "There are no additional properties here.",
     "properties.edit.remove": "Remove this property value",
     "properties.edit.remove.text": "Remove",
@@ -928,7 +1046,9 @@ const en = {
     "type.user": "User",
     "type.usergroup": "User group",
     "type.userrole": "User role",
-    "datatype.string": "String",
+    "type.collection": "Collection",
+    "datatype.string": "String (without language)",
+    "datatype.langString": "Multilingual string",
     "datatype.integer": "Integer",
     "datatype.resource": "Resource (IRI/URI/URL)",
 
@@ -959,8 +1079,8 @@ const en = {
       "Cannot delete the term. It is used for annotating resources or terms:  {resources}",
     "error.term.remove.hasSubTerms":
       "Cannot delete the term. It is a parent of other terms: {subTerms}",
-    "error.term.remove.skosRelationshipsExist":
-      "Cannot delete the term. It is linked to other terms through properties: {properties}",
+    "error.term.remove.relationshipsExist":
+      "The term cannot be removed because it is linked to other objects!",
 
     "error.invalidUriCharacter":
       'Invalid identifier: "{uri}", unexpected character "{char}" at {index}.',
@@ -971,6 +1091,11 @@ const en = {
     "error.annotation.term.unsupportedLanguage":
       "Text analysis service does not support the language of this term's definition.",
 
+    "error.customAttribute.conflict.domainRange":
+      "A custom attribute with the same identifier already exists with a different {property, select, domain {domain} range {range} other {value of {property}}}.",
+    "error.customAttribute.conflict.label":
+      'A custom attribute wit label "{label}" already exists.',
+
     "history.label": "Change history",
     "history.loading": "Loading history...",
     "history.empty": "The recorded history of this asset is empty.",
@@ -979,9 +1104,13 @@ const en = {
     "history.type.persist": "Creation",
     "history.type.update": "Update",
     "history.type.delete": "Deletion",
+    "history.type.identifierChange": "Identifier change",
     "history.changedAttribute": "Attribute",
     "history.originalValue": "Original value",
     "history.newValue": "New value",
+    "history.rollback": "Roll back change",
+    "history.rollback.success": "The change was rolled back successfully.",
+    "history.rollback.failure": "The change could not be rolled back.",
 
     "changefrequency.label": "Activity",
 
@@ -1058,6 +1187,52 @@ const en = {
     "longrunningtasks.name.documentAnnotationGeneration":
       "Generation of a file annotations",
     "longrunningtasks.name.restoreBackup": "Backup restoration",
+    "longrunningtasks.name.migration.identifier": "Resource identifier change",
+
+    "collections.title": "Collections",
+    "collections.navigate.to.list":
+      "Go to the list of all collections in the vocabulary",
+    "collections.empty": "There are no collections in this vocabulary.",
+    "collection.create": "New collection",
+    "collection.title": "Collection",
+    "collection.description": "Description",
+    "collection.iri.help":
+      "Collection identifier in the form of Internationalized Resource Identifier (IRI). It will be " +
+      "generated automatically based on the specified title, but you can adjust it manually. " +
+      "The identifier cannot be changed for existing collections.",
+    "collection.remove.description":
+      'Are you sure you want to permanently remove collection "{label}"?',
+    "collection.remove.confirm":
+      "To confirm the deletion of the collection, enter its label",
+    "collection.ordered": "Ordered collection",
+    "collection.ordered.toggle.description":
+      "Members of an ordered collection are kept in a defined order.",
+    "collection.ordered.toggle.dialog.title": "Changing collection order",
+    "collection.ordered.toggle.dialog.description.toOrdered":
+      "Are you sure you want to change the type of the collection to Ordered? Members of the collection will be initially sorted by their identifier.",
+    "collection.ordered.toggle.dialog.description.toUnordered":
+      "Are you sure you want to change the type of the collection to Unordered? The current order of members will be lost!",
+    "collection.members": "Members",
+    "collection.members.add": "Add member",
+    "collection.members.add.title": "Add collection member",
+    "collection.members.add.description":
+      "Select a collection or term that should be added to the collection.",
+    "collection.members.empty": "There are no members in this collection.",
+    "collection.members.noMatch":
+      "There are no members matching the searched label in this collection.",
+    "collection.members.remove": "Remove member",
+    "collection.members.remove.title": "Remove member from this collection",
+    "collection.members.remove.description":
+      'Are you sure you want to remove the member "{label}" from the collection?',
+    "collection.snapshot.message":
+      "This collection is a snapshot and is read only. Click to view the current version.",
+    "collection.migrate.iri.title": "Change identifier of the collection",
+    "collection.migrate.iri.confirmLabel":
+      "To confirm, enter the name of the collection",
+
+    "boolean.true": "True",
+    "boolean.false": "False",
+    "boolean.none": "No value",
 
     "demo.notice":
       "This is a demo deployment. Use <b>demo</b>/<b>demo</b> to log in or register a new account. " +

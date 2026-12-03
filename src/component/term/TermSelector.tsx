@@ -19,7 +19,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   loadAllTerms,
   loadTerms,
-  loadVocabularies,
+  loadVocabulariesIfNotLoaded,
 } from "../../action/AsyncActions";
 import TermItState from "../../model/TermItState";
 import TermListToggle from "./TermListToggle";
@@ -38,11 +38,14 @@ export const MAX_SELECT_THRESHOLD = 20;
  * @param id Component identifier
  * @param label Label to render for the selector
  * @param value Selected value
+ * @param multi Whether multiple terms can be selected
  * @param fetchedTermsFilter Filter for terms fetched from the backend
  * @param onChange Handler for selection
  * @param suffix Suffix to render after the selector (but within the form group)
  * @param vocabularyIri IRI of the vocabulary the current term belongs to
  * @param forceFlatList Whether to force the selector to render in flat list mode
+ * @param includeImported Whether terms from imported vocabularies should be included
+ * @param disableScopeToggle Whether toggle for "show related" should be disabled
  */
 export const TermSelector: React.FC<{
   id?: string;
@@ -51,6 +54,9 @@ export const TermSelector: React.FC<{
   vocabularyIri?: string;
   suffix?: React.ReactNode;
   forceFlatList?: boolean;
+  includeImported?: boolean;
+  disableScopeToggle?: boolean;
+  multi?: boolean;
 
   fetchedTermsFilter?: (terms: Term[]) => Term[];
   onChange: (selected: readonly Term[]) => void;
@@ -63,6 +69,9 @@ export const TermSelector: React.FC<{
   onChange,
   suffix,
   vocabularyIri,
+  includeImported = true,
+  disableScopeToggle = false,
+  multi = true,
 }) => {
   const intl = useI18n();
   const dispatch: ThunkDispatch = useDispatch();
@@ -73,9 +82,7 @@ export const TermSelector: React.FC<{
   const treeSelect = React.useRef<IntelligentTreeSelect<Term>>(null);
 
   React.useEffect(() => {
-    if (Object.keys(vocabularies).length === 0) {
-      dispatch(loadVocabularies());
-    }
+    dispatch(loadVocabulariesIfNotLoaded());
   }, [dispatch, vocabularies]);
 
   let flatList = useSelector((state: TermItState) => state.showTermsFlatList);
@@ -94,12 +101,18 @@ export const TermSelector: React.FC<{
     treeSelect.current?.resetOptions();
   };
 
-  const selected =
+  const selectedValues =
     value.length > 0
       ? typeof value[0] === "string"
         ? (value as string[])
         : resolveSelectedIris(value as TermInfo[])
       : (value as string[]);
+
+  const selected = multi ? selectedValues : selectedValues.slice(0, 1);
+
+  const handleChange = (newValue: readonly Term[] | Term | null) => {
+    onChange(Utils.sanitizeArray(newValue as Term[]));
+  };
 
   const fetchOptions = async (
     fetchParams: TreeSelectFetchOptionsParams<TermData>
@@ -113,7 +126,7 @@ export const TermSelector: React.FC<{
               {
                 ...options,
                 flatList,
-                includeImported: true,
+                includeImported: includeImported,
                 includeRelated: true,
               },
               VocabularyUtils.create(vocabularyIri)
@@ -146,12 +159,14 @@ export const TermSelector: React.FC<{
     .map((asset) => vocabularies[asset.iri!])
     .filter(Boolean);
 
+  const showScopeToggle = vocabularyIri && !disableScopeToggle;
+
   return (
     <FormGroup id={id}>
       <div className="d-flex justify-content-between mb-2">
         {label}
         <div className="d-flex align-items-center">
-          {vocabularyIri && (
+          {showScopeToggle && (
             <>
               {limitToRelated && filteredVocabs.length > 0 && (
                 <VocabulariesInfoIcon
@@ -173,7 +188,7 @@ export const TermSelector: React.FC<{
             </>
           )}
           {!forceFlatList && (
-            <div className={vocabularyIri ? "ml-2" : ""}>
+            <div className={showScopeToggle ? "ml-2" : ""}>
               <TermListToggle
                 id={id + "-show-flat-list"}
                 onToggle={handleFlatListToggle}
@@ -189,18 +204,18 @@ export const TermSelector: React.FC<{
       </div>
       <IntelligentTreeSelect
         ref={treeSelect}
-        onChange={(v: readonly Term[]) => onChange(v)}
-        value={selected}
+        onChange={handleChange}
+        value={multi ? selected : selected[0]}
         fetchOptions={fetchOptions}
-        fetchLimit={Constants.DEFAULT_PAGE_SIZE}
+        fetchLimit={Constants.DEFAULT_TREE_SELECT_FETCH_SIZE}
         maxHeight={200}
-        multi={true}
+        multi={multi}
         optionRenderer={createTermsWithImportsOptionRenderer(vocabularyIri)}
         valueRenderer={createTermValueRenderer(vocabularyIri)}
         {...treeSelectProps}
       />
       {suffix}
-      {selected.length > MAX_SELECT_THRESHOLD && (
+      {multi && selected.length > MAX_SELECT_THRESHOLD && (
         <LargeTermValueList value={value} onChange={onChange} />
       )}
     </FormGroup>

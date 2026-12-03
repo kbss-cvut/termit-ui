@@ -3,18 +3,48 @@ import Document from "../../../model/Document";
 import Generator from "../../../__tests__/environment/Generator";
 import VocabularyUtils from "../../../util/VocabularyUtils";
 import { VocabularyMetadata } from "../VocabularyMetadata";
-import { shallow } from "enzyme";
-import { intlFunctions } from "../../../__tests__/environment/IntlUtil";
+import { mockUseI18n } from "../../../__tests__/environment/IntlUtil";
+import {
+  flushPromises,
+  renderWithIntl,
+} from "../../../__tests__/environment/Environment";
+import { act } from "react";
 import { Location } from "history";
-import { match as Match } from "react-router";
+import { match as Match, MemoryRouter } from "react-router";
 import { langString } from "../../../model/MultilingualString";
 import Constants from "../../../util/Constants";
+import * as redux from "react-redux";
+import * as SyncActions from "../../../action/SyncActions";
+import { ThunkDispatch, useAppSelector } from "../../../util/Types";
+import type { Mock } from "vitest";
+import { selectVocabularyLanguages } from "../../../store/StateSelectors";
+
+vi.mock("../../../util/Types", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../util/Types")>()),
+  useAppSelector: vi.fn(),
+}));
+vi.mock("react-redux", async (importOriginal) => {
+  const actual = (await importOriginal()) as any;
+  return {
+    ...actual,
+    useDispatch: vi.fn(),
+  };
+});
+vi.mock("../../misc/Tabs", () => ({
+  default: (props: { activeTabLabelKey?: string }) => (
+    <div className="tabs" data-active-tab={props.activeTabLabelKey} />
+  ),
+}));
+vi.mock("../../../store/StateSelectors", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../store/StateSelectors")>()),
+  selectVocabularyLanguages: vi.fn(),
+}));
 
 describe("VocabularyMetadata", () => {
   const normalizedVocabularyName = "test-vocabulary";
 
   let onChange: () => void;
-  let resetSelectedTerm: () => void;
+  let fakeDispatch: ThunkDispatch;
 
   let vocabulary: Vocabulary;
 
@@ -22,9 +52,17 @@ describe("VocabularyMetadata", () => {
   let match: Match<any>;
 
   beforeEach(() => {
+    mockUseI18n();
+    (useAppSelector as Mock).mockImplementation((selector) =>
+      selector({ customAttributes: [] })
+    );
+    (selectVocabularyLanguages as Mock).mockReturnValue([
+      Constants.DEFAULT_LANGUAGE,
+    ]);
     onChange = vi.fn();
-    resetSelectedTerm = vi.fn();
-    vocabulary = vocabulary = new Vocabulary({
+    fakeDispatch = vi.fn().mockResolvedValue({});
+    (redux.useDispatch as Mock).mockReturnValue(fakeDispatch);
+    vocabulary = new Vocabulary({
       iri: Generator.generateUri(),
       label: langString("Test vocabulary"),
       types: [VocabularyUtils.VOCABULARY],
@@ -46,6 +84,21 @@ describe("VocabularyMetadata", () => {
     };
   });
 
+  function renderMetadata() {
+    return renderWithIntl(
+      <MemoryRouter>
+        <VocabularyMetadata
+          vocabulary={vocabulary}
+          location={location}
+          match={match}
+          language={Constants.DEFAULT_LANGUAGE}
+          selectLanguage={vi.fn()}
+          onChange={onChange}
+        />
+      </MemoryRouter>
+    );
+  }
+
   it("sets selected tab to terms tab on mount", () => {
     vocabulary.document = new Document({
       iri: Generator.generateUri(),
@@ -53,40 +106,25 @@ describe("VocabularyMetadata", () => {
       files: [],
       types: [VocabularyUtils.RESOURCE, VocabularyUtils.DOCUMENT],
     });
-    const wrapper = shallow<VocabularyMetadata>(
-      <VocabularyMetadata
-        resetSelectedTerm={resetSelectedTerm}
-        vocabulary={vocabulary}
-        location={location}
-        match={match}
-        language={Constants.DEFAULT_LANGUAGE}
-        selectLanguage={vi.fn()}
-        onChange={onChange}
-        {...intlFunctions()}
-      />
-    );
-    expect(wrapper.state().activeTab).toEqual("glossary.title");
+    const { container } = renderMetadata();
+    expect(
+      container.querySelector(".tabs")!.getAttribute("data-active-tab")
+    ).toEqual("glossary.title");
   });
 
-  it("resets selected term on mount", () => {
+  it("resets selected term on mount", async () => {
+    vi.spyOn(SyncActions, "selectVocabularyTerm");
     vocabulary.document = new Document({
       iri: Generator.generateUri(),
       label: "Test document",
       files: [],
       types: [VocabularyUtils.RESOURCE, VocabularyUtils.DOCUMENT],
     });
-    shallow<VocabularyMetadata>(
-      <VocabularyMetadata
-        resetSelectedTerm={resetSelectedTerm}
-        vocabulary={vocabulary}
-        location={location}
-        match={match}
-        language={Constants.DEFAULT_LANGUAGE}
-        selectLanguage={vi.fn()}
-        onChange={onChange}
-        {...intlFunctions()}
-      />
-    );
-    expect(resetSelectedTerm).toHaveBeenCalled();
+    renderMetadata();
+    await act(async () => {
+      await flushPromises();
+    });
+    expect(SyncActions.selectVocabularyTerm).toHaveBeenCalledWith(null);
+    expect(fakeDispatch).toHaveBeenCalled();
   });
 });
