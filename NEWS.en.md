@@ -1,3 +1,9 @@
+#### Version 5.3.0
+
+- Added support for SKOS (ordered) collections
+- Added support for import/export of custom attribute profiles
+- Improvements in advanced search - support reset, improved filtering by boolean values
+
 #### Version 5.2.0
 
 - Added support for symmetric custom attributes

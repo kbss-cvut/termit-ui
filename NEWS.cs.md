@@ -1,3 +1,9 @@
+#### Verze 5.3.0
+
+- Podpora pro SKOS (seřazené) kolekce
+- Podpora pro import a export profilů vlastních atributů
+- Úpravy v pokročilém vyhledávání - reset, lepší filtrování dle boolean hodnot
+
 #### Verze 5.2.0
 
 - Podpora pro symetrické vlastní atributy

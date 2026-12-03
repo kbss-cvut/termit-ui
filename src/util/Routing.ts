@@ -1,7 +1,7 @@
 import { createHashHistory, History, LocationState } from "history";
 import Constants from "./Constants";
 import Routes, { Route } from "./Routes";
-import Asset from "../model/Asset";
+import Asset, { HasIdentifier } from "../model/Asset";
 import Utils from "./Utils";
 import VocabularyUtils from "./VocabularyUtils";
 import Term, { TermData, TermInfo } from "../model/Term";
@@ -76,6 +76,8 @@ export class Routing {
   ) => {
     return Routing.buildUrl(route, options);
   };
+
+  public getTransitionPath = Routing.getTransitionPath;
 
   /**
    * Transitions to the specified route
@@ -205,6 +207,24 @@ export class Routing {
   ) => {
     this.makeAssetTransition(asset, options);
   };
+
+  public makeCollectionDetailParams(collection: {
+    iri: string;
+    vocabulary: HasIdentifier;
+  }) {
+    const collectionIri = VocabularyUtils.create(collection.iri);
+    const vocabularyIri = VocabularyUtils.create(collection.vocabulary.iri);
+    return {
+      params: new Map([
+        ["name", vocabularyIri.fragment],
+        ["collectionName", collectionIri.fragment],
+      ]),
+      query: new Map([
+        ["namespace", encodeURIComponent(vocabularyIri.namespace!)],
+        ["collectionNamespace", encodeURIComponent(collectionIri.namespace!)],
+      ]),
+    };
+  }
 }
 
 const INSTANCE = new Routing();

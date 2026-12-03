@@ -1,4 +1,5 @@
 import * as React from "react";
+import { FunctionComponent, useMemo } from "react";
 import Term from "../../model/Term";
 // @ts-ignore
 import { Col, Label, List, Row } from "reactstrap";
@@ -15,6 +16,11 @@ import TermTypes from "./TermTypes";
 import TermState from "./state/TermState";
 import { CustomAttributesValues } from "../genericmetadata/CustomAttributesValues";
 import VocabularyUtils from "../../util/VocabularyUtils";
+import { TermCollectionsList } from "./TermCollectionsList";
+import Routing, { Vocabularies } from "../../util/Routing";
+import { TabKeys } from "../../util/Routes";
+import { Link } from "react-router-dom";
+import { FaLayerGroup } from "react-icons/fa6";
 
 interface BasicTermMetadataProps {
   term: Term;
@@ -46,7 +52,7 @@ const BasicTermMetadata: React.FC<BasicTermMetadataProps> = ({
   term,
   vocabulary,
   language,
-  withDefinitionSource,
+  withDefinitionSource = false,
 }) => {
   const { i18n } = useI18n();
 
@@ -157,14 +163,48 @@ const BasicTermMetadata: React.FC<BasicTermMetadataProps> = ({
         </Col>
       </Row>
       <Row>
+        <Col xl={2} md={4}>
+          <Label
+            className="attribute-label mb-3"
+            title={i18n("term.metadata.collection.tooltip")}
+          >
+            {i18n("collections.title")}
+          </Label>
+          <CollectionListLink vocabulary={vocabulary} />
+        </Col>
+        <Col xl={10} md={8}>
+          <TermCollectionsList term={term} vocabulary={vocabulary} />
+        </Col>
+      </Row>
+      <Row>
         <TermState term={term} vocabulary={vocabulary} />
       </Row>
     </>
   );
 };
 
-BasicTermMetadata.defaultProps = {
-  withDefinitionSource: false,
+const CollectionListLink: FunctionComponent<{ vocabulary: Vocabulary }> = ({
+  vocabulary,
+}) => {
+  const { i18n } = useI18n();
+  const destination = useMemo(() => {
+    const { route, params, query } =
+      Vocabularies.getVocabularyRoutingOptions(vocabulary);
+    query.set("activeTab", TabKeys.collections);
+    return Routing.getTransitionPath(route, { params, query });
+  }, [vocabulary]);
+  const id = "term-metadata-collection-list-link";
+
+  return (
+    <Link
+      id={id}
+      to={destination}
+      className={"ml-1"}
+      title={i18n("collections.navigate.to.list")}
+    >
+      <FaLayerGroup size={15} />
+    </Link>
+  );
 };
 
 export default BasicTermMetadata;

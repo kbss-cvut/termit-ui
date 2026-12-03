@@ -27,3 +27,13 @@ export function getInitialPageSize() {
   }
   return PAGE_SIZES[Math.round(PAGE_SIZES.length / 2)];
 }
+
+/**
+ * Gets initial table/content pagination with user's preferences for page size.
+ */
+export function getInitialPagination() {
+  return {
+    pageSize: getInitialPageSize(),
+    pageIndex: 0,
+  };
+}

@@ -37,11 +37,11 @@ import ValidationResult from "../../../model/form/ValidationResult";
 import { getLocalized } from "../../../model/MultilingualString";
 import CustomCheckBoxInput from "../../misc/CustomCheckboxInput";
 import "./CustomAttributeRemoveDialog.scss";
-import { getInitialPageSize } from "../../../util/UISettingsUtil";
 import { publishMessage } from "../../../action/SyncActions";
 import Message from "../../../model/Message";
 import MessageType from "../../../model/MessageType";
 import HelpIcon from "../../misc/HelpIcon";
+import { getInitialPagination } from "../../../util/UISettingsUtil";
 
 export interface CustomAttributeRemoveDialogProps {
   /**
@@ -131,11 +131,6 @@ function defineColumns(
   ];
 }
 
-const INITIAL_PAGINATION = Object.freeze({
-  pageSize: getInitialPageSize(),
-  pageIndex: 0,
-});
-
 /**
  * Dialog for confirmation of {@link CustomAttribute} removal.
  * <p>
@@ -152,8 +147,9 @@ const CustomAttributeRemoveDialog: React.FC<
   const dispatch: ThunkDispatch = useDispatch();
   const [usageStatements, setUsageStatements] = useState<RdfStatement[]>([]);
   const [totalStatements, setTotalStatements] = useState<number>(0);
-  const [pagination, setPagination] =
-    useState<PaginationState>(INITIAL_PAGINATION);
+  const [pagination, setPagination] = useState<PaginationState>(
+    getInitialPagination()
+  );
   const [doRemoveUsages, setDoRemoveUsages] = useState(true);
   const [confirmationAttributeName, setConfirmationAttributeName] =
     useState("");
@@ -193,7 +189,7 @@ const CustomAttributeRemoveDialog: React.FC<
   useEffect(() => {
     setDoRemoveUsages(true);
     setConfirmationAttributeName("");
-    setPagination(INITIAL_PAGINATION);
+    setPagination(getInitialPagination());
   }, [customAttribute, attributeIri]);
 
   useEffect(() => {

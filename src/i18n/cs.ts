@@ -15,7 +15,7 @@ const cs = {
     optional: "Nepovinné",
     actions: "Akce",
     description: "Popis",
-    submit: "Předložit",
+    submit: "Odeslat",
     approve: "Schválit",
     backups: "Zálohy",
     date: "Datum",
@@ -281,11 +281,53 @@ const cs = {
       "Změnit identifikátor vlastního atributu",
     "administration.customization.customAttributes.migrate.iri.confirmLabel":
       "Pro potvrzení zadejte název vlastního atributu",
+
     "administration.customization.customAttributes.symmetric": "Symetrický",
     "administration.customization.customAttributes.symmetric.tooltip":
       "Atribut je symetrický",
     "administration.customization.customAttributes.symmetric.help":
       "Pro symetrický vztah platí, že pokud jej nastavíte v jednom směru, automaticky se vytvoří i ve směru opačném.",
+
+    "administration.customization.customAttributes.profile.import.title":
+      "Importovat profil",
+    "administration.customization.customAttributes.profile.import.heading":
+      "Import profilu vlastních atributů",
+    "administration.customization.customAttributes.profile.import.description":
+      "Importujte profil vlastních atributů ze souboru nebo z jeho URI. Vlastní atributy obsažené v profilu budou přidány do této instance TermItu.",
+    "administration.customization.customAttributes.profile.import.url.label":
+      "URI profilu",
+    "administration.customization.customAttributes.profile.import.url.hint":
+      "Zadejte přímou URI profilu. Profil bude automaticky stažen.",
+    "administration.customization.customAttributes.profile.import.selectProfile":
+      "Není vybrán žádný profil",
+    "administration.customization.customAttributes.profile.import.downloadFailed":
+      "Profil se nepodařilo stáhnout ze zadané URI",
+    "administration.customization.customAttributes.profile.import.invalidProfile":
+      "Neplatný profil",
+    "administration.customization.customAttributes.profile.import.loading":
+      "Načítání profilu...",
+    "administration.customization.customAttributes.profile.import.attributes":
+      "Budou importovány následující vlastní atributy:",
+    "administration.customization.customAttributes.profile.import.success":
+      "Profil byl úspěšně importován.",
+    "administration.customization.customAttributes.profile.import.tabs.uri":
+      "URI",
+    "administration.customization.customAttributes.profile.import.tabs.file":
+      "Soubor",
+
+    "administration.customization.customAttributes.profile.export.title":
+      "Exportovat profil",
+    "administration.customization.customAttributes.profile.export.heading":
+      "Export profilu vlastních atributů",
+    "administration.customization.customAttributes.profile.export.description":
+      "Zadejte název a popis exportovaného profilu a vyberte vlastní atributy, které má profil obsahovat.",
+    "administration.customization.customAttributes.profile.export.description2":
+      "Název a popis profilu se administrátorům zobrazí před jeho importem. Exportovaný profil můžete sdílet jako soubor, nebo, pokud je zveřejněn online, pomocí jeho URI.",
+    "administration.customization.customAttributes.profile.name":
+      "Název profilu",
+    "administration.customization.customAttributes.profile.description":
+      "Popis profilu",
+
     "asset.link.tooltip": "Zobrazit detail záznamu",
     "asset.iri": "Identifikátor",
     "asset.create.iri.help":
@@ -672,6 +714,8 @@ const cs = {
       "Může se jednat o pojem z aktuálního slovníku nebo z jiného slovníku. Např. pojem 'vozidlo' souvisí s pojmem 'řidič'. " +
       "Nevybírejte pojem, který už je označen jako 'nadřazený pojem', nebo 'pojem se stejným významem'.",
     "term.metadata.vocabulary.tooltip": "Slovník, do kterého tento pojem patří",
+    "term.metadata.collection.tooltip": "Kolekce, do kterých tento pojem patří",
+    "term.metadata.collection.add.title": "Přidat pojem do kolekce",
     "term.metadata.related.tab.title": "Další související pojmy",
     "term.metadata.related.ontologically": "Ontologicky",
     "term.metadata.related.definitionally": "Definičně",
@@ -858,6 +902,7 @@ const cs = {
     "search.target.vocabularies": "Slovníky",
     "search.advanced.show": "Zobrazit pokročilé filtry",
     "search.advanced.hide": "Skrýt pokročilé filtry",
+    "search.advanced.clear": "Zrušit filtry",
     "search.help": "Zadejte hledaný výraz do pole výše.",
     "search.no-value": "Bez hodnoty",
     "search.no-value.checkbox.hint":
@@ -1007,6 +1052,7 @@ const cs = {
     "type.user": "Uživatel",
     "type.usergroup": "Uživatelská skupina",
     "type.userrole": "Uživatelská role",
+    "type.collection": "Kolekce",
     "datatype.string": "Textový řetězec (bez jazyka)",
     "datatype.langString": "Vícejazyčný textový řetězec",
     "datatype.integer": "Celé číslo",
@@ -1050,6 +1096,11 @@ const cs = {
       "Služba textové analýza nepodporuje jazyk obsahu souboru.",
     "error.annotation.term.unsupportedLanguage":
       "Služba textové analýza nepodporuje jazyk definice pojmu.",
+
+    "error.customAttribute.conflict.domainRange":
+      "Vlastní atribut se shodným identifikátorem již existuje s {property, select, domain {odlišnou doménou} range {odlišným oborem hodnot} other {odlišnou hodnotou atributu {property}}}.",
+    "error.customAttribute.conflict.label":
+      'Vlastní atribut s názvem "{label}" již existuje.',
 
     "history.label": "Historie změn",
     "history.loading": "Načítám historii...",
@@ -1144,6 +1195,50 @@ const cs = {
       "Generování anotací dokumentu",
     "longrunningtasks.name.restoreBackup": "Obnovení zálohy",
     "longrunningtasks.name.migration.identifier": "Změna identifikátoru zdroje",
+
+    "collections.title": "Kolekce",
+    "collections.navigate.to.list": "Přejít na seznam všech kolekcí slovníku",
+    "collections.empty": "V tomto slovníku nejsou žádné kolekce.",
+    "collection.create": "Nová kolekce",
+    "collection.title": "Kolekce",
+    "collection.description": "Popis",
+    "collection.iri.help":
+      "Identifikátor kolekce ve formě Internationalized Resource Identifier (IRI). Je " +
+      "vygenerován automaticky na základě názvu, ale může být ručně upraven. " +
+      "U existujících kolekcí identifikátor nelze změnit.",
+    "collection.remove.description":
+      'Opravdu chcete trvale odstranit kolekci "{label}"?',
+    "collection.remove.confirm":
+      "Pro potvrzení odstranění kolekce zadejte její název",
+    "collection.ordered": "Seřazená kolekce",
+    "collection.ordered.toggle.description":
+      "Členové seřazené kolekce jsou udržováni v určeném pořadí.",
+    "collection.ordered.toggle.dialog.title": "Změna řazení kolekce",
+    "collection.ordered.toggle.dialog.description.toOrdered":
+      "Opravdu chcete změnit typ kolekce na seřazenou? Členové kolekce budou nejprve seřazeni podle svého identifikátoru.",
+    "collection.ordered.toggle.dialog.description.toUnordered":
+      "Opravdu chcete změnit typ kolekce na neseřazenou? Současné pořadí členů bude ztraceno!",
+    "collection.members": "Členové",
+    "collection.members.add": "Přidat člena",
+    "collection.members.add.title": "Přidat člena kolekce",
+    "collection.members.add.description":
+      "Vyberte kolekci nebo pojem, který chcete do kolekce přidat.",
+    "collection.members.empty": "Tato kolekce nemá žádné členy.",
+    "collection.members.noMatch":
+      "V této kolekci nejsou žádní členové odpovídající hledanému názvu.",
+    "collection.members.remove": "Odebrat člena",
+    "collection.members.remove.title": "Odebrat člena z této kolekce",
+    "collection.members.remove.description":
+      'Opravdu chcete odebrat člena "{label}" z kolekce?',
+    "collection.snapshot.message":
+      "Tato kolekce je revize a je určena pouze pro čtení. Kliknutím přejdete na aktuální verzi.",
+    "collection.migrate.iri.title": "Změnit identifikátor kolekce",
+    "collection.migrate.iri.confirmLabel":
+      "Pro potvrzení zadejte název kolekce",
+
+    "boolean.true": "Pravda",
+    "boolean.false": "Nepravda",
+    "boolean.none": "Bez hodnoty",
   },
 };
 

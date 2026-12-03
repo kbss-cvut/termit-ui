@@ -1,6 +1,7 @@
 import React from "react";
 import { useI18n } from "../../../hook/useI18n";
 import { Pagination, PaginationItem, PaginationLink } from "reactstrap";
+import { PageSizeSelector } from "../../../misc/table/PageSizeSelector";
 
 interface SimplePaginationProps {
   page: number;
@@ -9,6 +10,8 @@ interface SimplePaginationProps {
   itemCount?: number;
   totalItemCount?: number;
   className?: string;
+  allowSizeChange?: boolean;
+  setPageSize?: (pageSize: number) => void;
 }
 
 const SimplePagination: React.FC<SimplePaginationProps> = ({
@@ -18,6 +21,8 @@ const SimplePagination: React.FC<SimplePaginationProps> = ({
   totalItemCount = -1,
   pageSize,
   className,
+  allowSizeChange = false,
+  setPageSize,
 }) => {
   const { i18n } = useI18n();
 
@@ -57,6 +62,9 @@ const SimplePagination: React.FC<SimplePaginationProps> = ({
           />
         </PaginationItem>
       </Pagination>
+      {allowSizeChange && (
+        <PageSizeSelector pageSize={pageSize} onPageSizeSelect={setPageSize!} />
+      )}
     </>
   );
 };

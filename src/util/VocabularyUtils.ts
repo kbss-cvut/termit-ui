@@ -78,6 +78,10 @@ const VocabularyUtils = {
   SKOS_RELATED_MATCH: _NS_SKOS + "relatedMatch",
   SKOS_NOTATION: _NS_SKOS + "notation",
   SKOS_EXAMPLE: _NS_SKOS + "example",
+  SKOS_MEMBER: _NS_SKOS + "member",
+  SKOS_MEMBER_LIST: _NS_SKOS + "memberList",
+  SKOS_COLLECTION: _NS_SKOS + "Collection",
+  SKOS_ORDERED_COLLECTION: _NS_SKOS + "OrderedCollection",
   IS_OCCURRENCE_OF_TERM: _NS_TERMIT + "is-assignment-of-term",
   IS_DEFINITION_OF_TERM: _NS_TERMIT + "is-term-definition-occurrence",
   HAS_TERM_STATE: _NS_DATA_DESCRIPTION + "has-state-of-term",
@@ -131,6 +135,9 @@ const VocabularyUtils = {
   RDF_SUBJECT: _NS_RDF + "subject",
   RDF_PREDICATE: _NS_RDF + "predicate",
   RDF_NIL: _NS_RDF + "nil",
+  RDF_VALUE: _NS_RDF + "value",
+  RDF_LANGUAGE: _NS_RDF + "language",
+  RDF_COMPOUND_LITERAL: _NS_RDF + "CompoundLiteral",
   OWL_SYMMETRIC_PROPERTY: _NS_OWL + "SymmetricProperty",
   PREFIX_DC: _NS_DC,
   DC_TITLE: _NS_DC + "title",
@@ -143,6 +150,7 @@ const VocabularyUtils = {
   DC_IDENTIFIER: _NS_DC + "identifier",
   DC_SUBJECT: _NS_DC + "subject",
   DC_RELATION: _NS_DC + "relation",
+  DC_TYPE: _NS_DC + "type",
   AS_RELATIONSHIP: _NS_ACTIVITY_STREAMS + "relationship",
   VANN_PREFERRED_NAMESPACE_URI:
     "http://purl.org/vocab/vann/preferredNamespaceUri",
@@ -174,11 +182,15 @@ const VocabularyUtils = {
   UPDATE_EVENT: _NS_DATA_DESCRIPTION + "update-of-entity",
   DELETE_EVENT: _NS_DATA_DESCRIPTION + "deletion-of-entity",
   REPLACEMENT_OF_ENTITY: _NS_DATA_DESCRIPTION + "replacement-of-entity",
+  ORDERED_COLLECTION_MEMBERS_UPDATE_EVENT:
+    _NS_TERMIT + "update-of-ordered-collection-members",
 
   TERM_SNAPSHOT: _NS_DATA_DESCRIPTION + "version-of-term",
   VOCABULARY_SNAPSHOT: _NS_DATA_DESCRIPTION + "version-of-vocabulary",
+  COLLECTION_SNAPSHOT: _NS_DATA_DESCRIPTION + "version-of-collection",
   IS_SNAPSHOT_OF_TERM: _NS_DATA_DESCRIPTION + "is-version-of-term",
   IS_SNAPSHOT_OF_VOCABULARY: _NS_DATA_DESCRIPTION + "is-version-of-vocabulary",
+  IS_SNAPSHOT_OF_COLLECTION: _NS_DATA_DESCRIPTION + "is-version-of-collection",
 
   ACCESS_CONTROL_LIST: _NS_TERMIT + "access-control-list",
   HAS_ACCESS_CONTROL_RECORD: _NS_TERMIT + "has-access-control-record",
@@ -192,6 +204,7 @@ const VocabularyUtils = {
   IS_FORBIDDEN: _NS_TERMIT + "forbidden",
 
   REVERSIBLE_CHANGE: _NS_TERMIT + "reversible-change",
+  HAS_CUSTOM_ATTRIBUTE: _NS_TERMIT + "has-custom-attribute",
 
   getFragment(iri: string): string {
     return this.create(iri).fragment;

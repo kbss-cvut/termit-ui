@@ -17,6 +17,7 @@ interface AdvancedSearchResultsProps {
   page: number;
   pageSize: number;
   onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
   noFts: boolean;
 }
 
@@ -26,6 +27,7 @@ const AdvancedSearchResults: React.FC<AdvancedSearchResultsProps> = ({
   page,
   pageSize,
   onPageChange,
+  onPageSizeChange,
   language,
   noFts,
 }) => {
@@ -89,6 +91,8 @@ const AdvancedSearchResults: React.FC<AdvancedSearchResultsProps> = ({
             itemCount={results.pageContent.length}
             totalItemCount={results.totalCount}
             className="mt-3"
+            allowSizeChange={true}
+            setPageSize={onPageSizeChange}
           />
         )}
       </CardBody>

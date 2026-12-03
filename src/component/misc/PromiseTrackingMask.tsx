@@ -7,12 +7,14 @@ interface PromiseTrackingMaskProps {
   area: string;
   text?: string;
   coverViewport?: boolean;
+  withoutText?: boolean;
 }
 
 const PromiseTrackingMask: React.FC<PromiseTrackingMaskProps> = ({
   area,
   text,
-  coverViewport,
+  coverViewport = false,
+  withoutText,
 }) => {
   const { promiseInProgress } = usePromiseTracker({ area });
 
@@ -20,16 +22,12 @@ const PromiseTrackingMask: React.FC<PromiseTrackingMaskProps> = ({
     <>
       {promiseInProgress &&
         (area && !coverViewport ? (
-          <ContainerMask text={text} />
+          <ContainerMask text={text} withoutText={withoutText} />
         ) : (
-          <Mask text={text} />
+          <Mask text={text} withoutText={withoutText} />
         ))}
     </>
   );
-};
-
-PromiseTrackingMask.defaultProps = {
-  coverViewport: false,
 };
 
 export default PromiseTrackingMask;

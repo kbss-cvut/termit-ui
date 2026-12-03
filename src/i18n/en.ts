@@ -269,11 +269,53 @@ const en = {
       "Change identifier of a custom attribute",
     "administration.customization.customAttributes.migrate.iri.confirmLabel":
       "To confirm, enter the name of the custom attribute",
+
     "administration.customization.customAttributes.symmetric": "Symmetric",
     "administration.customization.customAttributes.symmetric.tooltip":
       "Attribute is symmetric",
     "administration.customization.customAttributes.symmetric.help":
       "In a symmetric relationship, setting it in one direction automatically applies it in the opposite direction.",
+
+    "administration.customization.customAttributes.profile.import.title":
+      "Import profile",
+    "administration.customization.customAttributes.profile.import.heading":
+      "Import a profile of custom attributes",
+    "administration.customization.customAttributes.profile.import.description":
+      "Import a profile of custom attributes from a file or from its URI. Custom attributes contained in the profile will be added to this TermIt instance.",
+    "administration.customization.customAttributes.profile.import.url.label":
+      "Profile URI",
+    "administration.customization.customAttributes.profile.import.url.hint":
+      "Enter the direct URI to the profile. The profile will be automatically downloaded.",
+    "administration.customization.customAttributes.profile.import.selectProfile":
+      "No profile selected",
+    "administration.customization.customAttributes.profile.import.downloadFailed":
+      "Failed to download profile from specified URI",
+    "administration.customization.customAttributes.profile.import.invalidProfile":
+      "Invalid profile",
+    "administration.customization.customAttributes.profile.import.loading":
+      "Loading profile...",
+    "administration.customization.customAttributes.profile.import.attributes":
+      "The following custom attributes will be imported:",
+    "administration.customization.customAttributes.profile.import.success":
+      "Profile successfully imported.",
+    "administration.customization.customAttributes.profile.import.tabs.uri":
+      "URI",
+    "administration.customization.customAttributes.profile.import.tabs.file":
+      "File",
+
+    "administration.customization.customAttributes.profile.export.title":
+      "Export profile",
+    "administration.customization.customAttributes.profile.export.heading":
+      "Export a profile of custom attributes",
+    "administration.customization.customAttributes.profile.export.description":
+      "Enter the name and description of the profile to export and select custom attributes that should be included in the profile.",
+    "administration.customization.customAttributes.profile.export.description2":
+      "The profile name and description are shown to administrators before they import the profile. You can share the exported profile as a file or, if it is published online, via its URI.",
+    "administration.customization.customAttributes.profile.name":
+      "Profile name",
+    "administration.customization.customAttributes.profile.description":
+      "Profile description",
+
     "asset.link.tooltip": "View detail of this asset",
     "asset.iri": "Identifier",
     "asset.create.iri.help":
@@ -663,6 +705,8 @@ const en = {
       "It can be a term from the current vocabulary, or another vocabulary. For example, 'car' is related to 'driver'. " +
       "Do not pick a term which is already selected as a 'parent term', or an 'exact match'.",
     "term.metadata.vocabulary.tooltip": "Vocabulary this term belongs to",
+    "term.metadata.collection.tooltip": "Collections this term belongs to",
+    "term.metadata.collection.add.title": "Add term to a collection",
     "term.metadata.related.tab.title": "More related terms",
     "term.metadata.related.ontologically": "Ontologically",
     "term.metadata.related.definitionally": "Definitionally",
@@ -848,6 +892,7 @@ const en = {
     "search.target.vocabularies": "Vocabularies",
     "search.advanced.show": "Show advanced filters",
     "search.advanced.hide": "Hide advanced filters",
+    "search.advanced.clear": "Clear filters",
     "search.help": "Enter a search query above to start searching.",
     "search.no-value": "No value",
     "search.no-value.checkbox.hint":
@@ -1001,6 +1046,7 @@ const en = {
     "type.user": "User",
     "type.usergroup": "User group",
     "type.userrole": "User role",
+    "type.collection": "Collection",
     "datatype.string": "String (without language)",
     "datatype.langString": "Multilingual string",
     "datatype.integer": "Integer",
@@ -1044,6 +1090,11 @@ const en = {
       "Text analysis service does not support the language of this file.",
     "error.annotation.term.unsupportedLanguage":
       "Text analysis service does not support the language of this term's definition.",
+
+    "error.customAttribute.conflict.domainRange":
+      "A custom attribute with the same identifier already exists with a different {property, select, domain {domain} range {range} other {value of {property}}}.",
+    "error.customAttribute.conflict.label":
+      'A custom attribute wit label "{label}" already exists.',
 
     "history.label": "Change history",
     "history.loading": "Loading history...",
@@ -1137,6 +1188,51 @@ const en = {
       "Generation of a file annotations",
     "longrunningtasks.name.restoreBackup": "Backup restoration",
     "longrunningtasks.name.migration.identifier": "Resource identifier change",
+
+    "collections.title": "Collections",
+    "collections.navigate.to.list":
+      "Go to the list of all collections in the vocabulary",
+    "collections.empty": "There are no collections in this vocabulary.",
+    "collection.create": "New collection",
+    "collection.title": "Collection",
+    "collection.description": "Description",
+    "collection.iri.help":
+      "Collection identifier in the form of Internationalized Resource Identifier (IRI). It will be " +
+      "generated automatically based on the specified title, but you can adjust it manually. " +
+      "The identifier cannot be changed for existing collections.",
+    "collection.remove.description":
+      'Are you sure you want to permanently remove collection "{label}"?',
+    "collection.remove.confirm":
+      "To confirm the deletion of the collection, enter its label",
+    "collection.ordered": "Ordered collection",
+    "collection.ordered.toggle.description":
+      "Members of an ordered collection are kept in a defined order.",
+    "collection.ordered.toggle.dialog.title": "Changing collection order",
+    "collection.ordered.toggle.dialog.description.toOrdered":
+      "Are you sure you want to change the type of the collection to Ordered? Members of the collection will be initially sorted by their identifier.",
+    "collection.ordered.toggle.dialog.description.toUnordered":
+      "Are you sure you want to change the type of the collection to Unordered? The current order of members will be lost!",
+    "collection.members": "Members",
+    "collection.members.add": "Add member",
+    "collection.members.add.title": "Add collection member",
+    "collection.members.add.description":
+      "Select a collection or term that should be added to the collection.",
+    "collection.members.empty": "There are no members in this collection.",
+    "collection.members.noMatch":
+      "There are no members matching the searched label in this collection.",
+    "collection.members.remove": "Remove member",
+    "collection.members.remove.title": "Remove member from this collection",
+    "collection.members.remove.description":
+      'Are you sure you want to remove the member "{label}" from the collection?',
+    "collection.snapshot.message":
+      "This collection is a snapshot and is read only. Click to view the current version.",
+    "collection.migrate.iri.title": "Change identifier of the collection",
+    "collection.migrate.iri.confirmLabel":
+      "To confirm, enter the name of the collection",
+
+    "boolean.true": "True",
+    "boolean.false": "False",
+    "boolean.none": "No value",
   },
 };
 

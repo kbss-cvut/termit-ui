@@ -1,21 +1,23 @@
+import React from "react";
 import VocabularyUtils, { IRI } from "../../../util/VocabularyUtils";
 import Vocabulary, { EMPTY_VOCABULARY } from "../../../model/Vocabulary";
 import { createMemoryHistory, Location } from "history";
-import { match as Match } from "react-router";
-import { shallow } from "enzyme";
+import { match as Match, MemoryRouter } from "react-router";
 import { VocabularySummary } from "../VocabularySummary";
 import { intlFunctions } from "../../../__tests__/environment/IntlUtil";
-import { mountWithIntl } from "../../../__tests__/environment/Environment";
-import { VocabularyEdit } from "../VocabularyEdit";
-import { Button } from "reactstrap";
+import {
+  flushPromises,
+  renderWithIntl,
+} from "../../../__tests__/environment/Environment";
 import * as redux from "react-redux";
 import Generator from "../../../__tests__/environment/Generator";
-import { mountWithIntlAttached } from "../../annotator/__tests__/AnnotationUtil";
 import TermItState from "../../../model/TermItState";
 import AccessLevel from "../../../model/acl/AccessLevel";
 import { langString } from "../../../model/MultilingualString";
 import { DEFAULT_CONFIGURATION } from "../../../model/Configuration";
 import { StompClient } from "../../hoc/withStompClient";
+import { fireEvent } from "@testing-library/react";
+import { act } from "react";
 import type { Mock } from "vitest";
 
 vi.mock("react-redux", async (importOriginal) => {
@@ -31,6 +33,10 @@ vi.mock("../../changetracking/AssetHistory", () => ({
 vi.mock("../../term/Terms", () => ({ default: () => <div>Terms</div> }));
 vi.mock("../TermChangeFrequency", () => ({
   default: () => <div>Term frequency</div>,
+}));
+vi.mock("../VocabularyEdit", () => ({
+  VocabularyEdit: () => <div className="vocabulary-edit" />,
+  default: () => <div className="vocabulary-edit" />,
 }));
 
 describe("VocabularySummary", () => {
@@ -98,251 +104,167 @@ describe("VocabularySummary", () => {
     );
   });
 
-  it("loads vocabulary on mount", () => {
-    shallow(
-      <VocabularySummary
-        vocabulary={EMPTY_VOCABULARY}
-        updateVocabulary={onUpdate}
-        loadVocabulary={onLoad}
-        history={history}
-        location={location}
-        configuration={DEFAULT_CONFIGURATION}
-        {...exportFunctions}
-        requestVocabularyValidation={requestVocabularyValidation}
-        match={match}
-        {...intlFunctions()}
-      />
+  function summaryElement(
+    props: Partial<React.ComponentProps<typeof VocabularySummary>> = {},
+    ref?: React.RefObject<VocabularySummary>
+  ) {
+    return (
+      <MemoryRouter>
+        <VocabularySummary
+          ref={ref}
+          vocabulary={EMPTY_VOCABULARY}
+          updateVocabulary={onUpdate}
+          loadVocabulary={onLoad}
+          removeVocabulary={removeVocabulary}
+          history={history}
+          location={location}
+          configuration={DEFAULT_CONFIGURATION}
+          {...exportFunctions}
+          requestVocabularyValidation={requestVocabularyValidation}
+          match={match}
+          {...intlFunctions()}
+          {...props}
+        />
+      </MemoryRouter>
     );
+  }
+
+  function renderSummary(
+    props: Partial<React.ComponentProps<typeof VocabularySummary>> = {},
+    ref: React.RefObject<VocabularySummary> = React.createRef()
+  ) {
+    return renderWithIntl(summaryElement(props, ref));
+  }
+
+  it("loads vocabulary on mount", async () => {
+    renderSummary();
+    await act(async () => {
+      await flushPromises();
+    });
     expect(onLoad).toHaveBeenCalledWith({
       fragment: normalizedName,
       namespace,
     });
   });
 
-  it("passes namespace to vocabulary loading when specified", () => {
+  it("passes namespace to vocabulary loading when specified", async () => {
     location.search = "?namespace=" + namespace;
-    shallow(
-      <VocabularySummary
-        vocabulary={EMPTY_VOCABULARY}
-        updateVocabulary={onUpdate}
-        loadVocabulary={onLoad}
-        history={history}
-        location={location}
-        configuration={DEFAULT_CONFIGURATION}
-        {...exportFunctions}
-        requestVocabularyValidation={requestVocabularyValidation}
-        match={match}
-        {...intlFunctions()}
-      />
-    );
+    renderSummary();
+    await act(async () => {
+      await flushPromises();
+    });
     expect(onLoad).toHaveBeenCalledWith({
       fragment: normalizedName,
       namespace,
     });
   });
 
-  it("does not attempt to reload vocabulary when namespace is missing in location and fragment is identical", () => {
-    const wrapper = shallow<VocabularySummary>(
-      <VocabularySummary
-        vocabulary={EMPTY_VOCABULARY}
-        updateVocabulary={onUpdate}
-        loadVocabulary={onLoad}
-        history={history}
-        location={location}
-        configuration={DEFAULT_CONFIGURATION}
-        {...exportFunctions}
-        requestVocabularyValidation={requestVocabularyValidation}
-        match={match}
-        {...intlFunctions()}
-      />
-    );
-    wrapper.setProps({ vocabulary });
-    wrapper.update();
+  it("does not attempt to reload vocabulary when namespace is missing in location and fragment is identical", async () => {
+    const ref = React.createRef<VocabularySummary>();
+    const { rerender } = renderSummary({}, ref);
+    await act(async () => {
+      await flushPromises();
+    });
+    rerender(summaryElement({ vocabulary }, ref));
+    await act(async () => {
+      await flushPromises();
+    });
     expect(onLoad).toHaveBeenCalledTimes(1);
   });
 
-  it("invokes remove action and closes remove confirmation dialog on remove", () => {
-    const wrapper = shallow<VocabularySummary>(
-      <VocabularySummary
-        vocabulary={vocabulary}
-        updateVocabulary={onUpdate}
-        loadVocabulary={onLoad}
-        removeVocabulary={removeVocabulary}
-        {...exportFunctions}
-        history={history}
-        location={location}
-        configuration={DEFAULT_CONFIGURATION}
-        requestVocabularyValidation={requestVocabularyValidation}
-        match={match}
-        {...intlFunctions()}
-      />
-    );
-    wrapper.instance().onRemove();
+  it("invokes remove action and closes remove confirmation dialog on remove", async () => {
+    const ref = React.createRef<VocabularySummary>();
+    renderSummary({ vocabulary }, ref);
+    await act(async () => {
+      ref.current!.onRemove();
+      await flushPromises();
+    });
     expect(removeVocabulary).toHaveBeenCalledWith(vocabulary);
-    expect(wrapper.state("showRemoveDialog")).toBeFalsy();
+    expect(ref.current!.state.showRemoveDialog).toBeFalsy();
   });
 
-  it("opens edit view on edit button click", () => {
-    const div = document.createElement("div");
-    document.body.appendChild(div);
-
-    const wrapper = mountWithIntl(
-      <VocabularySummary
-        vocabulary={vocabulary}
-        updateVocabulary={onUpdate}
-        loadVocabulary={onLoad}
-        {...exportFunctions}
-        history={history}
-        location={location}
-        configuration={DEFAULT_CONFIGURATION}
-        requestVocabularyValidation={requestVocabularyValidation}
-        match={match}
-        {...intlFunctions()}
-      />,
-      { attachTo: div }
-    );
-    expect(wrapper.find(VocabularyEdit).exists()).toBeFalsy();
-    const editButton = wrapper
-      .find(Button)
-      .findWhere((b) => b.key() === "vocabulary.summary.edit");
-    editButton.simulate("click");
-    expect(wrapper.find(VocabularyEdit).exists()).toBeTruthy();
+  it("opens edit view on edit button click", async () => {
+    const { container } = renderSummary({ vocabulary });
+    await act(async () => {
+      await flushPromises();
+    });
+    expect(container.querySelector(".vocabulary-edit")).toBeNull();
+    fireEvent.click(container.querySelector("#vocabulary-summary-edit")!);
+    expect(container.querySelector(".vocabulary-edit")).toBeInTheDocument();
   });
 
-  it("hides edit button on on edit", () => {
-    const div = document.createElement("div");
-    document.body.appendChild(div);
-
-    const wrapper = mountWithIntl(
-      <VocabularySummary
-        vocabulary={vocabulary}
-        updateVocabulary={onUpdate}
-        loadVocabulary={onLoad}
-        {...exportFunctions}
-        history={history}
-        location={location}
-        configuration={DEFAULT_CONFIGURATION}
-        requestVocabularyValidation={requestVocabularyValidation}
-        match={match}
-        {...intlFunctions()}
-      />,
-      { attachTo: div }
-    );
-    (wrapper.find(VocabularySummary).instance() as VocabularySummary).onEdit();
-    wrapper.update();
-    const editButton = wrapper
-      .find(Button)
-      .findWhere((b) => b.key() === "vocabulary.summary.edit");
-    expect(editButton.exists()).toBeFalsy();
+  it("hides edit button on on edit", async () => {
+    const ref = React.createRef<VocabularySummary>();
+    const { container } = renderSummary({ vocabulary }, ref);
+    await act(async () => {
+      await flushPromises();
+    });
+    act(() => ref.current!.onEdit());
+    expect(container.querySelector("#vocabulary-summary-edit")).toBeNull();
   });
 
-  it("invokes vocabulary update action on save", () => {
-    const wrapper = shallow<VocabularySummary>(
-      <VocabularySummary
-        vocabulary={vocabulary}
-        updateVocabulary={onUpdate}
-        loadVocabulary={onLoad}
-        {...exportFunctions}
-        history={history}
-        location={location}
-        configuration={DEFAULT_CONFIGURATION}
-        requestVocabularyValidation={requestVocabularyValidation}
-        match={match}
-        {...intlFunctions()}
-      />
-    );
-    wrapper.instance().onEdit();
+  it("invokes vocabulary update action on save", async () => {
+    const ref = React.createRef<VocabularySummary>();
+    renderSummary({ vocabulary }, ref);
+    await act(async () => {
+      await flushPromises();
+    });
+    act(() => ref.current!.onEdit());
     const update = new Vocabulary({
       iri: vocabulary.iri,
       label: langString("Updated label"),
     });
-    wrapper.instance().onSave(update);
+    await act(async () => {
+      ref.current!.onSave(update);
+      await flushPromises();
+    });
     expect(onUpdate).toHaveBeenCalledWith(update);
   });
 
-  it("closes edit after successful update", () => {
-    const wrapper = shallow<VocabularySummary>(
-      <VocabularySummary
-        vocabulary={vocabulary}
-        updateVocabulary={onUpdate}
-        loadVocabulary={onLoad}
-        {...exportFunctions}
-        history={history}
-        location={location}
-        configuration={DEFAULT_CONFIGURATION}
-        requestVocabularyValidation={requestVocabularyValidation}
-        match={match}
-        {...intlFunctions()}
-      />
-    );
-    wrapper.instance().onEdit();
-    wrapper.instance().onSave(vocabulary);
-    return Promise.resolve().then(() => {
-      expect(wrapper.instance().state.edit).toBeFalsy();
+  it("closes edit after successful update", async () => {
+    const ref = React.createRef<VocabularySummary>();
+    renderSummary({ vocabulary }, ref);
+    act(() => ref.current!.onEdit());
+    await act(async () => {
+      ref.current!.onSave(vocabulary);
+      await flushPromises();
     });
+    expect(ref.current!.state.edit).toBeFalsy();
   });
 
-  it("reloads vocabulary after successful update", () => {
+  it("reloads vocabulary after successful update", async () => {
     location.search = "?namespace=" + namespace;
-    const wrapper = shallow<VocabularySummary>(
-      <VocabularySummary
-        vocabulary={vocabulary}
-        updateVocabulary={onUpdate}
-        loadVocabulary={onLoad}
-        {...exportFunctions}
-        history={history}
-        location={location}
-        configuration={DEFAULT_CONFIGURATION}
-        requestVocabularyValidation={requestVocabularyValidation}
-        match={match}
-        {...intlFunctions()}
-      />
-    );
-    wrapper.instance().onEdit();
-    wrapper.instance().onSave(vocabulary);
-    return Promise.resolve().then(() => {
-      expect(onLoad).toHaveBeenCalledWith(
-        VocabularyUtils.create(vocabulary.iri)
-      );
+    const ref = React.createRef<VocabularySummary>();
+    renderSummary({ vocabulary }, ref);
+    act(() => ref.current!.onEdit());
+    await act(async () => {
+      ref.current!.onSave(vocabulary);
+      await flushPromises();
     });
-  });
-
-  it("reloads Vocabulary when File was added into the Vocabulary's Document", () => {
-    const wrapper = shallow<VocabularySummary>(
-      <VocabularySummary
-        vocabulary={EMPTY_VOCABULARY}
-        updateVocabulary={onUpdate}
-        loadVocabulary={onLoad}
-        {...exportFunctions}
-        history={history}
-        location={location}
-        configuration={DEFAULT_CONFIGURATION}
-        requestVocabularyValidation={requestVocabularyValidation}
-        match={match}
-        {...intlFunctions()}
-      />
-    );
-    wrapper.instance().loadVocabulary();
     expect(onLoad).toHaveBeenCalledWith(VocabularyUtils.create(vocabulary.iri));
   });
 
-  it("does not render modification buttons for user with read access", () => {
+  it("reloads Vocabulary when File was added into the Vocabulary's Document", async () => {
+    const ref = React.createRef<VocabularySummary>();
+    renderSummary({}, ref);
+    await act(async () => {
+      ref.current!.loadVocabulary();
+      await flushPromises();
+    });
+    expect(onLoad).toHaveBeenCalledWith(VocabularyUtils.create(vocabulary.iri));
+  });
+
+  it("does not render modification buttons for user with read access", async () => {
     vocabulary.accessLevel = AccessLevel.READ;
-    const wrapper = mountWithIntlAttached(
-      <VocabularySummary
-        vocabulary={vocabulary}
-        updateVocabulary={onUpdate}
-        loadVocabulary={onLoad}
-        {...exportFunctions}
-        history={history}
-        location={location}
-        configuration={DEFAULT_CONFIGURATION}
-        requestVocabularyValidation={requestVocabularyValidation}
-        match={match}
-        {...intlFunctions()}
-      />
-    );
-    expect(wrapper.exists("#vocabulary-summary-edit")).toBeFalsy();
-    expect(wrapper.exists("#vocabulary-summary-remove")).toBeFalsy();
+    const { container } = renderSummary({ vocabulary });
+    await act(async () => {
+      await flushPromises();
+    });
+    expect(
+      container.querySelector("#vocabulary-summary-edit")
+    ).not.toBeInTheDocument();
+    expect(
+      container.querySelector("#vocabulary-summary-remove")
+    ).not.toBeInTheDocument();
   });
 });

@@ -279,11 +279,52 @@ const de = {
       "Identifikator eines benutzerdefinierten Attributs ändern",
     "administration.customization.customAttributes.migrate.iri.confirmLabel":
       "Geben Sie zur Bestätigung den Namen des benutzerdefinierten Attributs ein",
+
     "administration.customization.customAttributes.symmetric": "Symmetrisch",
     "administration.customization.customAttributes.symmetric.tooltip":
       "Das Attribut ist symmetrisch.",
     "administration.customization.customAttributes.symmetric.help":
       "Für ein symmetrisches Attribut gilt, dass wenn Sie sie in eine Richtung setzen, sie automatisch in die Gegensrichtung angewendet wird.",
+
+    "administration.customization.customAttributes.profile.import.title":
+      "Profil importieren",
+    "administration.customization.customAttributes.profile.import.heading":
+      "Profil benutzerdefinierter Attribute importieren",
+    "administration.customization.customAttributes.profile.import.description":
+      "Importieren Sie ein Profil benutzerdefinierter Attribute aus einer Datei oder über seine URI. Die im Profil enthaltenen benutzerdefinierten Attribute werden zu dieser TermIt-Instanz hinzugefügt.",
+    "administration.customization.customAttributes.profile.import.url.label":
+      "Profil-URI",
+    "administration.customization.customAttributes.profile.import.url.hint":
+      "Geben Sie die direkte URI des Profils ein. Das Profil wird automatisch heruntergeladen.",
+    "administration.customization.customAttributes.profile.import.selectProfile":
+      "Kein Profil ausgewählt",
+    "administration.customization.customAttributes.profile.import.downloadFailed":
+      "Das Profil konnte nicht von der angegebenen URI heruntergeladen werden",
+    "administration.customization.customAttributes.profile.import.invalidProfile":
+      "Ungültiges Profil",
+    "administration.customization.customAttributes.profile.import.loading":
+      "Profil wird geladen...",
+    "administration.customization.customAttributes.profile.import.attributes":
+      "Die folgenden benutzerdefinierten Attribute werden importiert:",
+    "administration.customization.customAttributes.profile.import.success":
+      "Profil wurde erfolgreich importiert.",
+    "administration.customization.customAttributes.profile.import.tabs.uri":
+      "URI",
+    "administration.customization.customAttributes.profile.import.tabs.file":
+      "Datei",
+
+    "administration.customization.customAttributes.profile.export.title":
+      "Profil exportieren",
+    "administration.customization.customAttributes.profile.export.heading":
+      "Profil benutzerdefinierter Attribute exportieren",
+    "administration.customization.customAttributes.profile.export.description":
+      "Geben Sie den Namen und die Beschreibung des zu exportierenden Profils ein und wählen Sie die benutzerdefinierten Attribute aus, die das Profil enthalten soll.",
+    "administration.customization.customAttributes.profile.export.description2":
+      "Name und Beschreibung des Profils werden den Administratoren vor dem Import angezeigt. Sie können das exportierte Profil als Datei weitergeben oder, falls es online veröffentlicht ist, über seine URI.",
+    "administration.customization.customAttributes.profile.name": "Profilname",
+    "administration.customization.customAttributes.profile.description":
+      "Profilbeschreibung",
+
     "asset.link.tooltip": "Details zu diesem Asset anzeigen",
     "asset.iri": "Kennung",
     "asset.create.iri.help":
@@ -637,6 +678,10 @@ const de = {
       "(Optional) verwandter Begriff (ohne Angaben zur Art der Beziehung zu machen). ",
     "term.metadata.vocabulary.tooltip":
       "Vokabular, zu dem dieser Begriff gehört",
+    "term.metadata.collection.tooltip":
+      "Sammlungen, zu denen dieser Begriff gehört",
+    "term.metadata.collection.add.title":
+      "Begriff zu einer Sammlung hinzufügen",
     "term.metadata.related.tab.title": "Weitere verwandte Begriffe",
     "term.metadata.related.ontologically": "Ontologisch",
     "term.metadata.related.definitionally": "Definitiv",
@@ -818,6 +863,7 @@ const de = {
     "search.target.vocabularies": "Vokabulare",
     "search.advanced.show": "Erweiterte Filter anzeigen",
     "search.advanced.hide": "Erweiterte Filter ausblenden",
+    "search.advanced.clear": "Filter löschen",
     "search.help":
       "Geben Sie oben einen Suchbegriff ein, um die Suche zu starten.",
     "search.no-value": "Kein Wert",
@@ -975,6 +1021,7 @@ const de = {
     "type.user": "Benutzer",
     "type.usergroup": "Benutzergruppe",
     "type.userrole": "Benutzerrolle",
+    "type.collection": "Sammlung",
     "datatype.string": "Textzeichenfolge",
     "datatype.langString": "Mehrsprachige Zeichenfolge",
     "datatype.integer": "Ganzzahl",
@@ -1008,6 +1055,10 @@ const de = {
       "Der Textanalysedienst unterstützt die Sprache dieser Datei nicht.",
     "error.annotation.term.unsupportedLanguage":
       "Der Textanalysedienst unterstützt die Sprache der Definition dieses Begriffs nicht.",
+    "error.customAttribute.conflict.domainRange":
+      "Ein benutzerdefiniertes Attribut mit demselben Bezeichner existiert bereits mit {property, select, domain {einer abweichenden Domäne} range {einem abweichenden Wertebereich} other {einem abweichenden Wert von {property}}}.",
+    "error.customAttribute.conflict.label":
+      'Ein benutzerdefiniertes Attribut mit der Bezeichnung "{label}" existiert bereits.',
     "history.label": "Verlauf ändern",
     "history.loading": "Verlauf wird geladen...",
     "history.empty":
@@ -1098,6 +1149,51 @@ const de = {
     "longrunningtasks.name.restoreBackup": "Wiederherstellung von Sicherung",
     "longrunningtasks.name.migration.identifier":
       "Änderung des Ressourcenidentifikators",
+
+    "collections.title": "Sammlungen",
+    "collections.navigate.to.list":
+      "Gehen Sie zur Liste aller Sammlungen im Vokabular",
+    "collections.empty": "In diesem Vokabular gibt es keine Sammlungen.",
+    "collection.create": "Neue Sammlung",
+    "collection.title": "Sammlung",
+    "collection.description": "Beschreibung",
+    "collection.iri.help":
+      "Sammlungsidentifikator in Form eines Internationalized Resource Identifier (IRI). Er wird " +
+      "automatisch anhand des angegebenen Titels generiert, kann aber manuell angepasst werden. " +
+      "Bei bestehenden Sammlungen kann der Identifikator nicht geändert werden.",
+    "collection.remove.description":
+      'Sind Sie sicher, dass Sie die Sammlung "{label}" dauerhaft entfernen möchten?',
+    "collection.remove.confirm":
+      "Geben Sie zur Bestätigung des Löschens der Sammlung deren Bezeichnung ein",
+    "collection.ordered": "Geordnete Sammlung",
+    "collection.ordered.toggle.description":
+      "Die Mitglieder einer geordneten Sammlung werden in einer festgelegten Reihenfolge gehalten.",
+    "collection.ordered.toggle.dialog.title": "Reihenfolge der Sammlung ändern",
+    "collection.ordered.toggle.dialog.description.toOrdered":
+      "Sind Sie sicher, dass Sie den Typ der Sammlung auf „Geordnet“ ändern möchten? Die Mitglieder der Sammlung werden zunächst nach ihrem Identifikator sortiert.",
+    "collection.ordered.toggle.dialog.description.toUnordered":
+      "Sind Sie sicher, dass Sie den Typ der Sammlung auf „Ungeordnet“ ändern möchten? Die aktuelle Reihenfolge der Mitglieder geht verloren!",
+    "collection.members": "Mitglieder",
+    "collection.members.add": "Mitglied hinzufügen",
+    "collection.members.add.title": "Sammlungsmitglied hinzufügen",
+    "collection.members.add.description":
+      "Wählen Sie eine Sammlung oder einen Begriff aus, die bzw. der zur Sammlung hinzugefügt werden soll.",
+    "collection.members.empty": "Diese Sammlung hat keine Mitglieder.",
+    "collection.members.noMatch":
+      "In dieser Sammlung gibt es keine Mitglieder, die der gesuchten Bezeichnung entsprechen.",
+    "collection.members.remove": "Mitglied entfernen",
+    "collection.members.remove.title": "Mitglied aus dieser Sammlung entfernen",
+    "collection.members.remove.description":
+      'Sind Sie sicher, dass Sie das Mitglied "{label}" aus der Sammlung entfernen möchten?',
+    "collection.snapshot.message":
+      "Diese Sammlung ist ein Snapshot und schreibgeschützt. Klicken Sie, um die aktuelle Version anzuzeigen.",
+    "collection.migrate.iri.title": "Identifikator der Sammlung ändern",
+    "collection.migrate.iri.confirmLabel":
+      "Geben Sie zur Bestätigung den Namen der Sammlung ein",
+
+    "boolean.true": "Wahr",
+    "boolean.false": "Falsch",
+    "boolean.none": "Kein Wert",
   },
 };
 

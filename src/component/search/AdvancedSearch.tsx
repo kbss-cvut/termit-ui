@@ -11,7 +11,6 @@ import VocabularyUtils from "../../util/VocabularyUtils";
 import Constants from "../../util/Constants";
 import {
   executeAdvancedSearch,
-  resetSearchFilter,
   updateSearchFilter,
 } from "../../action/SearchActions";
 import { trackPromise } from "react-promise-tracker";
@@ -32,10 +31,10 @@ import { createTermNonTerminalStateMatcher } from "../term/TermTreeSelectHelper"
 import "./label/Search.scss";
 import AdvancedSearchInputCard from "./AdvancedSearchInputCard";
 import AdvancedSearchFacets, {
-  FACET_KEYS,
   FACET_PARAM_MAP,
+  FACET_PROPERTY_MAP,
   FacetKey,
-  VisibleFacets,
+  isFacetActive,
 } from "./AdvancedSearchFacets";
 import AdvancedSearchResults from "./AdvancedSearchResults";
 import BrowserStorage from "../../util/BrowserStorage";
@@ -72,16 +71,13 @@ const AdvancedSearch: React.FC = () => {
     Object.keys(facetParams).length > 0
   );
   const [page, setPage] = useState(0);
-  const [results, setResults] = useState<ResultPage<SearchResult> | null>(null);
-
-  const [visibleFacets, setVisibleFacets] = useState<VisibleFacets>({
-    vocabulary: true,
-    type: true,
-    state: true,
-    notation: true,
-    example: true,
-    relationshipAnnotation: true,
+  const [pageSize, setPageSize] = useState(() => {
+    return Math.min(
+      Number(BrowserStorage.get(Constants.STORAGE_TABLE_PAGE_SIZE_KEY)) || 20,
+      Constants.MAX_PAGE_SIZE
+    );
   });
+  const [results, setResults] = useState<ResultPage<SearchResult> | null>(null);
 
   React.useEffect(() => {
     dispatch(getCustomAttributes());
@@ -92,15 +88,24 @@ const AdvancedSearch: React.FC = () => {
     [customAttributes]
   );
 
-  const pageSize = useMemo(() => {
-    return Math.min(
-      Number(BrowserStorage.get(Constants.STORAGE_TABLE_PAGE_SIZE_KEY)) || 20,
-      Constants.MAX_PAGE_SIZE
-    );
-  }, []);
-
   const toggleFacet = (key: FacetKey) => {
-    setVisibleFacets((prev) => ({ ...prev, [key]: !prev[key] }));
+    const iri = FACET_PARAM_MAP[key];
+    if (isFacetActive(key, facetParams)) {
+      const next = { ...facetParams };
+      delete next[iri];
+      dispatch(updateSearchFilter({ facetParams: next }));
+      setPage(0);
+      debouncedSearch.cancel();
+      runSearch(searchString, language, target, next, 0);
+    } else {
+      const { property, matchType } = FACET_PROPERTY_MAP[key];
+      const next = {
+        ...facetParams,
+        [iri]: createSearchParam(property, undefined, matchType),
+      };
+      dispatch(updateSearchFilter({ facetParams: next }));
+      setPage(0);
+    }
   };
 
   // Build the rdf:type filter param for the given search target
@@ -133,7 +138,8 @@ const AdvancedSearch: React.FC = () => {
       lang: string,
       target: SearchTarget,
       params: { [key: string]: SearchParam },
-      pageNo: number
+      pageNo: number,
+      size: number = pageSize
     ) => {
       const facetParams = advancedOpen ? aggregateSearchParams(params) : [];
       const searchParams = [...facetParams, ...buildTypeParam(target)];
@@ -147,7 +153,7 @@ const AdvancedSearch: React.FC = () => {
         dispatch(
           executeAdvancedSearch(query, lang, searchParams, {
             page: pageNo,
-            size: pageSize,
+            size,
           })
         ),
         "unified-search"
@@ -215,11 +221,11 @@ const AdvancedSearch: React.FC = () => {
     runSearch(searchString, language, target, fp, 0);
   };
 
-  const resetSearch = () => {
-    dispatch(resetSearchFilter());
+  const resetFtsSearch = () => {
+    dispatch(updateSearchFilter({ searchString: "" }));
     setPage(0);
-    setResults(null);
     debouncedSearch.cancel();
+    runSearch("", language, target, facetParams, 0);
   };
 
   const onPageChange = (newPage: number) => {
@@ -249,35 +255,21 @@ const AdvancedSearch: React.FC = () => {
     }
   };
 
-  // Clear facet params when facets are toggled off
-  React.useEffect(() => {
-    let changed = false;
-    const nextParams = { ...facetParams };
-    FACET_KEYS.forEach((k) => {
-      if (!visibleFacets[k]) {
-        const iri = FACET_PARAM_MAP[k];
-        if (nextParams[iri]) {
-          delete nextParams[iri];
-          changed = true;
-        }
-      }
-    });
-    if (changed) {
+  const refreshSearch = useCallback(
+    (nextParams) => {
       setPage(0);
       debouncedSearch.cancel();
       runSearch(searchString, language, target, nextParams, 0);
       dispatch(updateSearchFilter({ facetParams: nextParams }));
-    }
-  }, [
-    dispatch,
-    facetParams,
-    visibleFacets,
-    debouncedSearch,
-    runSearch,
-    searchString,
-    language,
-    target,
-  ]);
+    },
+    [debouncedSearch, dispatch, language, runSearch, searchString, target]
+  );
+
+  const clearFacets = () => {
+    const cleared = { ...facetParams };
+    Object.values(cleared).forEach((param) => (param.value = []));
+    refreshSearch(cleared);
+  };
 
   const onCustomAttributeToggle = (att: RdfProperty) => {
     const current = facetParams[att.iri];
@@ -298,6 +290,16 @@ const AdvancedSearch: React.FC = () => {
       setPage(0);
     }
   };
+
+  const onPageSizeChange = useCallback(
+    (newPageSize: number) => {
+      setPage(0);
+      setPageSize(newPageSize);
+      debouncedSearch.cancel();
+      runSearch(searchString, language, target, facetParams, 0, newPageSize);
+    },
+    [runSearch, debouncedSearch, searchString, language, target, facetParams]
+  );
 
   const toggleAdvanced = () => {
     const willBeOpen = !advancedOpen;
@@ -341,7 +343,7 @@ const AdvancedSearch: React.FC = () => {
             onSearchKeyPress={onSearchKeyPress}
             onLanguageChange={onLanguageChange}
             onTargetChange={onTargetChange}
-            resetSearch={resetSearch}
+            resetSearch={resetFtsSearch}
             toggleAdvanced={toggleAdvanced}
           />
         </CardBody>
@@ -351,12 +353,12 @@ const AdvancedSearch: React.FC = () => {
         <AdvancedSearchFacets
           isOpen={advancedOpen}
           facetParams={facetParams}
-          visibleFacets={visibleFacets}
           termAttributes={termAttributes}
           shortLocale={shortLocale}
           onFacetChange={onFacetChange}
           toggleFacet={toggleFacet}
           onCustomAttributeToggle={onCustomAttributeToggle}
+          onClear={clearFacets}
         />
       )}
 
@@ -367,6 +369,7 @@ const AdvancedSearch: React.FC = () => {
         page={page}
         pageSize={pageSize}
         onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
         noFts={searchString.trim().length === 0}
       />
     </div>

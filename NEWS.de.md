@@ -1,3 +1,9 @@
+#### Version 5.3.0
+
+- Unterstützung für SKOS (geordnete) Kollektionen hinzugefügt
+- Unterstützung für den Import/Export benutzerdefinierter Attributprofile hinzugefügt
+- Verbesserungen in der erweiterten Suche - Unterstützung für das Zurücksetzen, verbesserte Filterung nach booleschen Werten
+
 #### Version 5.2.0
 
 - Unterstützung für symmetrische benutzerdefinierte Attribute hinzugefügt

@@ -49,9 +49,10 @@ import { LongRunningTask } from "../model/LongRunningTask";
 import { loadTermsFlatListPreference } from "../util/UISettingsUtil";
 import RelationshipAnnotation from "../model/meta/RelationshipAnnotation";
 import AnnotatedTermRelationship from "../model/meta/AnnotatedTermRelationship";
-import { selectMultilingualCustomAttributeIris } from "../store/StateSelectors";
-import { compactMultilingualCustomAttributeValues } from "../model/MultilingualString";
-import { HasUnmappedProperties } from "../model/WithUnmappedProperties";
+import { SkosCollection } from "../model/Collection";
+import { ResultPage } from "../model/ResultPage";
+import cloneDeep from "lodash/cloneDeep";
+import { recompactMultilingualCustomAttributeValues } from "../model/MultilingualString";
 
 function isAsyncSuccess(action: Action) {
   return (action as AsyncAction).status === AsyncActionStatus.SUCCESS;
@@ -170,24 +171,6 @@ function vocabulary(
     default:
       return state;
   }
-}
-
-/**
- * Compacts multilingual custom attribute values.
- *
- * This has to be done because it may happen that custom attributes are not loaded
- * when compacting the asset (e.g., a Vocabulary) and are retrieved later.
- * @param asset The asset to recompact
- * @param customAttributes All custom attributes
- */
-function recompactMultilingualCustomAttributeValues<
-  T extends HasUnmappedProperties
->(asset: T, customAttributes: CustomAttribute[]): T {
-  const multilingualCustomAttributes = selectMultilingualCustomAttributeIris({
-    customAttributes,
-  });
-  compactMultilingualCustomAttributeValues(asset, multilingualCustomAttributes);
-  return asset;
 }
 
 function onTermCountLoaded(state: Vocabulary, action: AsyncActionSuccess<any>) {
@@ -899,6 +882,54 @@ function showTermsFlatList(
   return state;
 }
 
+function selectedCollection(
+  state: SkosCollection | null = null,
+  action: AsyncActionSuccess<SkosCollection>
+) {
+  switch (action.type) {
+    case ActionType.LOAD_COLLECTION:
+      if (isAsyncSuccess(action)) {
+        return action.payload;
+      }
+      break;
+    case ActionType.GET_CUSTOM_ATTRIBUTES:
+      if (isAsyncSuccess(action) && state !== null) {
+        return recompactMultilingualCustomAttributeValues(
+          cloneDeep(state),
+          (action as unknown as AsyncActionSuccess<CustomAttribute[]>).payload
+        );
+      }
+      break;
+    case ActionType.SET_COLLECTION:
+      if (isAsyncSuccess(action) && action.payload instanceof SkosCollection) {
+        return action.payload;
+      }
+      break;
+  }
+  return state;
+}
+
+function skosCollections(
+  state: ResultPage<SkosCollection> | null = null,
+  action: AsyncActionSuccess<ResultPage<SkosCollection>>
+) {
+  switch (action.type) {
+    case ActionType.LOAD_COLLECTIONS:
+      if (isAsyncSuccess(action)) {
+        return action.payload;
+      }
+      break;
+    case ActionType.CREATE_COLLECTION: // fallthrough
+    case ActionType.REMOVE_COLLECTION: // fallthrough
+    case ActionType.IMPORT_VOCABULARY:
+      if (isAsyncSuccess(action)) {
+        return null; // reset data to force refetch
+      }
+      break;
+  }
+  return state;
+}
+
 const rootReducer = combineReducers<TermItState>({
   user,
   loading,
@@ -942,6 +973,8 @@ const rootReducer = combineReducers<TermItState>({
   accessLevels,
   runningTasks,
   showTermsFlatList,
+  selectedCollection,
+  skosCollections,
 });
 
 export default rootReducer;
