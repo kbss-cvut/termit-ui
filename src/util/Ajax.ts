@@ -244,6 +244,9 @@ export class Ajax {
         return resp;
       },
       (error) => {
+        if (axios.isCancel(error)) {
+          return Promise.reject(error);
+        }
         if (!error.response) {
           return Promise.reject({
             message: error.message ? error.message : undefined,
