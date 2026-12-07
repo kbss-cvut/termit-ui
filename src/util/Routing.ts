@@ -1,6 +1,6 @@
 import { createHashHistory, History, LocationState } from "history";
 import Constants from "./Constants";
-import Routes, { Route } from "./Routes";
+import Routes, { Route, TabKeys } from "./Routes";
 import Asset, { HasIdentifier } from "../model/Asset";
 import Utils from "./Utils";
 import VocabularyUtils from "./VocabularyUtils";
@@ -10,7 +10,6 @@ import Vocabulary from "../model/Vocabulary";
 import { isLoggedIn } from "./Authorization";
 import { isUsingOidcAuth } from "./OidcUtils";
 import Document from "../model/Document";
-import { TABS } from "../component/vocabulary/VocabularyMetadata";
 
 export class Routing {
   get history(): History {
@@ -367,7 +366,7 @@ export class Vocabularies {
       params: new Map<string, string>([["name", iri.fragment]]),
       query: new Map<string, string>([
         ["namespace", encodeURIComponent(iri.namespace!)],
-        ["activeTab", TABS.document],
+        ["activeTab", TabKeys.vocabulary.document],
       ]),
     };
   }

@@ -34,6 +34,9 @@ export class Route {
 
 export const TabKeys = {
   collections: "collections.title",
+  vocabulary: {
+    document: "type.document",
+  },
 };
 
 const Routes = {
