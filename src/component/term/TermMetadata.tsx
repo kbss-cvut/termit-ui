@@ -190,7 +190,7 @@ export class TermMetadata extends React.Component<
 
   private initTabs() {
     const { term } = this.props;
-    const tabs = {};
+    const tabs: Record<string, React.ReactNode> = {};
     tabs["comments.title"] = (
       <Comments
         term={term}

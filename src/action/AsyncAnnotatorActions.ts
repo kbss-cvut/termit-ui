@@ -49,7 +49,7 @@ export function loadAllTerms(
           : []
       )
       .then((data: TermData[]) => {
-        const terms = {};
+        const terms: Record<string, Term> = {};
         data.forEach((d) => (terms[d.iri!] = new Term(d)));
         return dispatch(asyncActionSuccessWithPayload(action, terms));
       })

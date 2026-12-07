@@ -48,9 +48,9 @@ const DefinitionRelatedTerms: React.FC<DefinitionRelatedTermsProps> = (
       if (res.length === 0) {
         return;
       }
-      const change = {};
+      const change: Record<string, TermInfo> = {};
       res
-        .filter((r) => r !== null)
+        .filter((r): r is TermInfo => r !== null)
         .forEach((r) => {
           change[r!.iri] = r;
         });

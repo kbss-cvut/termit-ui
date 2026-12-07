@@ -19,6 +19,16 @@ export type PropertyValuesType =
   | PluralMultilingualString
   | PluralMultilingualString[];
 
+/**
+ * Returns the first value of an unmapped property, preserving multilingual
+ * string values as a single value.
+ */
+export function firstPropertyValue(
+  value: PropertyValuesType | undefined
+): PropertyValueType | PluralMultilingualString | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
 export interface HasUnmappedProperties {
   get unmappedProperties(): Map<string, PropertyValuesType>;
   set unmappedProperties(properties: Map<string, PropertyValuesType>);

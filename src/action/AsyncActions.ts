@@ -112,7 +112,7 @@ export const pendingRequests: { [key: string]: Promise<any> } = {};
  * @returns true if there is a pending action that has not been aborted
  */
 export function isActionRequestPending(state: TermItState, action: Action) {
-  let pendingAction = state.pendingActions[action.type];
+  let pendingAction = state.pendingActions[action.type as ActionType];
   let isAborted = isActionStatusAborted(pendingAction);
 
   return pendingAction !== undefined && !isAborted;
@@ -121,7 +121,9 @@ export function isActionRequestPending(state: TermItState, action: Action) {
 /**
  * @returns True if the status is AbortController with aborted signal, false otherwise
  */
-export function isActionStatusAborted(status: PendingAsyncAction): boolean {
+export function isActionStatusAborted(
+  status: PendingAsyncAction | undefined
+): boolean {
   return status?.abortController?.signal.aborted === true;
 }
 
@@ -130,7 +132,7 @@ export function isActionStatusAborted(status: PendingAsyncAction): boolean {
  * and if it does and the AbortController is available in the state, the pending action is aborted.
  */
 export function abortPendingActionRequest(state: TermItState, action: Action) {
-  const pendingAction = state.pendingActions[action.type];
+  const pendingAction = state.pendingActions[action.type as ActionType];
   if (pendingAction?.abortController) {
     pendingAction.abortController.abort();
   }
@@ -1092,7 +1094,7 @@ export function getLabel(iri: string) {
       param("iri", iri).param("language", locale)
     )
       .then((data) => {
-        const payload = {};
+        const payload: Record<string, string> = {};
         payload[iri] = data;
         dispatch(asyncActionSuccessWithPayload(action, payload));
         return data;
@@ -1405,7 +1407,10 @@ export function loadNews(language: string) {
   const action = { type: ActionType.LOAD_NEWS };
   return (dispatch: ThunkDispatch) => {
     dispatch(asyncActionRequest(action, true));
-    return Ajax.get(Constants.NEWS_MD_URL[language])
+    const newsUrl =
+      Constants.NEWS_MD_URL[language] ||
+      Constants.NEWS_MD_URL[Constants.DEFAULT_LANGUAGE];
+    return Ajax.get(newsUrl)
       .then((data: string) => {
         dispatch(asyncActionSuccess(action));
         return data;

@@ -67,7 +67,7 @@ function registerDispatchers() {
     result.push(
       <WebSocketDispatcherSubscriber
         key={"WebSocketDispatcher-" + dispatchersKey}
-        dispatcher={DISPATCHERS[dispatchersKey]}
+        dispatcher={DISPATCHERS[dispatchersKey as keyof typeof DISPATCHERS]!}
       />
     );
   }

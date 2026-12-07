@@ -44,41 +44,36 @@ export const CustomAttributesValues: React.FC<{
     <>
       {customAttributes
         .filter((att) => asset.unmappedProperties.has(att.iri))
-        .map((att) => (
-          <Row key={Utils.hashCode(att.iri)}>
-            <Col xl={2} md={4}>
-              <Label
-                className="attribute-label mb-3"
-                title={getLocalized(att.comment, uiLang)}
-              >
-                {getLocalized(att.label, uiLang)}
-              </Label>
-            </Col>
-            <Col xl={10} md={8}>
-              {Utils.sanitizeArray<
-                PropertyValueType | PluralMultilingualString
-              >(asset.unmappedProperties.get(att.iri)).length === 1 ? (
-                renderValue(
-                  att,
-                  asset.unmappedProperties.get(att.iri)![0],
-                  asset,
-                  uiLang,
-                  language
-                )
-              ) : (
-                <List type="unstyled" className="mb-3">
-                  {Utils.sanitizeArray<
-                    PropertyValueType | PluralMultilingualString
-                  >(asset.unmappedProperties.get(att.iri))?.map((val) => (
-                    <li key={stringifyPropertyValue(val)}>
-                      {renderValue(att, val, asset, uiLang, language)}
-                    </li>
-                  ))}
-                </List>
-              )}
-            </Col>
-          </Row>
-        ))}
+        .map((att) => {
+          const values = Utils.sanitizeArray<
+            PropertyValueType | PluralMultilingualString
+          >(asset.unmappedProperties.get(att.iri));
+          return (
+            <Row key={Utils.hashCode(att.iri)}>
+              <Col xl={2} md={4}>
+                <Label
+                  className="attribute-label mb-3"
+                  title={getLocalized(att.comment, uiLang)}
+                >
+                  {getLocalized(att.label, uiLang)}
+                </Label>
+              </Col>
+              <Col xl={10} md={8}>
+                {values.length === 1 ? (
+                  renderValue(att, values[0], asset, uiLang, language)
+                ) : (
+                  <List type="unstyled" className="mb-3">
+                    {values.map((val) => (
+                      <li key={stringifyPropertyValue(val)}>
+                        {renderValue(att, val, asset, uiLang, language)}
+                      </li>
+                    ))}
+                  </List>
+                )}
+              </Col>
+            </Row>
+          );
+        })}
     </>
   );
 };

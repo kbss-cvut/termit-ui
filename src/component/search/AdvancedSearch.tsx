@@ -256,7 +256,7 @@ const AdvancedSearch: React.FC = () => {
   };
 
   const refreshSearch = useCallback(
-    (nextParams) => {
+    (nextParams: Record<string, SearchParam>) => {
       setPage(0);
       debouncedSearch.cancel();
       runSearch(searchString, language, target, nextParams, 0);

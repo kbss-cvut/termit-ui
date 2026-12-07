@@ -118,7 +118,7 @@ const constants = {
     cs: window.location.origin + window.location.pathname + "NEWS.cs.md",
     en: window.location.origin + window.location.pathname + "NEWS.en.md",
     de: window.location.origin + window.location.pathname + "NEWS.de.md",
-  },
+  } as Record<string, string>,
 
   // Wallpaper: ~60% color saturation + some blur (~4px radius) + JPEG compression to <150KB.
   // LAYOUT_WALLPAPER: null,
@@ -133,7 +133,7 @@ const constants = {
 
   EMPTY_ASSET_IRI: "http://empty",
   LAST_COMMENTED_ASSET_LIMIT: 5,
-  ANNOTATOR_TUTORIAL: {},
+  ANNOTATOR_TUTORIAL: {} as Record<string, string>,
   TIMESTAMP_PARAM_FORMAT: "yyyyMMdd'T'HHmmss'Z'",
   FTS_SNIPPET_TEXT_SIZE: 250,
   // Search debounce delay in milliseconds

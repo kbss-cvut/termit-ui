@@ -81,7 +81,9 @@ interface CollectionMetadataEditState {
 const COLLECTION_LOAD_PROMISE_AREA = "collection-metadata-edit-promise-area";
 
 const IGNORED_ADDITIONAL_PROPERTIES = [
-  ...Object.getOwnPropertyNames(CONTEXT).map((n) => CONTEXT[n]),
+  ...Object.values(CONTEXT).map((value) =>
+    typeof value === "string" ? value : value["@id"]
+  ),
   VocabularyUtils.RDF_TYPE,
   VocabularyUtils.SKOS_MEMBER,
   VocabularyUtils.SKOS_MEMBER_LIST,
@@ -224,7 +226,7 @@ const CollectionMetadataEdit: FunctionComponent<
   };
 
   const onUnmappedPropertiesChange = useCallback(
-    (properties) =>
+    (properties: Map<string, PropertyValuesType>) =>
       setData((prev) => ({
         ...prev,
         unmappedProperties: cloneDeep(properties),

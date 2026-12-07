@@ -8,6 +8,7 @@ import {
   SortingState,
   Table,
   TableOptions,
+  Updater,
   useReactTable,
 } from "@tanstack/react-table";
 import {
@@ -105,7 +106,7 @@ function getMeasureElementFunction() {
   // measure dynamic row height, except in firefox because it measures table border height incorrectly
   return typeof window !== "undefined" &&
     navigator.userAgent.indexOf("Firefox") === -1
-    ? (element) => element?.getBoundingClientRect().height
+    ? (element: HTMLTableRowElement) => element.getBoundingClientRect().height
     : undefined;
 }
 
@@ -211,7 +212,7 @@ export const InfiniteTable = <T,>(props: TanstackTableProps<T>) => {
   }, [fetchMoreOnBottomReached, rows.length, globalFilter]);
 
   const onSortingChange = useCallback(
-    (updater) => {
+    (updater: Updater<SortingState>) => {
       setSorting(updater);
       if (rows.length) {
         // reset scroll when sorting changes

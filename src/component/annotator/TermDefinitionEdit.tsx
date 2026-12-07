@@ -48,7 +48,7 @@ export const TermDefinitionEdit: React.FC<TermDefinitionEditProps> = (
   const [data, setData] = React.useState<Term>();
   React.useEffect(() => {
     if (term && annotationElement) {
-      const definition = {};
+      const definition: Record<string, string> = {};
       definition[language] = HtmlDomUtils.getTextContent(annotationElement!);
       setData(new Term(Object.assign({}, term, { definition })));
     }

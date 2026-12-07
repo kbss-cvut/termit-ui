@@ -8,7 +8,7 @@ export function mapTypeOptions(types: { [key: string]: Term }): Term[] {
   if (!types) {
     return [];
   }
-  const typesMap = {};
+  const typesMap: Record<string, Term> = {};
   // Make a deep copy of the available types since we're going to modify them for the tree select
   Object.keys(types).forEach((t) => (typesMap[t] = new Term(types[t])));
   const options = Object.keys(typesMap).map((k) => typesMap[k]);

@@ -53,7 +53,7 @@ export const RelationshipAnnotationView: React.FC<{
       customAttributes,
       relationship
     );
-  const annotationObject = {};
+  const annotationObject: Record<string, any> = {};
   relationshipAnnotations
     .filter((ann) => multilingualAttIris.includes(ann.attribute.iri))
     .forEach((ann) => (annotationObject[ann.attribute.iri] = ann.value));
@@ -93,10 +93,10 @@ export const RelationshipAnnotationView: React.FC<{
               </Label>
             </Col>
             <Col md={8}>
-              {value.length === 1 ? (
+              {valueToRender.length === 1 ? (
                 <CustomAttributeValue
                   attribute={att}
-                  value={value[0]}
+                  value={valueToRender[0]}
                   language={selectedLanguage}
                 />
               ) : (

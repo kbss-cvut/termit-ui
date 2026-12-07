@@ -12,7 +12,7 @@ interface DynamicBreadcrumbRouteProps extends RouteProps {
   /**
    * The name of {@link TermItState} property storing {@link Asset}
    */
-  asset: string;
+  asset: keyof TermItState;
 }
 
 // This route should extract breadcrumb label from store data, e.g., vocabulary label from currently open vocabulary

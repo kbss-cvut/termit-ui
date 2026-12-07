@@ -14,6 +14,7 @@ import VocabularyUtils from "../util/VocabularyUtils";
 import Utils from "../util/Utils";
 import { TermInfo } from "./Term";
 import WithUnmappedProperties, {
+  firstPropertyValue,
   HasUnmappedProperties,
   PropertyValuesType,
   stringifyPropertyValue,
@@ -67,7 +68,9 @@ export class SkosCollection
   }
 
   public toJsonLd(multilingualCustomAttributes: string[]) {
-    const jsonLd = Object.assign({}, this, { "@context": this.getContext() });
+    const jsonLd: Record<string, any> = Object.assign({}, this, {
+      "@context": this.getContext(),
+    });
     Object.keys(jsonLd)
       .filter((attr) => multilingualCustomAttributes.includes(attr))
       .forEach((propName) => {
@@ -93,9 +96,11 @@ export class SkosCollection
       VocabularyUtils.IS_SNAPSHOT_OF_COLLECTION
     )
       ? stringifyPropertyValue(
-          this.unmappedProperties.get(
-            VocabularyUtils.IS_SNAPSHOT_OF_COLLECTION
-          )![0]
+          firstPropertyValue(
+            this.unmappedProperties.get(
+              VocabularyUtils.IS_SNAPSHOT_OF_COLLECTION
+            )
+          )!
         )
       : undefined;
   }

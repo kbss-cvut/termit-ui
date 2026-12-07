@@ -108,7 +108,7 @@ export function createTermRenderer<T extends TermData>(
 
     return (
       <ResultItem
-        key={params.data[valueKey]}
+        key={(params.data as Record<string, any>)[valueKey]}
         renderAsTree={renderAsTree}
         className={className}
         option={option}

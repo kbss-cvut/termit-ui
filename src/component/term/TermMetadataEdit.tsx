@@ -535,7 +535,9 @@ export class TermMetadataEdit extends React.Component<
   }
 
   private static mappedPropertiesToIgnore() {
-    const toIgnore = Object.getOwnPropertyNames(CONTEXT).map((n) => CONTEXT[n]);
+    const toIgnore = Object.values(CONTEXT).map((value) =>
+      typeof value === "string" ? value : (value as { "@id": string })["@id"]
+    );
     toIgnore.push(VocabularyUtils.RDF_TYPE);
     return toIgnore;
   }

@@ -312,7 +312,9 @@ export const CollectionMembersList: FunctionComponent<
               meta: {
                 className: "end-buttons",
               },
-              cell: ({ row }) => <RemoveButton {...{ row, onRemove }} />,
+              cell: ({ row }: { row: Row<CollectionMember> }) => (
+                <RemoveButton {...{ row, onRemove }} />
+              ),
             },
           ]
         : []),
@@ -349,9 +351,10 @@ export const CollectionMembersList: FunctionComponent<
 
   useEffect(() => {
     // update the total member count from query cache
-    const totalCount = queryClient.getQueryState(queryKey, { exact: false })
-      ?.data?.["pages"]?.[0].totalCount;
-    if (Number.isFinite(totalCount)) {
+    const totalCount = queryClient.getQueryState<
+      InfiniteData<ResultPage<CollectionMember>>
+    >(queryKey, { exact: false })?.data?.pages?.[0].totalCount;
+    if (totalCount !== undefined && Number.isFinite(totalCount)) {
       setTotalMembersCount(totalCount);
     }
   }, [queryClient, queryKey, setTotalMembersCount]);

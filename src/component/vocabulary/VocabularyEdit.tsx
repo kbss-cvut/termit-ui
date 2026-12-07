@@ -364,7 +364,9 @@ export class VocabularyEdit extends React.Component<
   }
 
   private static mappedPropertiesToIgnore() {
-    const toIgnore = Object.getOwnPropertyNames(CONTEXT).map((n) => CONTEXT[n]);
+    const toIgnore = Object.values(CONTEXT).map((value) =>
+      typeof value === "string" ? value : value["@id"]
+    );
     toIgnore.push(VocabularyUtils.RDF_TYPE);
     return toIgnore;
   }

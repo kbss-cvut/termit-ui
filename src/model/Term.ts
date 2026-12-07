@@ -8,6 +8,7 @@ import {
 import { CONTEXT as USER_CONTEXT, UserData } from "./User";
 import Utils from "../util/Utils";
 import WithUnmappedProperties, {
+  firstPropertyValue,
   HasUnmappedProperties,
   PropertyValuesType,
   stringifyPropertyValue,
@@ -148,7 +149,7 @@ export default class Term
   public relatedMatchTerms?: TermInfo[];
   public subTerms?: TermInfo[];
   public parentTerms?: Term[];
-  public readonly parent?: string;
+  public parent?: string;
   public sources?: string[];
   public plainSubTerms?: string[];
   public readonly vocabulary?: HasIdentifier;
@@ -193,7 +194,7 @@ export default class Term
       "subTerms",
       "relatedTerms",
       "relatedMatchTerms",
-    ];
+    ] as const;
     toSanitize.forEach((n) => {
       if (this[n]) {
         this[n] = Utils.sanitizeArray(this[n]);
@@ -297,7 +298,7 @@ export default class Term
   }
 
   public toJsonLd(multilingualCustomAttributes: string[] = []): TermData {
-    const termData = this.toTermData();
+    const termData = this.toTermData() as TermData & Record<string, any>;
     Object.assign(termData, { "@context": CONTEXT });
     Object.keys(termData)
       .filter((att) => multilingualCustomAttributes.includes(att))
@@ -315,7 +316,9 @@ export default class Term
   public snapshotOf(): string | undefined {
     return this.unmappedProperties.has(VocabularyUtils.IS_SNAPSHOT_OF_TERM)
       ? stringifyPropertyValue(
-          this.unmappedProperties.get(VocabularyUtils.IS_SNAPSHOT_OF_TERM)![0]
+          firstPropertyValue(
+            this.unmappedProperties.get(VocabularyUtils.IS_SNAPSHOT_OF_TERM)
+          )!
         )
       : undefined;
   }
@@ -323,7 +326,9 @@ export default class Term
   public snapshotCreated(): string | undefined {
     return this.unmappedProperties.has(VocabularyUtils.SNAPSHOT_CREATED)
       ? stringifyPropertyValue(
-          this.unmappedProperties.get(VocabularyUtils.SNAPSHOT_CREATED)![0]
+          firstPropertyValue(
+            this.unmappedProperties.get(VocabularyUtils.SNAPSHOT_CREATED)
+          )!
         )
       : undefined;
   }
@@ -332,10 +337,10 @@ export default class Term
     const authorValues = this.unmappedProperties.get(
       VocabularyUtils.SNAPSHOT_AUTHOR
     );
-    if (!authorValues || authorValues.length === 0) {
+    const authorValue = firstPropertyValue(authorValues);
+    if (!authorValue) {
       return undefined;
     }
-    const authorValue = authorValues[0];
     return typeof authorValue === "object" && authorValue !== null
       ? (authorValue as UserData)
       : undefined;

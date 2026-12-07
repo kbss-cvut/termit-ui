@@ -52,9 +52,8 @@ export class ChangePassword extends React.Component<
   }
 
   private onInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    const newState = Object.assign({}, this.state);
-    newState[e.currentTarget.name!] = e.currentTarget.value;
-    this.setState(newState);
+    const name = e.currentTarget.name as keyof ChangePasswordState;
+    this.setState((state) => ({ ...state, [name]: e.currentTarget.value }));
   };
 
   private onKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
