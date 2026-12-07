@@ -38,7 +38,7 @@ describe("TermTypesEdit", () => {
   });
 
   it("does not render implicit term type in the selector when no other type is assigned to term", () => {
-    const availableTypes = {};
+    const availableTypes: Record<string, Term> = {};
     availableTypes[VocabularyUtils.TERM] = new Term({
       iri: VocabularyUtils.TERM,
       label: langString("Term"),
@@ -51,7 +51,7 @@ describe("TermTypesEdit", () => {
 
   it("does not render implicit term type in the selector when other another type is present as well", () => {
     const iri = Generator.generateUri();
-    const availableTypes = {};
+    const availableTypes: Record<string, Term> = {};
     availableTypes[VocabularyUtils.TERM] = new Term({
       iri: VocabularyUtils.TERM,
       label: langString("Term"),
@@ -82,7 +82,7 @@ describe("TermTypesEdit", () => {
 
   it("invokes onChange handler with implicit Term type only when reset button is clicked", () => {
     const iri = Generator.generateUri();
-    const availableTypes = {};
+    const availableTypes: Record<string, Term> = {};
     availableTypes[VocabularyUtils.TERM] = new Term({
       iri: VocabularyUtils.TERM,
       label: langString("Term"),

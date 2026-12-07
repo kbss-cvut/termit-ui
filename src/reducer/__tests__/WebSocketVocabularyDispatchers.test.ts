@@ -7,6 +7,7 @@ import thunk from "redux-thunk";
 import { ThunkDispatch } from "../../util/Types";
 import { AsyncActionSuccess } from "../../action/ActionType";
 import ValidationResult from "../../model/ValidationResult";
+import { ConsolidatedResults } from "../../model/ConsolidatedResults";
 
 const mockStore = configureMockStore<TermItState>([thunk]);
 
@@ -121,7 +122,7 @@ describe("Vocabulary Validation", () => {
     expect(store.getActions().length).toBe(1);
 
     const successAction: AsyncActionSuccess<{
-      [vocabularyIri: string]: ValidationResult[];
+      [vocabularyIri: string]: ConsolidatedResults;
     }> = store.getActions()[0];
     const result = successAction.payload[vocabularyIri.toString()];
     const array =
@@ -162,7 +163,7 @@ describe("Vocabulary Validation", () => {
     expect(store.getActions().length).toBe(1);
 
     const successAction: AsyncActionSuccess<{
-      [vocabularyIri: string]: ValidationResult[];
+      [vocabularyIri: string]: ConsolidatedResults;
     }> = store.getActions()[0];
     const result = successAction.payload[vocabularyIri.toString()];
     const array =

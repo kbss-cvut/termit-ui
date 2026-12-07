@@ -15,6 +15,7 @@ export interface HasIdentifier {
 }
 
 export interface AssetData extends HasTypes {
+  [key: string]: any;
   iri?: string;
 }
 
@@ -35,6 +36,7 @@ export interface Editable {
 }
 
 export default abstract class Asset implements AssetData, HasLocalizableLabel {
+  [key: string]: any;
   public iri: string;
   public types?: string[];
 

@@ -24,6 +24,7 @@ export interface Target {
 }
 
 export interface TermAssignmentData {
+  [key: string]: any;
   iri?: string;
   term: TermData;
   target: Target;
@@ -34,6 +35,7 @@ export interface TermAssignmentData {
 export default class TermAssignment
   implements TermAssignmentData, SupportsJsonLd<TermAssignmentData>
 {
+  [key: string]: any;
   public iri?: string;
   public term: TermData;
   public target: Target;

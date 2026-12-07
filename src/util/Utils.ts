@@ -119,10 +119,7 @@ const Utils = {
   extractQueryParams(queryString: string, paramName: string): string[] {
     queryString = decodeURI(queryString); // TODO This is a nasty hack, the problem with encoding seems to be
     // // somewhere in thunk
-    const params = new Proxy(new URLSearchParams(queryString), {
-      get: (searchParams, prop) => searchParams.getAll(prop.toString()),
-    });
-    return params.getAll(paramName);
+    return new URLSearchParams(queryString).getAll(paramName);
   },
 
   /**

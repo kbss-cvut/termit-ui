@@ -17,6 +17,9 @@ export function createAnnotation(
   element: string = "span"
 ) {
   return `<${element} ${Object.keys(props)
-    .reduce((a, k) => k + "=" + props[k] + " " + a, " ")
+    .reduce(
+      (a, k) => k + "=" + props[k as keyof AnnotationSpanProps] + " " + a,
+      " "
+    )
     .trim()}>${text}</${element}>`;
 }

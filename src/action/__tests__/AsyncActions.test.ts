@@ -63,7 +63,10 @@ import {
   CONTEXT as TA_RECORD_CONTEXT,
   TextAnalysisRecord,
 } from "../../model/TextAnalysisRecord";
-import { verifyExpectedAssets } from "../../__tests__/environment/TestUtil";
+import {
+  JsonLdAssetData,
+  verifyExpectedAssets,
+} from "../../__tests__/environment/TestUtil";
 import ChangeRecord from "../../model/changetracking/ChangeRecord";
 import NotificationType from "../../model/NotificationType";
 import { langString } from "../../model/MultilingualString";
@@ -91,10 +94,10 @@ vi.mock(import("../../util/Ajax"), async (importOriginal) => {
 
 const mockStore = configureMockStore<TermItState>([thunk]);
 
-const compareTerms = (list1: Term[], list2: Term[]) => {
+const compareTerms = (list1: Term[], list2: JsonLdAssetData[]) => {
   expect(list1.length).toEqual(list2.length);
   list1.sort((a, b) => a.iri.localeCompare(b.iri));
-  list2.sort((a: object, b: object) => a["@id"].localeCompare(b["@id"]));
+  list2.sort((a, b) => a["@id"].localeCompare(b["@id"]));
   for (let i = 0; i < list2.length; i++) {
     expect(list1[i].iri).toEqual(list2[i]["@id"]);
   }
@@ -849,7 +852,7 @@ describe("Async actions", () => {
     });
 
     it("does not send request if data with correct language are already loaded", () => {
-      const state = {};
+      const state: { [key: string]: Term } = {};
       const types = [Generator.generateTerm()];
       state[types[0].iri] = types[0];
       store.getState().types = state;
@@ -884,9 +887,9 @@ describe("Async actions", () => {
     });
 
     it("does not send request if data with correct language are already loaded", () => {
-      const state = {};
+      const state: { [key: string]: RdfsResource } = {};
       const states = require("../../rest-mock/states");
-      states.forEach((s: any) => (state[s["@id"]] = s));
+      states.forEach((s: any) => (state[s["@id"]] = s as RdfsResource));
       store.getState().states = state;
       Ajax.get = vi.fn().mockResolvedValue([]);
       return Promise.resolve(
@@ -1196,7 +1199,7 @@ describe("Async actions", () => {
       return Promise.resolve(
         (store.dispatch as ThunkDispatch)(getLabel(iri))
       ).then(() => {
-        const resultAction: AsyncActionSuccess<{}> = store
+        const resultAction: AsyncActionSuccess<Record<string, string>> = store
           .getActions()
           .find(
             (a) =>
@@ -1317,7 +1320,7 @@ describe("Async actions", () => {
   describe("loadResource", () => {
     it("returns resource as correct type based on type specified in JSON-LD data", () => {
       const iri = Generator.generateUri();
-      const data = {
+      const data: Record<string, any> = {
         "@id": iri,
         "@type": [VocabularyUtils.RESOURCE, VocabularyUtils.FILE],
       };

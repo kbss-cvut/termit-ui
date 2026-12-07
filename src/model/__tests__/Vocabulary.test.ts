@@ -203,7 +203,7 @@ describe("Vocabulary", () => {
 
     it("returns IRI of vocabulary whose snapshot this instance is", () => {
       const currentIri = Generator.generateUri();
-      const snapshotOf = {};
+      const snapshotOf: Record<string, string> = {};
       snapshotOf[VocabularyUtils.IS_SNAPSHOT_OF_VOCABULARY] = currentIri;
       const sut = Generator.generateVocabulary(snapshotOf);
       sut.types = [VocabularyUtils.VOCABULARY_SNAPSHOT];

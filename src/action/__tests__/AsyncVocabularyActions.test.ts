@@ -53,7 +53,7 @@ describe("AsyncTermActions", () => {
   describe("loadTermCount", () => {
     it("extracts term count from response header", () => {
       const count = Generator.randomInt(0, 100);
-      const countHeader = {};
+      const countHeader: Record<string, string> = {};
       countHeader[Constants.Headers.X_TOTAL_COUNT] = count.toString();
       Ajax.head = vi.fn().mockResolvedValue({
         data: {},

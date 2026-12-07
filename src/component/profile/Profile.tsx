@@ -50,7 +50,8 @@ export class Profile extends React.Component<ProfileProps, ProfileState> {
 
   private onChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const name = e.currentTarget.name as "firstName" | "lastName" | "username";
-    this.setState((state) => ({ ...state, [name]: e.currentTarget.value }));
+    const value = e.currentTarget.value;
+    this.setState((state) => ({ ...state, [name]: value }));
   };
 
   private onKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {

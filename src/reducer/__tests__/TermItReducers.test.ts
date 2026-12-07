@@ -482,7 +482,7 @@ describe("Reducers", () => {
         },
       ];
 
-      const map = {};
+      const map: Record<string, Term> = {};
       terms.forEach((v: TermData) => (map[v.iri || ""] = new Term(v)));
 
       expect(
@@ -601,7 +601,7 @@ describe("Reducers", () => {
         { type: ActionType.LOAD_RESOURCES },
         true
       );
-      const added = {};
+      const added: TermItState["pendingActions"] = {};
       added[ActionType.LOAD_RESOURCES] = {
         status: AsyncActionStatus.REQUEST,
       } as PendingAsyncAction;
@@ -616,7 +616,7 @@ describe("Reducers", () => {
         true,
         new AbortController()
       );
-      const pendingActions = {};
+      const pendingActions: TermItState["pendingActions"] = {};
       pendingActions[ActionType.LOAD_RESOURCES] = {
         status: AsyncActionStatus.REQUEST,
         abortController: action.abortController,
@@ -635,8 +635,10 @@ describe("Reducers", () => {
     });
 
     it("removes action from pendingActions when it is async success action", () => {
-      const added = {};
-      added[ActionType.LOAD_RESOURCES] = AsyncActionStatus.REQUEST;
+      const added: TermItState["pendingActions"] = {};
+      added[ActionType.LOAD_RESOURCES] = {
+        status: AsyncActionStatus.REQUEST,
+      };
       initialState.pendingActions = added;
       expect(
         reducers(
@@ -647,8 +649,10 @@ describe("Reducers", () => {
     });
 
     it("removes action from pendingActions when it is async failure action", () => {
-      const added = {};
-      added[ActionType.LOAD_RESOURCES] = AsyncActionStatus.REQUEST;
+      const added: TermItState["pendingActions"] = {};
+      added[ActionType.LOAD_RESOURCES] = {
+        status: AsyncActionStatus.REQUEST,
+      };
       initialState.pendingActions = added;
       expect(
         reducers(
@@ -662,8 +666,10 @@ describe("Reducers", () => {
     });
 
     it("does nothing when the same async action request is registered multiple times", () => {
-      const added = {};
-      added[ActionType.LOAD_RESOURCES] = AsyncActionStatus.REQUEST;
+      const added: TermItState["pendingActions"] = {};
+      added[ActionType.LOAD_RESOURCES] = {
+        status: AsyncActionStatus.REQUEST,
+      };
       initialState.pendingActions = added;
       const action = asyncActionRequest(
         { type: ActionType.LOAD_RESOURCES },
@@ -795,7 +801,7 @@ describe("Reducers", () => {
     it("stores loaded label under the identifier for which the label was loaded", () => {
       const iri = Generator.generateUri();
       const label = "Test label";
-      const payload = {};
+      const payload: Record<string, string> = {};
       payload[iri] = label;
       const result = reducers(
         stateToPlainObject(initialState),
@@ -852,7 +858,7 @@ describe("Reducers", () => {
     // This is in case single term loads finish before loading of all vocabulary terms finishes
     it("sets loaded terms to state on success, retaining already loaded terms", () => {
       const term = Generator.generateTerm();
-      const existing = {};
+      const existing: Record<string, Term> = {};
       existing[term.iri] = term;
       initialState.annotatorTerms = existing;
       const expected = Object.assign({}, existing, terms);

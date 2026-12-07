@@ -43,6 +43,28 @@ describe("Ajax", () => {
 
   const methods = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"];
 
+  const invokeMethod = (
+    method: string,
+    config: ReturnType<typeof params>
+  ): Promise<unknown> => {
+    switch (method) {
+      case "GET":
+        return sut.get("/path", config);
+      case "HEAD":
+        return sut.head("/path", config);
+      case "POST":
+        return sut.post("/path", config);
+      case "PUT":
+        return sut.put("/path", config);
+      case "PATCH":
+        return sut.patch("/path", config);
+      case "DELETE":
+        return sut.delete("/path", config);
+      default:
+        throw new Error(`Unsupported method: ${method}`);
+    }
+  };
+
   beforeEach(() => {
     mock.reset();
     headers = new AxiosHeaders();
@@ -361,7 +383,7 @@ describe("Ajax", () => {
       const vTwo = "http://onto.fel.cvut.cz/ontologies/termit/vocabularies";
       return sut.get("/terms", param(pOne, vOne).param(pTwo, vTwo)).then(() => {
         const reqConfig = spy.mock.calls[0][1];
-        const expected = {};
+        const expected: Record<string, string> = {};
         expected[pOne] = vOne;
         expected[pTwo] = vTwo;
         return expect(reqConfig!.params).toEqual(expected);
@@ -481,7 +503,7 @@ describe("Ajax", () => {
       "does not set Authorization header nor withCredentials on %s when credentials are excluded",
       async (method) => {
         const config = await captureRequest(() =>
-          sut[method.toLowerCase()]("/path", params({}).excludeCredentials())
+          invokeMethod(method, params({}).excludeCredentials())
         );
 
         expect(
@@ -496,7 +518,7 @@ describe("Ajax", () => {
       "sets Authorization header and withCredentials on %s when credentials are not excluded",
       async (method) => {
         const config = await captureRequest(() =>
-          sut[method.toLowerCase()]("/path", params({}))
+          invokeMethod(method, params({}))
         );
 
         expect((config.headers as AxiosHeaders).getAuthorization()).toContain(
