@@ -21,7 +21,7 @@ export const TermScopeNoteEdit: React.FC<TermScopeNoteEditProps> = (props) => {
   const { term, language, onChange, validationResult } = props;
   const { i18n, locale } = useI18n();
   const onTextChange = (value: string) => {
-    const change = {};
+    const change: Record<string, string> = {};
     change[language] = value;
     onChange({ scopeNote: Object.assign({}, term.scopeNote, change) });
   };

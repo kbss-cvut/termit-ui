@@ -37,7 +37,7 @@ import {
   getChangeTypeUri,
   VocabularyContentChangeFilterData,
 } from "../model/filter/VocabularyContentChangeFilterData";
-import { getLocalized } from "../model/MultilingualString";
+import { getLocalized, MultilingualString } from "../model/MultilingualString";
 
 export function loadTermCount(vocabularyIri: IRI) {
   const action = { type: ActionType.LOAD_TERM_COUNT, vocabularyIri };
@@ -174,8 +174,11 @@ export function loadVocabularyContentDetailedChanges(
         // adding labels to the label cache as they cannot be fetched from server
         const labels: { [key: string]: string } = {};
         data.forEach((r) => {
-          if (r["label"]) {
-            labels[r.changedEntity.iri] = getLocalized(r["label"]);
+          const recordWithLabel = r as ChangeRecord & {
+            label?: MultilingualString;
+          };
+          if (recordWithLabel.label) {
+            labels[r.changedEntity.iri] = getLocalized(recordWithLabel.label);
           }
         });
         dispatch(

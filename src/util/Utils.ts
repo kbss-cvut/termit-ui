@@ -35,7 +35,7 @@ const Utils = {
    * @param arr Array of identifiable objects
    */
   mapArray<T extends { iri: string }>(arr: T[]): { [key: string]: T } {
-    const map = {};
+    const map: { [key: string]: T } = {};
     arr.forEach((i) => (map[i.iri] = i));
     return map;
   },
@@ -122,7 +122,7 @@ const Utils = {
     const params = new Proxy(new URLSearchParams(queryString), {
       get: (searchParams, prop) => searchParams.getAll(prop.toString()),
     });
-    return params[paramName];
+    return params.getAll(paramName);
   },
 
   /**
@@ -348,7 +348,7 @@ const Utils = {
    * @param value Attribute value
    */
   createDynamicAttributeChange<T>(attName: string, value: T) {
-    const change = {};
+    const change: any = {};
     change[attName] = value;
     return change;
   },

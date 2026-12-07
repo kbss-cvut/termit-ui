@@ -63,7 +63,7 @@ const VocabularySnapshots: React.FC<VocabularySnapshotsProps> = ({ asset }) => {
     }
   }, [asset.iri, dispatch, notifications, setSnapshots]);
   const onRemoveClick = React.useCallback(
-    (snapshot) => {
+    (snapshot: SnapshotData) => {
       setToRemove(snapshot);
     },
     [setToRemove]

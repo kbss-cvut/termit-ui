@@ -7,6 +7,7 @@ import Document, {
 } from "./Document";
 import { CONTEXT as USER_CONTEXT, UserData } from "./User";
 import WithUnmappedProperties, {
+  firstPropertyValue,
   HasUnmappedProperties,
   PropertyValuesType,
   stringifyPropertyValue,
@@ -123,9 +124,9 @@ export default class Vocabulary
   }
 
   public toJsonLd(multilingualCustomAttributes: string[] = []): VocabularyData {
-    const result: VocabularyData = Object.assign({}, this, {
+    const result = Object.assign({}, this, {
       "@context": CONTEXT,
-    });
+    }) as VocabularyData & Record<string, any>;
     delete (result as any).allImportedVocabularies;
     delete (result as any).termCount;
     delete (result as any).accessLevel;
@@ -150,9 +151,11 @@ export default class Vocabulary
       VocabularyUtils.IS_SNAPSHOT_OF_VOCABULARY
     )
       ? stringifyPropertyValue(
-          this.unmappedProperties.get(
-            VocabularyUtils.IS_SNAPSHOT_OF_VOCABULARY
-          )![0]
+          firstPropertyValue(
+            this.unmappedProperties.get(
+              VocabularyUtils.IS_SNAPSHOT_OF_VOCABULARY
+            )
+          )!
         )
       : undefined;
   }
@@ -160,7 +163,9 @@ export default class Vocabulary
   public snapshotCreated(): string | undefined {
     return this.unmappedProperties.has(VocabularyUtils.SNAPSHOT_CREATED)
       ? stringifyPropertyValue(
-          this.unmappedProperties.get(VocabularyUtils.SNAPSHOT_CREATED)![0]
+          firstPropertyValue(
+            this.unmappedProperties.get(VocabularyUtils.SNAPSHOT_CREATED)
+          )!
         )
       : undefined;
   }
@@ -169,10 +174,10 @@ export default class Vocabulary
     const authorValues = this.unmappedProperties.get(
       VocabularyUtils.SNAPSHOT_AUTHOR
     );
-    if (!authorValues || authorValues.length === 0) {
+    const authorValue = firstPropertyValue(authorValues);
+    if (!authorValue) {
       return undefined;
     }
-    const authorValue = authorValues[0];
     return typeof authorValue === "object" && authorValue !== null
       ? (authorValue as UserData)
       : undefined;

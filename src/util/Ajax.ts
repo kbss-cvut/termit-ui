@@ -7,10 +7,10 @@ import ConfigParam from "./ConfigParam";
 
 class RequestConfigBuilder {
   private mContent?: any;
-  private mParams?: {};
-  private mFormData?: {};
+  private mParams?: Record<string, any>;
+  private mFormData?: Record<string, any>;
   private mResponseType?: ResponseType;
-  private mHeaders: {};
+  private mHeaders: Record<string, string>;
   private mAbortSignal?: AbortSignal;
   private preserveAcceptHeader: boolean;
   private mExcludeCredentials: boolean;
@@ -35,12 +35,12 @@ class RequestConfigBuilder {
     return this;
   }
 
-  public params(value: {}): RequestConfigBuilder {
+  public params(value: Record<string, any>): RequestConfigBuilder {
     this.mParams = value;
     return this;
   }
 
-  public formData(value: {}): RequestConfigBuilder {
+  public formData(value: Record<string, any>): RequestConfigBuilder {
     this.mFormData = value;
     return this;
   }
@@ -50,7 +50,7 @@ class RequestConfigBuilder {
     paramValue?: string | string[]
   ): RequestConfigBuilder {
     if (paramValue !== undefined) {
-      const p = {};
+      const p: Record<string, string | string[]> = {};
       p[paramName] = paramValue;
       this.mParams = Object.assign({}, this.mParams, p);
     }
@@ -69,14 +69,14 @@ class RequestConfigBuilder {
 
   public header(headerName: string, value?: string): RequestConfigBuilder {
     if (value !== undefined) {
-      const h = {};
+      const h: Record<string, string> = {};
       h[headerName] = value;
       this.headers(h);
     }
     return this;
   }
 
-  public headers(value: {}): RequestConfigBuilder {
+  public headers(value: Record<string, string>): RequestConfigBuilder {
     this.mHeaders = Object.assign({}, this.mHeaders, value);
     return this;
   }
@@ -162,7 +162,7 @@ export function contentType(value: string): RequestConfigBuilder {
   return new RequestConfigBuilder().contentType(value);
 }
 
-export function params(value: {}): RequestConfigBuilder {
+export function params(value: Record<string, any>): RequestConfigBuilder {
   return new RequestConfigBuilder().params(value);
 }
 
@@ -178,7 +178,7 @@ export function header(headerName: string, value?: string) {
   return new RequestConfigBuilder().header(headerName, value);
 }
 
-export function headers(value: {}) {
+export function headers(value: Record<string, string>) {
   return new RequestConfigBuilder().headers(value);
 }
 
@@ -193,7 +193,7 @@ export function ifModifiedSince(value?: string) {
   );
 }
 
-export function paramsSerializer(paramData: {}) {
+export function paramsSerializer(paramData: Record<string, any>) {
   const keys = Object.keys(paramData);
   let options = "";
 
@@ -228,7 +228,10 @@ export class Ajax {
       if (!reqConfig.headers) {
         reqConfig.headers = new AxiosHeaders();
       }
-      if (reqConfig["shouldExcludeCredentials"] !== true) {
+      if (
+        (reqConfig as typeof reqConfig & { shouldExcludeCredentials?: boolean })
+          .shouldExcludeCredentials !== true
+      ) {
         reqConfig.headers.setAuthorization(SecurityUtils.loadToken());
         reqConfig.withCredentials = true;
       }
@@ -371,13 +374,10 @@ export class Ajax {
       delete conf.headers[Constants.Headers.ACCEPT];
     }
     const par = new URLSearchParams();
-    // @ts-ignore
-    const paramData: object =
-      config.getParams() !== undefined ? config.getParams() : {};
+    const paramData: Record<string, any> = config.getParams() ?? {};
     Object.keys(paramData).forEach((n) => par.append(n, paramData[n]));
 
-    const formData: object =
-      config.getFormData() !== undefined ? config.getFormData()! : {};
+    const formData: Record<string, any> = config.getFormData() ?? {};
 
     if (config.getContentType() === Constants.X_WWW_FORM_URLENCODED) {
       return this.axiosInstance.post(path, par, conf);

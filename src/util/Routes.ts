@@ -7,9 +7,12 @@ export class Route {
     this.path = path;
   }
 
-  public link(params?: object, query?: object): string {
+  public link(
+    params?: { [key: string]: any },
+    query?: { [key: string]: any }
+  ): string {
     const path = params
-      ? this.path.replace(/:([A-Za-z0-9]+)/g, (match, placeholder) =>
+      ? this.path.replace(/:([A-Za-z0-9]+)/g, (_, placeholder) =>
           encodeURIComponent(params[placeholder] || placeholder)
         )
       : this.path;

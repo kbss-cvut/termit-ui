@@ -240,7 +240,7 @@ function vocabularies(
   switch (action.type) {
     case ActionType.LOAD_VOCABULARIES:
       if (isAsyncSuccess(action)) {
-        const map = {};
+        const map: Record<string, Vocabulary> = {};
         (action.payload as Vocabulary[]).forEach((v) => (map[v.iri] = v));
         return map;
       } else {
@@ -415,7 +415,7 @@ function types(
   switch (action.type) {
     case ActionType.LOAD_TYPES:
       if (isAsyncSuccess(action)) {
-        const map = {};
+        const map: Record<string, Term> = {};
         action.payload.forEach((v) => (map[v.iri] = v));
         return map;
       } else {
@@ -521,7 +521,7 @@ function pendingActions(
       if (state[action.type] !== undefined) {
         return state;
       }
-      const toAdd = {};
+      const toAdd: Record<string, PendingAsyncAction> = {};
       const pendingAsyncAction: PendingAsyncAction = {
         status: action.status,
         abortController: action.abortController,
@@ -559,7 +559,7 @@ function lastModified(
   action: UpdateLastModifiedAction
 ) {
   if (action.type === ActionType.UPDATE_LAST_MODIFIED) {
-    const change = {};
+    const change: Record<string, string> = {};
     change[action.key] = action.value;
     return Object.assign({}, state, change);
   }
@@ -637,11 +637,11 @@ function routeTransitionPayload(
 ) {
   switch (action.type) {
     case ActionType.PUSH_ROUTING_PAYLOAD:
-      const push = {};
+      const push: Record<string, any> = {};
       push[action.routeName] = action.payload;
       return Object.assign({}, state, push);
     case ActionType.POP_ROUTING_PAYLOAD:
-      const remove = {};
+      const remove: Record<string, any> = {};
       remove[action.routeName] = undefined;
       return Object.assign({}, state, remove);
     default:
@@ -665,7 +665,7 @@ function annotatorTerms(
       return {};
     case ActionType.ANNOTATOR_LOAD_TERM:
       if (isAsyncSuccess(action)) {
-        const change = {};
+        const change: Record<string, Term> = {};
         const payload = action.payload as Term;
         change[payload.iri] = payload;
         return Object.assign({}, state, change);
@@ -852,7 +852,7 @@ function accessLevels(
   action: AsyncActionSuccess<RdfsResource[]>
 ) {
   if (action.type === ActionType.LOAD_ACCESS_LEVELS && isAsyncSuccess(action)) {
-    const newState = {};
+    const newState: Record<string, RdfsResource> = {};
     action.payload.forEach((r) => (newState[r.iri] = r));
     return newState;
   }

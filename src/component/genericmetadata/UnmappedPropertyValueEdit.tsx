@@ -21,7 +21,7 @@ function prepareKnownPropertiesForRendering(
   propertiesToIgnore: string[]
 ) {
   const options = knownProperties.map((p) => {
-    const iriAsLabel = {};
+    const iriAsLabel: Record<string, string> = {};
     iriAsLabel[Constants.DEFAULT_LANGUAGE] = p.iri;
     return p.label
       ? p

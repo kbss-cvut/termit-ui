@@ -59,7 +59,7 @@ export const CollectionMemberSelectOption = (
 
   return (
     <ResultItem
-      key={props.data[valueKey]}
+      key={(props.data as Record<string, any>)[valueKey]}
       renderAsTree={renderAsTree}
       className={className}
       option={props.data}

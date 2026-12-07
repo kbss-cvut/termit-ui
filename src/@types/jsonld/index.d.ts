@@ -5,9 +5,11 @@
  */
 
 declare module "jsonld" {
-  type JsonLdInput = object | object[] | string;
+  type JsonLdInput = JsonLdDictionary | JsonLdDictionary[] | string;
   type JsonLdContext = object | object[] | string;
-  type JsonLdDictionary = object;
+  interface JsonLdDictionary {
+    [key: string]: any;
+  }
 
   interface JsonLdOptions {
     base: string;

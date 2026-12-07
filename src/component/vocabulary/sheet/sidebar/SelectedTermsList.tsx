@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Collapse, Label } from "reactstrap";
 import { FaMinus, FaPlus } from "react-icons/fa";
 import { useI18n } from "../../../hook/useI18n";
-import Term from "../../../../model/Term";
+import Term, { TermInfo } from "../../../../model/Term";
 import { getLocalizedInLanguage } from "../../../../model/MultilingualString";
 import { TermListPreview } from "../../../term/TermListPreview";
 import { BatchProperty } from "./BatchTermEditor";
@@ -58,7 +58,11 @@ export const SelectedTermsList: React.FC<SelectedTermsListProps> = ({
   );
   const typeOptions = useSelector((state: TermItState) => state.types);
 
-  const renderPropertyValues = (isEmpty, isTypes, properties) => {
+  const renderPropertyValues = (
+    isEmpty: boolean,
+    isTypes: boolean,
+    properties: Array<string | Term | TermInfo>
+  ) => {
     if (isEmpty) {
       return (
         <span className="text-muted small font-italic">

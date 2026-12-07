@@ -155,9 +155,7 @@ function prioritizeLanguages(options: Language[], languages: string[]) {
 
 const LANGUAGE_OPTIONS = prioritizeLanguages(
   ISO6391.getLanguages(ISO6391.getAllCodes()),
-  Object.getOwnPropertyNames(Constants.LANG).map((lang) =>
-    getShortLocale(Constants.LANG[lang].locale)
-  )
+  Object.values(Constants.LANG).map((lang) => getShortLocale(lang.locale))
 );
 
 /**

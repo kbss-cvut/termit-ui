@@ -28,7 +28,7 @@ import RemoveAccessControlRecordDialog from "./RemoveAccessControlRecordDialog";
 import EditAccessControlRecordDialog from "./EditAccessControlRecordDialog";
 
 function sortRecords(records: AccessControlRecordData[], levels: string[]) {
-  const grouped = {};
+  const grouped: Record<string, AccessControlRecordData[]> = {};
   levels.reverse();
   levels.forEach((l) => (grouped[l] = []));
   records.forEach((r) => {

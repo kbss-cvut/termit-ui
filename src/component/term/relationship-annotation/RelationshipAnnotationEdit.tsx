@@ -17,7 +17,10 @@ import { trackPromise } from "react-promise-tracker";
 import { publishSuccessMessage } from "../../../action/SyncActions";
 import { getLanguages } from "../../../util/IntlUtil";
 import EditLanguageSelector from "../../multilingual/EditLanguageSelector";
-import { compactTranslations } from "../../../model/MultilingualString";
+import {
+  compactTranslations,
+  PluralMultilingualString,
+} from "../../../model/MultilingualString";
 import { selectRelevantAndMultilingualCustomAttributeIris } from "./RelationshipAnnotationView";
 
 export const RelationshipAnnotationEdit: React.FC<{
@@ -47,7 +50,7 @@ export const RelationshipAnnotationEdit: React.FC<{
   const [state, setState] = React.useState<{
     [key: string]: PropertyValuesType;
   }>(() => {
-    const initState = {};
+    const initState: Record<string, PropertyValuesType> = {};
     relationshipAnnotations.forEach((ann) => {
       initState[ann.attribute.iri] = multilingualAttIris.includes(
         ann.attribute.iri
@@ -67,9 +70,13 @@ export const RelationshipAnnotationEdit: React.FC<{
   const onRemoveTranslation = (lang: string) => {
     setState((state) => {
       const newState = { ...state };
-      Object.values(newState).forEach((value) => {
-        if (value[lang]) {
-          delete value[lang];
+      Object.entries(newState).forEach(([attributeIri, value]) => {
+        if (!multilingualAttIris.includes(attributeIri)) {
+          return;
+        }
+        const multilingualValue = value as PluralMultilingualString;
+        if (multilingualValue[lang]) {
+          delete multilingualValue[lang];
         }
       });
       return newState;

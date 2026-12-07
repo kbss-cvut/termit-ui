@@ -68,7 +68,8 @@ export const CollectionSelect: FunctionComponent<CollectionSelectProps> = ({
     [exclude]
   );
   const filterOption = useCallback(
-    (option) => !excludedIris.has(option.data.iri),
+    (option: { data: SkosCollectionData }) =>
+      !excludedIris.has(option.data.iri),
     [excludedIris]
   );
 

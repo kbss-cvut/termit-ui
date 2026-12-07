@@ -40,9 +40,12 @@ function resolveHolderType(record: AccessControlRecord<any>): string {
   }
   const t =
     Object.keys(HOLDER_TYPES).find(
-      (k) => record.holder.types.indexOf(HOLDER_TYPES[k]) !== -1
+      (k) =>
+        record.holder.types.indexOf(
+          HOLDER_TYPES[k as keyof typeof HOLDER_TYPES]
+        ) !== -1
     ) || "type.userrole";
-  return HOLDER_TYPES[t];
+  return HOLDER_TYPES[t as keyof typeof HOLDER_TYPES];
 }
 
 /**
@@ -153,13 +156,18 @@ const AccessControlRecordForm: React.FC<AccessControlRecordFormProps> = ({
               color="primary"
               className={classNames("w-100", {
                 "acl-active-disabled-button":
-                  holderReadOnly && holderType === HOLDER_TYPES[k],
+                  holderReadOnly &&
+                  holderType === HOLDER_TYPES[k as keyof typeof HOLDER_TYPES],
               })}
               outline={true}
               size="sm"
-              active={holderType === HOLDER_TYPES[k]}
+              active={
+                holderType === HOLDER_TYPES[k as keyof typeof HOLDER_TYPES]
+              }
               disabled={holderReadOnly}
-              onClick={() => onSelectHolderType(HOLDER_TYPES[k])}
+              onClick={() =>
+                onSelectHolderType(HOLDER_TYPES[k as keyof typeof HOLDER_TYPES])
+              }
             >
               {i18n(k)}
             </Button>

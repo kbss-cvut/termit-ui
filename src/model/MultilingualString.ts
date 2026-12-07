@@ -41,7 +41,7 @@ export function langString(
   str: string,
   lang: string = Constants.DEFAULT_LANGUAGE
 ): MultilingualString {
-  const result = {};
+  const result: MultilingualString = {};
   result[lang] = str;
   return result;
 }
@@ -55,7 +55,7 @@ export function pluralLangString(
   str: string | string[],
   lang: string = Constants.DEFAULT_LANGUAGE
 ): PluralMultilingualString {
-  const result = {};
+  const result: PluralMultilingualString = {};
   result[lang] = Utils.sanitizeArray(str);
   return result;
 }
@@ -286,8 +286,9 @@ export function compactMultilingualCustomAttributeValues<
     return;
   }
   multilingualCustomAttributes.forEach((attribute) => {
-    if (asset[attribute] != null) {
-      asset[attribute] = compactTranslations(asset[attribute]);
+    const dynamicAsset = asset as Record<string, any>;
+    if (dynamicAsset[attribute] != null) {
+      dynamicAsset[attribute] = compactTranslations(dynamicAsset[attribute]);
     }
   });
 }

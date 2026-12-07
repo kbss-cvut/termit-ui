@@ -33,7 +33,7 @@ export const TermDefinitionBlockEdit: React.FC<TermDefinitionBlockEditProps> = (
   } = props;
   const { i18n, locale } = useI18n();
   const onDefinitionChange = (value: string) => {
-    const change = {};
+    const change: Record<string, string> = {};
     change[language] = value;
     onChange({ definition: Object.assign({}, term.definition, change) });
   };

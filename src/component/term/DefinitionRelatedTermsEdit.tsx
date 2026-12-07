@@ -55,7 +55,7 @@ export function reduceToUnique(
   occurrences: TermOccurrence[],
   getter: (o: TermOccurrence) => string
 ) {
-  const unique = {};
+  const unique: Record<string, boolean> = {};
   return occurrences.filter((o) => {
     const iri = getter(o);
     if (unique[iri]) {
@@ -87,7 +87,7 @@ export class DefinitionRelatedTermsEdit extends React.Component<
     );
     irisToLoad.forEach((iri) => {
       this.props.loadTermInfoByIri(VocabularyUtils.create(iri)).then((t) => {
-        const toAdd = {};
+        const toAdd: Record<string, typeof t> = {};
         toAdd[iri] = t;
         this.setState({
           termCache: Object.assign({}, this.state.termCache, toAdd),

@@ -36,18 +36,22 @@ export default class JsonLdUtils {
   private static removeEmptyPluralLanguageContainers<
     T extends JsonLdDictionary
   >(input: T, context: JsonLdContext): T {
-    Object.keys(context)
+    const contextObject = context as Record<
+      string,
+      { "@container"?: any; "@id": string }
+    >;
+    Object.keys(contextObject)
       .filter((k) => {
         return (
-          Array.isArray(context[k]["@container"]) &&
-          Utils.arraysAreEqual(context[k]["@container"], [
+          Array.isArray(contextObject[k]["@container"]) &&
+          Utils.arraysAreEqual(contextObject[k]["@container"], [
             "@language",
             "@set",
           ]) &&
-          Utils.sanitizeArray(input[context[k]["@id"]]).length === 0
+          Utils.sanitizeArray(input[contextObject[k]["@id"]]).length === 0
         );
       })
-      .forEach((k) => delete input[context[k]["@id"]]);
+      .forEach((k) => delete input[contextObject[k]["@id"]]);
     return input;
   }
 
@@ -66,7 +70,12 @@ export default class JsonLdUtils {
   ): Promise<T[]> {
     if (Array.isArray(input) && input.length === 0) {
       return Promise.resolve([]);
-    } else if (Array.isArray(input["@graph"]) && input["@graph"].length === 0) {
+    } else if (
+      typeof input !== "string" &&
+      !Array.isArray(input) &&
+      Array.isArray(input["@graph"]) &&
+      input["@graph"].length === 0
+    ) {
       return Promise.resolve([]);
     }
     const idMap = new Map<string, object>();
@@ -85,7 +94,7 @@ export default class JsonLdUtils {
    * @param compacted Compacted JSON-LD
    */
   public static loadArrayFromCompactedGraph<T extends JsonLdDictionary>(
-    compacted: object
+    compacted: JsonLdDictionary
   ): T[] {
     if (!compacted.hasOwnProperty("@context")) {
       return [];
@@ -109,7 +118,10 @@ export default class JsonLdUtils {
     return input as T;
   }
 
-  private static processNode(node: object, idMap: Map<string, object>) {
+  private static processNode(
+    node: JsonLdDictionary,
+    idMap: Map<string, object>
+  ) {
     if (!node.hasOwnProperty("iri")) {
       return;
     }

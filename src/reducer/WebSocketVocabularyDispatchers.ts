@@ -62,10 +62,10 @@ export function vocabularyValidation(
 }
 
 function consolidateResults(validationResults: ValidationResult[]) {
-  const consolidatedResults = {};
+  const consolidatedResults: Record<string, ValidationResult[]> = {};
   validationResults.forEach((r) => {
-    consolidatedResults![r.term.iri!] = consolidatedResults![r.term.iri!] || [];
-    consolidatedResults![r.term.iri!].push(r);
+    consolidatedResults[r.term.iri!] = consolidatedResults[r.term.iri!] || [];
+    consolidatedResults[r.term.iri!].push(r);
   });
   return consolidatedResults;
 }

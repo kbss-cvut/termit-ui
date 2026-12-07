@@ -78,7 +78,7 @@ export const VocabularyMetadata: React.FC<VocabularyMetadataProps> = ({
   }, [vocabulary.iri]);
 
   const renderTabs = () => {
-    const tabs = {};
+    const tabs: Record<string, React.ReactNode> = {};
 
     tabs[TABS.glossary] = (
       <Terms
