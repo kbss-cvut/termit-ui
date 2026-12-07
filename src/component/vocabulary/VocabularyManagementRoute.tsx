@@ -4,10 +4,15 @@ import Routes from "../../util/Routes";
 import DynamicBreadcrumbRoute from "../breadcrumb/DynamicBreadcrumbRoute";
 import BreadcrumbRoute from "../breadcrumb/BreadcrumbRoute";
 import VocabularyRoute from "./VocabularyRoute";
-import CreateVocabularyRoute from "./CreateVocabularyRoute";
 import VocabularyManagement from "./VocabularyManagement";
 import { useI18n } from "../hook/useI18n";
-import ImportVocabularyRoute from "./importing/ImportVocabularyRoute";
+
+const CreateVocabularyRoute = React.lazy(
+  () => import("./CreateVocabularyRoute")
+);
+const ImportVocabularyRoute = React.lazy(
+  () => import("./importing/ImportVocabularyRoute")
+);
 
 const VocabularyManagementRoute: React.FC = () => {
   const { i18n } = useI18n();

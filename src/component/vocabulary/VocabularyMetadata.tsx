@@ -5,7 +5,6 @@ import { Card, CardBody, Col, Label, Row } from "reactstrap";
 import UnmappedProperties from "../genericmetadata/UnmappedProperties";
 import Tabs from "../misc/Tabs";
 import AssetHistory from "../changetracking/AssetHistory";
-import TermChangeFrequency from "./TermChangeFrequency";
 import Terms from "../term/Terms";
 import { Location } from "history";
 import { match as Match } from "react-router";
@@ -25,6 +24,9 @@ import VocabulariesReferenceList from "./VocabulariesReferenceList";
 import { selectVocabularyLanguages } from "../../store/StateSelectors";
 import { CollectionsList } from "../collection/CollectionsList";
 import { TabKeys } from "../../util/Routes";
+import { Suspense } from "react";
+
+const TermChangeFrequency = React.lazy(() => import("./TermChangeFrequency"));
 
 interface VocabularyMetadataProps {
   vocabulary: Vocabulary;
@@ -37,7 +39,7 @@ interface VocabularyMetadataProps {
 
 export const TABS = {
   glossary: "glossary.title",
-  document: "type.document",
+  document: TabKeys.vocabulary.document,
   collections: TabKeys.collections,
   history: "history.label",
   snapshots: "snapshots.title",
@@ -108,7 +110,9 @@ export const VocabularyMetadata: React.FC<VocabularyMetadataProps> = ({
       tabs[TABS.snapshots] = <VocabularySnapshots asset={vocabulary} />;
     }
     tabs[TABS.changefrequency] = (
-      <TermChangeFrequency vocabulary={vocabulary} />
+      <Suspense>
+        <TermChangeFrequency vocabulary={vocabulary} />
+      </Suspense>
     );
 
     tabs[TABS.properties] = (
