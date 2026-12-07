@@ -1,6 +1,7 @@
 import Constants from "../util/Constants";
+import type IntlData from "../model/IntlData";
 
-const cs = {
+const cs: IntlData = {
   locale: Constants.LANG.CS.locale,
   messages: {
     "please-wait": "Prosím, čekejte...",

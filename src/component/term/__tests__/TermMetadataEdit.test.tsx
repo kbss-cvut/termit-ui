@@ -236,9 +236,11 @@ describe("Term edit", () => {
     );
     expect(ignored).toBeDefined();
     expect(ignored.indexOf(VocabularyUtils.RDF_TYPE)).not.toEqual(-1);
-    Object.getOwnPropertyNames((n: string) =>
-      expect(ignored[CONTEXT[n]]).not.toEqual(-1)
-    );
+    Object.getOwnPropertyNames(CONTEXT).forEach((n) => {
+      const value = CONTEXT[n as keyof typeof CONTEXT];
+      const propertyIri = typeof value === "string" ? value : value["@id"];
+      expect(ignored.indexOf(propertyIri)).not.toEqual(-1);
+    });
   });
 
   it("passes label value in selected language to label edit input", () => {

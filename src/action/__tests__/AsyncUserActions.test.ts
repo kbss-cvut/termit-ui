@@ -100,7 +100,7 @@ describe("AsyncUserActions", () => {
         data: {
           loggedIn: true,
         },
-        headers: {},
+        headers: {} as Record<string, string>,
       };
       resp.headers[Constants.Headers.AUTHORIZATION] = "Bearer jwt12345";
       Ajax.post = vi.fn().mockImplementation(() => Promise.resolve(resp));
@@ -181,7 +181,9 @@ describe("AsyncUserActions", () => {
         expect(action).toBeDefined();
         expect(action.payload.length).toEqual(users.length);
         action.payload.forEach((u: User) =>
-          expect(users.find((uu: object) => uu["@id"] === u.iri)).toBeDefined()
+          expect(
+            users.find((uu: { "@id": string }) => uu["@id"] === u.iri)
+          ).toBeDefined()
         );
       });
     });

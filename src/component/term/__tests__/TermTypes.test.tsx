@@ -1,4 +1,5 @@
 import VocabularyUtils from "../../../util/VocabularyUtils";
+import Term from "../../../model/Term";
 import Generator from "../../../__tests__/environment/Generator";
 import TermTypes from "../TermTypes";
 import * as Redux from "react-redux";
@@ -23,7 +24,7 @@ vi.mock("../../misc/OutgoingLink", () => ({
 describe("TermTypes", () => {
   it("skips implicit term type when rendering types", () => {
     const type = Generator.generateTerm();
-    const typesOptions = {};
+    const typesOptions: Record<string, Term> = {};
     typesOptions[type.iri] = type;
     vi.spyOn(Redux, "useSelector").mockReturnValue(typesOptions);
     const types = [VocabularyUtils.TERM, type.iri];
@@ -35,7 +36,7 @@ describe("TermTypes", () => {
 
   it("skips OWL and SKOS classes when rendering types", () => {
     const type = Generator.generateTerm();
-    const typesOptions = {};
+    const typesOptions: Record<string, Term> = {};
     typesOptions[type.iri] = type;
     vi.spyOn(Redux, "useSelector").mockReturnValue(typesOptions);
     const types = [

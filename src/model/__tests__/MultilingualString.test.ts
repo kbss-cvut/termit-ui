@@ -5,6 +5,8 @@ import {
   getLocalizedPlural,
   hasNonBlankValue,
   NO_LANG,
+  MultilingualString,
+  PluralMultilingualString,
 } from "../MultilingualString";
 import Constants from "../../util/Constants";
 
@@ -16,7 +18,7 @@ describe("MultilingualString", () => {
     });
 
     it("returns value in default language when no language is specified", () => {
-      const value = { es: "casa" };
+      const value: MultilingualString = { es: "casa" };
       value[Constants.DEFAULT_LANGUAGE] = "building";
       expect(getLocalized(value)).toEqual(value[Constants.DEFAULT_LANGUAGE]);
     });
@@ -48,7 +50,7 @@ describe("MultilingualString", () => {
     });
 
     it("returns value in default language when no language is specified", () => {
-      const value = { es: "casa" };
+      const value: MultilingualString = { es: "casa" };
       value[Constants.DEFAULT_LANGUAGE] = "building";
       expect(getLocalizedOrDefault(value, "")).toEqual(
         value[Constants.DEFAULT_LANGUAGE]
@@ -83,7 +85,7 @@ describe("MultilingualString", () => {
     });
 
     it("returns value in default language when no language is specified", () => {
-      const value = { es: ["casa"] };
+      const value: PluralMultilingualString = { es: ["casa"] };
       value[Constants.DEFAULT_LANGUAGE] = ["building"];
       expect(getLocalizedPlural(value)).toEqual(
         value[Constants.DEFAULT_LANGUAGE]
