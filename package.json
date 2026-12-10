@@ -111,7 +111,7 @@
     "jiti": "^2.7.0",
     "jsdom": "^27.0.1",
     "prettier": "2.8.8",
-    "pretty-quick": "^3.3.1",
+    "pretty-quick": "^4.2.2",
     "redux-mock-store": "^1.5.5",
     "rollup-plugin-visualizer": "^7.1.2",
     "sass": "1.70.0",
