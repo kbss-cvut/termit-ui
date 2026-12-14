@@ -19,6 +19,8 @@ import { Label } from "reactstrap";
 import HelpIcon from "../misc/HelpIcon";
 import Utils from "../../util/Utils";
 import { OptionalBooleanSelect } from "./OptionalBooleanSelect";
+import VocabularySelect from "../vocabulary/VocabularySelect";
+import Vocabulary from "../../model/Vocabulary";
 
 export const CustomAttributeValueEdit: React.FC<{
   attribute: RdfProperty;
@@ -98,6 +100,33 @@ export const CustomAttributeValueEdit: React.FC<{
             />
           </Label>
         }
+      />
+    );
+  }
+  if (attribute.rangeIri === VocabularyUtils.VOCABULARY) {
+    return (
+      <VocabularySelect
+        value={
+          Utils.sanitizeArray(values as PropertyValueType[]).map((v) =>
+            extractPropertyValue(v)
+          ) as string[]
+        }
+        onChange={(sel: readonly Vocabulary[]) =>
+          onChange(
+            attribute,
+            sel.map((v) => ({ iri: v.iri }))
+          )
+        }
+        label={
+          <Label className="attribute-label">
+            {getLocalized(attribute.label, lang)}
+            <HelpIcon
+              id={`vocabulary-selector-${Utils.hashCode(attribute.iri)}`}
+              text={getLocalized(attribute.comment, lang)}
+            />
+          </Label>
+        }
+        multi={true}
       />
     );
   }
