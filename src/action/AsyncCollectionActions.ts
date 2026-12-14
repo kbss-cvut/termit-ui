@@ -56,13 +56,13 @@ function createPage<T>(
   };
 }
 
-export function loadSkosCollection(collectionUri: IRI, vocabularyUri: IRI) {
+export function loadSkosCollection(collectionUri: IRI) {
   const action = { type: ActionType.LOAD_COLLECTION };
   return (dispatch: ThunkDispatch, getState: GetStoreState) => {
     dispatch(asyncActionRequest(action, true));
     return Ajax.get(
-      `${path(vocabularyUri)}/${collectionUri.fragment}`,
-      queryParams(collectionUri, vocabularyUri)
+      `${Constants.API_PREFIX}/collections/${collectionUri.fragment}`,
+      param("namespace", collectionUri.namespace)
     )
       .then((data) =>
         JsonLdUtils.compactAndResolveReferences<SkosCollectionData>(
@@ -91,8 +91,7 @@ function parseIris(collection: SkosCollectionData) {
 }
 
 export function reloadSkosCollection(collection: SkosCollectionData) {
-  const { collectionUri, vocabularyUri } = parseIris(collection);
-  return loadSkosCollection(collectionUri, vocabularyUri);
+  return loadSkosCollection(VocabularyUtils.create(collection.iri));
 }
 
 export function loadSkosCollections(

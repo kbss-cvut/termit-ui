@@ -134,10 +134,10 @@ const CollectionMetadataEdit: FunctionComponent<
     }
 
     trackPromise(
-      dispatch(loadSkosCollection(collectionUri, vocabularyUri)),
+      dispatch(loadSkosCollection(collectionUri)),
       COLLECTION_LOAD_PROMISE_AREA
     );
-  }, [collectionUri, dispatch, vocabularyUri]);
+  }, [collectionUri, dispatch]);
 
   const isNewCollection = collection == null;
   // the identifier is generated from the title until the user modifies it manually
