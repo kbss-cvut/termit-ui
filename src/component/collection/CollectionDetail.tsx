@@ -100,10 +100,10 @@ const CollectionDetail: FunctionComponent<CollectionDetailProps> = () => {
 
   const loadCollection = useCallback(() => {
     trackPromise(
-      dispatch(loadSkosCollection(collectionUri, vocabularyUri)),
+      dispatch(loadSkosCollection(collectionUri)),
       COLLECTION_LOAD_PROMISE_AREA
     );
-  }, [collectionUri, dispatch, vocabularyUri]);
+  }, [collectionUri, dispatch]);
 
   useEffect(() => {
     loadCollection();
