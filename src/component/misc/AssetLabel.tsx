@@ -1,20 +1,13 @@
 import * as React from "react";
-import { connect } from "react-redux";
-import { ThunkDispatch } from "../../util/Types";
+import { useDispatch } from "react-redux";
+import { ThunkDispatch, useAppSelector } from "../../util/Types";
 import { getLabel } from "../../action/AsyncActions";
 import Namespaces from "../../util/Namespaces";
-import TermItState from "../../model/TermItState";
 import Utils from "../../util/Utils";
 
 interface AssetLabelProps {
   iri: string;
   shrinkFullIri?: boolean;
-  getLabel: (iri: string) => Promise<string>;
-  language: string;
-}
-
-interface AssetLabelState {
-  label?: string;
 }
 
 /**
@@ -25,64 +18,23 @@ interface AssetLabelState {
  * Note that the value is returned directly, not wrapped in any component, so the parent component should provide a
  * suitable container (span, div, etc.).
  */
-export class AssetLabel extends React.Component<
-  AssetLabelProps,
-  AssetLabelState
-> {
-  public static defaultProps: Partial<AssetLabelProps> = {
-    shrinkFullIri: false,
-  };
+export const AssetLabel = ({ iri, shrinkFullIri = false }: AssetLabelProps) => {
+  const dispatch: ThunkDispatch = useDispatch();
+  const language = useAppSelector((state) => state.intl.locale);
+  const [label, setLabel] = React.useState<string>();
 
-  constructor(props: AssetLabelProps) {
-    super(props);
-    this.state = {
-      label: undefined,
-    };
-  }
+  React.useEffect(() => {
+    dispatch(getLabel(iri)).then(setLabel);
+    // When the language changes, the label needs to be updated.
+  }, [iri, language, dispatch]);
 
-  public componentDidMount() {
-    this.loadLabel(this.props.iri);
-  }
+  const prefixedIri = Namespaces.getPrefixedOrDefault(iri);
+  return (
+    <span>
+      {label ||
+        (shrinkFullIri ? Utils.shrinkFullIri(prefixedIri) : prefixedIri)}
+    </span>
+  );
+};
 
-  public componentDidUpdate(prevProps: AssetLabelProps): void {
-    if (
-      prevProps.iri !== this.props.iri ||
-      // When the language changes, the label needs to be updated.
-      prevProps.language !== this.props.language
-    ) {
-      this.loadLabel(this.props.iri);
-    }
-  }
-
-  private loadLabel(iri: string) {
-    this.props
-      .getLabel(iri)
-      .then((data: string) => this.setState({ label: data }));
-  }
-
-  public render() {
-    return (
-      <span>
-        {this.state.label
-          ? this.state.label
-          : this.shrinkFullIri(Namespaces.getPrefixedOrDefault(this.props.iri))}
-      </span>
-    );
-  }
-
-  private shrinkFullIri(iri: string): string {
-    if (!this.props.shrinkFullIri) {
-      return iri;
-    }
-    return Utils.shrinkFullIri(iri);
-  }
-}
-
-export default connect(
-  (state: TermItState) => ({ language: state.intl.locale }),
-  (dispatch: ThunkDispatch) => {
-    return {
-      getLabel: (iri: string) => dispatch(getLabel(iri)),
-    };
-  }
-)(AssetLabel);
+export default AssetLabel;

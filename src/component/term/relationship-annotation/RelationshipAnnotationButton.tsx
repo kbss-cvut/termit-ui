@@ -13,7 +13,7 @@ export interface ResourceRelationship {
   subject: HasIdentifier & { label: MultilingualString };
   predicate: string;
   predicateLabel: string;
-  object: HasIdentifier & { label: string | MultilingualString };
+  object: HasIdentifier;
 }
 
 interface RelationshipAnnotationButtonProps {
