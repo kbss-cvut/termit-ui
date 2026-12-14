@@ -26,6 +26,14 @@ export const RANGE_OPTIONS: SelectorOption[] = [
     labelKey: "type.term",
   },
   {
+    value: VocabularyUtils.VOCABULARY,
+    labelKey: "type.vocabulary",
+  },
+  {
+    value: VocabularyUtils.SKOS_COLLECTION,
+    labelKey: "type.collection",
+  },
+  {
     value: VocabularyUtils.XSD_STRING,
     labelKey: "datatype.string",
   },
