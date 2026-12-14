@@ -64,12 +64,12 @@ const ResourceSelectVocabulary: React.FC<ResourceSelectVocabularyProps> = (
       <ModalBody>
         <VocabularySelect
           id="select-vocabulary-analyze-resource"
-          vocabulary={getVocabulary(
+          value={getVocabulary(
             selectedVocabulary,
             vocabularies,
             defaultVocabularyIri
           )}
-          onVocabularySet={setSelectedVocabulary}
+          onChange={setSelectedVocabulary}
         />
       </ModalBody>
       <ModalFooter>

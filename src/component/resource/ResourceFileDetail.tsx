@@ -173,8 +173,8 @@ export class ResourceFileDetail extends React.Component<
             </CardHeader>
             <CardBody>
               <VocabularySelect
-                onVocabularySet={this.onSelectVocabulary}
-                vocabulary={null}
+                onChange={this.onSelectVocabulary}
+                value={null}
               />
             </CardBody>
           </Card>
