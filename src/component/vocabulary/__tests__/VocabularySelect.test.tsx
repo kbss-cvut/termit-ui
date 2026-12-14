@@ -7,7 +7,7 @@ import { renderWithIntl } from "../../../__tests__/environment/Environment";
 import { mockUseI18n } from "../../../__tests__/environment/IntlUtil";
 import * as redux from "react-redux";
 import * as Actions from "../../../action/AsyncActions";
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 
 vi.mock("react-redux", async (importOriginal) => {
@@ -40,23 +40,59 @@ describe("VocabularySelect", () => {
       loadAction
     );
     mockUseI18n();
-    renderWithIntl(
-      <VocabularySelect vocabulary={voc} onVocabularySet={onVocabularySet} />
-    );
+    renderWithIntl(<VocabularySelect value={voc} onChange={onVocabularySet} />);
     expect(Actions.loadVocabulariesIfNotLoaded).toHaveBeenCalled();
     expect(fakeDispatch).toHaveBeenCalledWith(loadAction);
   });
 
-  it("VocabularySelect Selection calls the callback", () => {
-    (redux.useSelector as Mock).mockReturnValue(vocabularies);
-    const fakeDispatch = vi.fn();
-    (redux.useDispatch as Mock).mockReturnValue(fakeDispatch);
+  it("selects a vocabulary from the searchable selector", async () => {
+    const selected = new Vocabulary({
+      iri: "urn:vocabulary:selected",
+      label: { en: "Selected vocabulary", cs: "Vybraný slovník" },
+    });
+    (redux.useSelector as Mock).mockReturnValue({
+      ...vocabularies,
+      [selected.iri]: selected,
+    });
+    (redux.useDispatch as Mock).mockReturnValue(vi.fn());
     mockUseI18n();
-    const { container } = renderWithIntl(
-      <VocabularySelect vocabulary={voc} onVocabularySet={onVocabularySet} />
+    renderWithIntl(
+      <VocabularySelect value={null} onChange={onVocabularySet} />
     );
-    fireEvent.click(container.querySelector(".dropdown-toggle")!);
-    fireEvent.click(container.querySelector(".m-vocabulary-select-item")!);
-    expect(onVocabularySet).toHaveBeenCalled();
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "Selected" },
+    });
+    fireEvent.click(
+      await screen.findByText(
+        (_, element) =>
+          element?.className === "result-item" &&
+          element.textContent === "Selected vocabulary"
+      )
+    );
+    expect(onVocabularySet).toHaveBeenCalledWith(
+      expect.objectContaining({ iri: selected.iri, label: selected.label })
+    );
+  });
+
+  it("renders the selected vocabulary even before options are loaded", () => {
+    (redux.useSelector as Mock).mockReturnValue({});
+    (redux.useDispatch as Mock).mockReturnValue(vi.fn());
+    mockUseI18n();
+    const selected = new Vocabulary({
+      iri: "urn:vocabulary:selected",
+      label: { en: "Selected vocabulary" },
+    });
+    const { container } = renderWithIntl(
+      <VocabularySelect
+        id="vocabulary-select"
+        value={selected}
+        onChange={onVocabularySet}
+      />
+    );
+    expect(screen.getByText("Selected vocabulary")).toBeTruthy();
+    expect(container.querySelector("#vocabulary-select")).toBeTruthy();
+    expect(
+      container.querySelector(".react-select__clear-indicator")
+    ).toBeNull();
   });
 });
