@@ -11,6 +11,7 @@ import AccessLevel from "../../../model/acl/AccessLevel";
 import IfVocabularyActionAuthorized from "../../vocabulary/authorization/IfVocabularyActionAuthorized";
 import { RelationshipAnnotationEdit } from "./RelationshipAnnotationEdit";
 import PromiseTrackingMask from "../../misc/PromiseTrackingMask";
+import AssetLabel from "../../misc/AssetLabel";
 
 interface RelationshipAnnotationDialogProps {
   relationship: ResourceRelationship;
@@ -25,12 +26,11 @@ interface RelationshipAnnotationDialogProps {
 export const RelationshipAnnotationDialog: React.FC<
   RelationshipAnnotationDialogProps
 > = ({ relationship, show, onClose, language }) => {
-  const { i18n, locale } = useI18n();
+  const { i18n } = useI18n();
   const [edit, setEdit] = React.useState(false);
   React.useEffect(() => {
     setEdit(false);
   }, [show]);
-  const shortLocale = getShortLocale(locale);
   const annotations = useAppSelector((state) => state.relationshipAnnotations);
   const vocabulary = useAppSelector((state) => state.vocabulary);
   const value = relationship.object;
@@ -47,9 +47,7 @@ export const RelationshipAnnotationDialog: React.FC<
       <ModalBody>
         <PromiseTrackingMask area="relationship-annotations" />
         <HeaderWithActions
-          title={`${getLocalized(relationship.subject.label, shortLocale)} - ${
-            relationship.predicateLabel
-          } - ${getLocalized(relationship.object.label, shortLocale)}`}
+          title={<Title relationship={relationship} />}
           actions={
             !edit ? (
               <IfVocabularyActionAuthorized
@@ -85,5 +83,20 @@ export const RelationshipAnnotationDialog: React.FC<
         )}
       </ModalBody>
     </Modal>
+  );
+};
+
+const Title: React.FC<{ relationship: ResourceRelationship }> = ({
+  relationship,
+}) => {
+  const { locale } = useI18n();
+  const shortLocale = getShortLocale(locale);
+  return (
+    <>
+      {`${getLocalized(relationship.subject.label, shortLocale)} - ${
+        relationship.predicateLabel
+      } - `}
+      <AssetLabel iri={relationship.object.iri} />
+    </>
   );
 };

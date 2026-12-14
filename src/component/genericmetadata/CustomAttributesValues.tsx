@@ -103,9 +103,7 @@ function renderValue(
             subject: asset,
             predicate: att.iri,
             predicateLabel: getLocalized(att.label, uiLang),
-            object: val as HasIdentifier & {
-              label: MultilingualString;
-            },
+            object: val as HasIdentifier,
           }}
           language={selectedLang}
         />
