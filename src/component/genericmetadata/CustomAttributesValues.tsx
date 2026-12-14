@@ -26,6 +26,7 @@ import OutgoingLink from "../misc/OutgoingLink";
 import { RelationshipAnnotationButton } from "../term/relationship-annotation/RelationshipAnnotationButton";
 import { HasIdentifier } from "../../model/Asset";
 import VocabularyIriLink from "../vocabulary/VocabularyIriLink";
+import { CollectionIriLink } from "../collection/CollectionIriLink";
 
 export const CustomAttributesValues: React.FC<{
   asset: HasUnmappedProperties & HasIdentifier & { label: MultilingualString };
@@ -125,6 +126,8 @@ export const CustomAttributeValue: React.FC<{
       return <TermIriLink iri={strValue} showVocabularyBadge={true} />;
     case VocabularyUtils.VOCABULARY:
       return <VocabularyIriLink iri={strValue} />;
+    case VocabularyUtils.SKOS_COLLECTION:
+      return <CollectionIriLink iri={strValue} />;
     case VocabularyUtils.XSD_BOOLEAN:
       return (
         <Badge

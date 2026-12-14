@@ -15,12 +15,15 @@ import { getShortLocale } from "../../util/IntlUtil";
 import ValueListEdit from "../misc/ValueListEdit";
 import { TermSelector } from "../term/TermSelector";
 import Term from "src/model/Term";
-import { Label } from "reactstrap";
+import { FormGroup, Label } from "reactstrap";
 import HelpIcon from "../misc/HelpIcon";
 import Utils from "../../util/Utils";
 import { OptionalBooleanSelect } from "./OptionalBooleanSelect";
 import VocabularySelect from "../vocabulary/VocabularySelect";
 import Vocabulary from "../../model/Vocabulary";
+import { CollectionSelect } from "../collection/CollectionSelect";
+import { useAppSelector } from "../../util/Types";
+import { SkosCollectionData } from "../../model/Collection";
 
 export const CustomAttributeValueEdit: React.FC<{
   attribute: RdfProperty;
@@ -62,7 +65,7 @@ export const CustomAttributeValueEdit: React.FC<{
   }
   if (attribute.rangeIri === VocabularyUtils.XSD_INT) {
     return (
-      <div className="form-group">
+      <FormGroup>
         <ValueListEdit<number>
           type="number"
           onChange={(newList) => onChange(attribute, newList)}
@@ -74,7 +77,7 @@ export const CustomAttributeValueEdit: React.FC<{
           label={getLocalized(attribute.label, lang)}
           helpText={getLocalized(attribute.comment, lang)}
         />
-      </div>
+      </FormGroup>
     );
   }
   if (attribute.rangeIri === VocabularyUtils.TERM) {
@@ -130,9 +133,18 @@ export const CustomAttributeValueEdit: React.FC<{
       />
     );
   }
+  if (attribute.rangeIri === VocabularyUtils.SKOS_COLLECTION) {
+    return (
+      <CollectionSelector
+        attribute={attribute}
+        onChange={onChange}
+        value={Utils.sanitizeArray(values as PropertyValueType[])}
+      />
+    );
+  }
   if (attribute.rangeIri === VocabularyUtils.RDFS_RESOURCE) {
     return (
-      <div className="form-group">
+      <FormGroup>
         <ValueListEdit
           onChange={(newList) =>
             onChange(
@@ -149,7 +161,7 @@ export const CustomAttributeValueEdit: React.FC<{
           helpText={getLocalized(attribute.comment, lang)}
           validator={(s) => Utils.isUri(s)}
         />
-      </div>
+      </FormGroup>
     );
   }
   if (attribute.rangeIri === VocabularyUtils.RDF_LANGSTRING) {
@@ -159,7 +171,7 @@ export const CustomAttributeValueEdit: React.FC<{
         )
       : Utils.sanitizeArray((values as PluralMultilingualString)[language]);
     return (
-      <div className="form-group">
+      <FormGroup>
         <ValueListEdit
           onChange={onMultilingualChange}
           list={valueList}
@@ -167,17 +179,49 @@ export const CustomAttributeValueEdit: React.FC<{
           helpText={getLocalized(attribute.comment, lang)}
           multilingual={true}
         />
-      </div>
+      </FormGroup>
     );
   }
   return (
-    <div className="form-group">
+    <FormGroup>
       <ValueListEdit
         onChange={(newList) => onChange(attribute, newList)}
         list={Utils.sanitizeArray(values as string[])}
         label={getLocalized(attribute.label, lang)}
         helpText={getLocalized(attribute.comment, lang)}
       />
-    </div>
+    </FormGroup>
+  );
+};
+
+const CollectionSelector: React.FC<{
+  attribute: RdfProperty;
+  value: PropertyValueType[];
+  onChange: (attribute: RdfProperty, values: PropertyValuesType) => void;
+}> = ({ attribute, value, onChange }) => {
+  const { locale } = useI18n();
+  const lang = getShortLocale(locale);
+  const vocabulary = useAppSelector((state) => state.vocabulary);
+  return (
+    <FormGroup>
+      <Label className="attribute-label">
+        {getLocalized(attribute.label, lang)}
+        <HelpIcon
+          id={`collection-selector-${Utils.hashCode(attribute.iri)}`}
+          text={getLocalized(attribute.comment, lang)}
+        />
+      </Label>
+      <CollectionSelect
+        vocabulary={vocabulary}
+        value={value.map((v) => extractPropertyValue(v)) as string[]}
+        setValue={(sel: readonly SkosCollectionData[]) =>
+          onChange(
+            attribute,
+            sel.map((v) => ({ iri: v.iri }))
+          )
+        }
+        multi={true}
+      />
+    </FormGroup>
   );
 };

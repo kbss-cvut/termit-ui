@@ -14,24 +14,39 @@ import { EMPTY_PAGE } from "../../model/ResultPage";
 import { CollectionMemberSelectOption } from "./CollectionMemberSelectOption";
 import { getLocalized } from "../../model/MultilingualString";
 
-export interface CollectionSelectProps {
+export type CollectionSelectProps = {
   vocabulary: Vocabulary;
-  value: SkosCollectionData | null;
-  setValue: (value: SkosCollectionData | null) => void;
-  /// collections that will not be offered by the select
+  // collections that will not be offered by the select
   exclude?: SkosCollectionData[];
-  emptyText?: string;
-}
+} & (
+  | {
+      multi?: false;
+      value: SkosCollectionData | string | null;
+      setValue: (value: SkosCollectionData | null) => void;
+    }
+  | {
+      multi: true;
+      value: SkosCollectionData[] | string[];
+      setValue: (value: readonly SkosCollectionData[]) => void;
+    }
+);
 
 /**
  * Select offering SKOS collections of the specified vocabulary
  */
-export const CollectionSelect: FunctionComponent<CollectionSelectProps> = ({
-  vocabulary,
-  value,
-  setValue,
-  exclude,
-}) => {
+export const CollectionSelect: FunctionComponent<CollectionSelectProps> = (
+  props
+) => {
+  const { vocabulary, value, exclude, multi = false } = props;
+  const setValue = (
+    selected: SkosCollectionData | readonly SkosCollectionData[] | null
+  ) => {
+    if (props.multi) {
+      props.setValue((selected as readonly SkosCollectionData[]) ?? []);
+    } else {
+      props.setValue(selected as SkosCollectionData | null);
+    }
+  };
   const { locale } = useI18n();
   const shortLocale = getShortLocale(locale);
   const dispatch: ThunkDispatch = useDispatch();
@@ -79,7 +94,7 @@ export const CollectionSelect: FunctionComponent<CollectionSelectProps> = ({
   );
 
   return (
-    <IntelligentTreeSelect<SkosCollectionData, false, true>
+    <IntelligentTreeSelect<SkosCollectionData, boolean, true>
       key={vocabulary.iri}
       onChange={setValue}
       value={value}
@@ -88,7 +103,7 @@ export const CollectionSelect: FunctionComponent<CollectionSelectProps> = ({
       // filterOption is passed to the underlying react-select, but missing in the tree select types
       {...{ filterOption }}
       maxHeight={200}
-      multi={false}
+      multi={multi}
       isClearable={true}
       renderAsTree={false}
       menuIsFloating={true}

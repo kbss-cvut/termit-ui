@@ -26,7 +26,7 @@ import { Link } from "react-router-dom";
 import Routes from "../../util/Routes";
 import { Routing, Vocabularies } from "../../util/Routing";
 
-const TERM_COLLECTIONS_LIST_PROMSIE_AREA = "TERM_COLLECTIONS_LIST_PROMSIE_AREA";
+const TERM_COLLECTIONS_LIST_PROMISE_AREA = "TERM_COLLECTIONS_LIST_PROMISE_AREA";
 
 /**
  * A list of collections the term is member of
@@ -50,7 +50,7 @@ export const TermCollectionsList: FunctionComponent<{
           setCollections(action.payload);
         }
       }),
-      TERM_COLLECTIONS_LIST_PROMSIE_AREA
+      TERM_COLLECTIONS_LIST_PROMISE_AREA
     );
   }, [dispatch, term]);
 
@@ -117,7 +117,7 @@ export const TermCollectionsList: FunctionComponent<{
         <If expression={collections.length === 0}>
           <AddButton />
         </If>
-        <PromiseTrackingMask area={TERM_COLLECTIONS_LIST_PROMSIE_AREA} />
+        <PromiseTrackingMask area={TERM_COLLECTIONS_LIST_PROMISE_AREA} />
       </List>
       <If expression={isModificationAuthorized}>
         <ConfirmCancelDialog
