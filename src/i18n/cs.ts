@@ -747,6 +747,8 @@ const cs: IntlData = {
     "term.metadata.relationshipAnnotation": "Anotace vztahu",
     "term.metadata.relationshipAnnotation.save.success":
       "Anotace vztahu pojmu úspěšně uložena",
+    "term.metadata.relationshipAnnotation.skosCollection.invalid":
+      "SKOS kolekci nelze přiřadit vztahu mezi pojmy z různých slovníků.",
     "term.metadata.annotatedRelationships": "Anotované vztahy",
     "term.metadata.annotatedRelationships.help":
       "Vztahy mezi pojmy anotované tímto pojmem",
