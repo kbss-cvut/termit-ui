@@ -713,6 +713,8 @@ const de: IntlData = {
     "term.metadata.relationshipAnnotation": "Beziehung annotieren",
     "term.metadata.relationshipAnnotation.save.success":
       "Beziehungsannotation des Terms wurde erfolgreich gespeichert",
+    "term.metadata.relationshipAnnotation.skosCollection.invalid":
+      "Eine Beziehung zwischen Begriffen aus verschiedenen Vokabularen kann nicht mit einer SKOS-Sammlung annotiert werden.",
     "term.metadata.annotatedRelationships": "Annotierte Beziehungen",
     "term.metadata.annotatedRelationships.help":
       "Beziehungen, die an diesem Begriff annotiert wurden",

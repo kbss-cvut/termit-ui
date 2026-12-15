@@ -739,6 +739,8 @@ const en: IntlData = {
     "term.metadata.relationshipAnnotation": "Relationship annotations",
     "term.metadata.relationshipAnnotation.save.success":
       "Term relationship annotation successfully saved",
+    "term.metadata.relationshipAnnotation.skosCollection.invalid":
+      "Relationship between terms from different vocabularies cannot be annotated by a SKOS collection.",
     "term.metadata.annotatedRelationships": "Annotated relationships",
     "term.metadata.annotatedRelationships.help":
       "Term relationships annotated by this term",
