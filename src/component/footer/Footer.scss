@@ -63,6 +63,23 @@ footer {
   }
 }
 
+.footer-modal-viewer {
+  .modal-content {
+    max-height: calc(100vh - 4rem);
+    overflow: hidden;
+  }
+
+  .modal-header {
+    flex-shrink: 0;
+  }
+
+  .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}
+
 .footer-left {
   width: $navbar-vertical-width-expanded;
   height: 100%;

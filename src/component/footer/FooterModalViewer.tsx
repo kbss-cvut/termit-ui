@@ -12,7 +12,13 @@ interface FooterModalViewerProps {
 const FooterModalViewer: React.FC<FooterModalViewerProps> = (props) => {
   const { i18n } = useI18n();
   return (
-    <Modal size="lg" isOpen={props.show} toggle={props.onClose}>
+    <Modal
+      size="lg"
+      isOpen={props.show}
+      toggle={props.onClose}
+      className="footer-modal-viewer"
+      scrollable
+    >
       <ModalHeader toggle={props.onClose}>{i18n(props.title)}</ModalHeader>
       <ModalBody>{props.children}</ModalBody>
     </Modal>
