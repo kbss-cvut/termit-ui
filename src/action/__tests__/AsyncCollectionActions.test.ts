@@ -8,7 +8,7 @@ import VocabularyUtils from "../../util/VocabularyUtils";
 import { ThunkDispatch } from "../../util/Types";
 import ActionType from "../ActionType";
 import AsyncActionStatus from "../AsyncActionStatus";
-import { loadSkosCollections } from "../AsyncCollectionActions";
+import { loadVocabularySkosCollections } from "../AsyncCollectionActions";
 
 vi.mock("../../util/Routing");
 
@@ -23,7 +23,7 @@ describe("loadSkosCollections", () => {
     const store = mockStore(new TermItState());
     const controller = new AbortController();
     const request = (store.dispatch as ThunkDispatch)(
-      loadSkosCollections(
+      loadVocabularySkosCollections(
         VocabularyUtils.create("http://example.com/vocabularies/test"),
         "",
         "en",
@@ -36,8 +36,8 @@ describe("loadSkosCollections", () => {
     await request;
 
     expect(store.getActions().map((a) => [a.type, a.status])).toEqual([
-      [ActionType.LOAD_COLLECTIONS, AsyncActionStatus.REQUEST],
-      [ActionType.LOAD_COLLECTIONS, AsyncActionStatus.FAILURE],
+      [ActionType.LOAD_VOCABULARY_COLLECTIONS, AsyncActionStatus.REQUEST],
+      [ActionType.LOAD_VOCABULARY_COLLECTIONS, AsyncActionStatus.FAILURE],
     ]);
   });
 
@@ -51,7 +51,7 @@ describe("loadSkosCollections", () => {
       const store = mockStore(new TermItState());
 
       await (store.dispatch as ThunkDispatch)(
-        loadSkosCollections(
+        loadVocabularySkosCollections(
           VocabularyUtils.create("http://example.com/vocabularies/test"),
           "",
           "en",
@@ -63,11 +63,11 @@ describe("loadSkosCollections", () => {
       expect(store.getActions()).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            type: ActionType.LOAD_COLLECTIONS,
+            type: ActionType.LOAD_VOCABULARY_COLLECTIONS,
             status: AsyncActionStatus.REQUEST,
           }),
           expect.objectContaining({
-            type: ActionType.LOAD_COLLECTIONS,
+            type: ActionType.LOAD_VOCABULARY_COLLECTIONS,
             status: AsyncActionStatus.FAILURE,
           }),
         ])

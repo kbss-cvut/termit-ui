@@ -3,7 +3,7 @@ import { ResourceRelationship } from "./RelationshipAnnotationButton";
 import RelationshipAnnotation from "../../../model/meta/RelationshipAnnotation";
 import { ThunkDispatch, useAppSelector } from "../../../util/Types";
 import Utils from "../../../util/Utils";
-import { Button, ButtonToolbar, Col, FormGroup, Label, Row } from "reactstrap";
+import { Button, ButtonToolbar, Col, Row } from "reactstrap";
 import { CustomAttributeValueEdit } from "../../genericmetadata/CustomAttributeValueEdit";
 import { PropertyValuesType } from "../../../model/WithUnmappedProperties";
 import { useI18n } from "../../hook/useI18n";
@@ -15,16 +15,13 @@ import {
 } from "../../../action/AsyncTermRelationshipAnnotationActions";
 import { trackPromise } from "react-promise-tracker";
 import { publishSuccessMessage } from "../../../action/SyncActions";
-import { getLanguages, getShortLocale } from "../../../util/IntlUtil";
+import { getLanguages } from "../../../util/IntlUtil";
 import EditLanguageSelector from "../../multilingual/EditLanguageSelector";
 import {
   compactTranslations,
-  getLocalized,
   PluralMultilingualString,
 } from "../../../model/MultilingualString";
 import { selectRelevantAndMultilingualCustomAttributeIris } from "./RelationshipAnnotationView";
-import { CustomAttribute } from "../../../model/RdfsResource";
-import { FaCircleExclamation } from "react-icons/fa6";
 
 export const RelationshipAnnotationEdit: React.FC<{
   relationship: ResourceRelationship;
@@ -42,10 +39,9 @@ export const RelationshipAnnotationEdit: React.FC<{
   onClose,
   language,
 }) => {
-  const { i18n, locale } = useI18n();
+  const { i18n } = useI18n();
   const dispatch: ThunkDispatch = useDispatch();
   const customAttributes = useAppSelector((state) => state.customAttributes);
-  const lang = getShortLocale(locale);
   const { annotationAtts, multilingualAttIris } =
     selectRelevantAndMultilingualCustomAttributeIris(
       customAttributes,
@@ -125,34 +121,19 @@ export const RelationshipAnnotationEdit: React.FC<{
           onRemove={onRemoveTranslation}
         />
       )}
-      {annotationAtts.map((att) => {
-        const canAnnotate = canAnnotateRelationship(relationship, att);
-        return canAnnotate.result ? (
-          <Row key={Utils.hashCode(att.iri)}>
-            <Col xs={12}>
-              <CustomAttributeValueEdit
-                key={Utils.hashCode(att.iri)}
-                attribute={att}
-                values={state[att.iri] || []}
-                onChange={(attribute, values) =>
-                  onChange(attribute.iri, values)
-                }
-                language={selectedLanguage}
-              />
-            </Col>
-          </Row>
-        ) : (
-          <FormGroup>
-            <Label className="attribute-label">
-              {getLocalized(att.label, lang)}
-            </Label>
-            <p className="text-muted">
-              <FaCircleExclamation className="info-icon mr-1" />
-              {i18n(canAnnotate.messageId)}
-            </p>
-          </FormGroup>
-        );
-      })}
+      {annotationAtts.map((att) => (
+        <Row key={Utils.hashCode(att.iri)}>
+          <Col xs={12}>
+            <CustomAttributeValueEdit
+              key={Utils.hashCode(att.iri)}
+              attribute={att}
+              values={state[att.iri] || []}
+              onChange={(attribute, values) => onChange(attribute.iri, values)}
+              language={selectedLanguage}
+            />
+          </Col>
+        </Row>
+      ))}
       <ButtonToolbar className="float-right">
         <Button
           id="relationship-annotation-edit-submit"
@@ -174,27 +155,3 @@ export const RelationshipAnnotationEdit: React.FC<{
     </>
   );
 };
-
-function canAnnotateRelationship(
-  relationship: ResourceRelationship,
-  attribute: CustomAttribute
-) {
-  if (attribute.rangeIri === VocabularyUtils.SKOS_COLLECTION) {
-    // SKOS Collections work only within a single vocabulary, so annotating a
-    // relationship to a term from another vocabulary with them is forbidden
-    const subjNamespace = VocabularyUtils.create(
-      relationship.subject.iri
-    ).namespace;
-    const objNamespace = VocabularyUtils.create(
-      relationship.object.iri
-    ).namespace;
-    return subjNamespace === objNamespace
-      ? { result: true }
-      : {
-          result: false,
-          messageId:
-            "term.metadata.relationshipAnnotation.skosCollection.invalid",
-        };
-  }
-  return { result: true };
-}

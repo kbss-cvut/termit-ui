@@ -212,7 +212,11 @@ const CollectionSelector: React.FC<{
         />
       </Label>
       <CollectionSelect
-        vocabulary={vocabulary}
+        vocabulary={
+          attribute.domainIri === VocabularyUtils.RDF_STATEMENT
+            ? undefined
+            : vocabulary
+        }
         value={value.map((v) => extractPropertyValue(v)) as string[]}
         setValue={(sel: readonly SkosCollectionData[]) =>
           onChange(

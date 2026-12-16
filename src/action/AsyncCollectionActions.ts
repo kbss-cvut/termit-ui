@@ -94,14 +94,49 @@ export function reloadSkosCollection(collection: SkosCollectionData) {
   return loadSkosCollection(VocabularyUtils.create(collection.iri));
 }
 
-export function loadSkosCollections(
+export function loadAllSkosCollections(
+  searchString: string,
+  pageRequest: PageRequest,
+  signal?: AbortSignal
+) {
+  const action = { type: ActionType.LOAD_ALL_COLLECTIONS };
+  return (dispatch: ThunkDispatch) => {
+    dispatch(asyncActionRequest(action, true));
+    return Ajax.getResponse(
+      `${Constants.API_PREFIX}/collections`,
+      param("page", pageRequest.page.toString())
+        .param("size", pageRequest.size.toString())
+        .param("searchString", searchString)
+        .signal(signal)
+    )
+      .then((response) => {
+        return JsonLdUtils.compactAndResolveReferencesAsArray<SkosCollectionData>(
+          response.data,
+          CONTEXT
+        )
+          .then((data) => data.map((d) => new SkosCollection(d)))
+          .then((pageContent) => createPage(response, pageContent))
+          .then((page) =>
+            dispatch(asyncActionSuccessWithPayload(action, page))
+          );
+      })
+      .catch((error: ErrorData) => {
+        if (isCancel(error)) {
+          return dispatch(asyncActionFailure(action, error));
+        }
+        return asyncActionFailureWithMessage(error, action, dispatch);
+      });
+  };
+}
+
+export function loadVocabularySkosCollections(
   vocabularyUri: IRI,
   searchString: string,
   searchLanguage: string,
   pageRequest: PageRequest,
   signal?: AbortSignal
 ) {
-  const action = { type: ActionType.LOAD_COLLECTIONS };
+  const action = { type: ActionType.LOAD_VOCABULARY_COLLECTIONS };
   return (dispatch: ThunkDispatch) => {
     dispatch(asyncActionRequest(action, true));
     return Ajax.getResponse(

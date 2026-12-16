@@ -914,7 +914,7 @@ function skosCollections(
   action: AsyncActionSuccess<ResultPage<SkosCollection>>
 ) {
   switch (action.type) {
-    case ActionType.LOAD_COLLECTIONS:
+    case ActionType.LOAD_VOCABULARY_COLLECTIONS:
       if (isAsyncSuccess(action)) {
         return action.payload;
       }

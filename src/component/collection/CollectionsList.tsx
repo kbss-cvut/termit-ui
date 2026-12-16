@@ -17,7 +17,7 @@ import {
 import Table from "../misc/table/Table";
 import { ThunkDispatch, useAppSelector } from "../../util/Types";
 import { useDispatch } from "react-redux";
-import { loadSkosCollections } from "../../action/AsyncCollectionActions";
+import { loadVocabularySkosCollections } from "../../action/AsyncCollectionActions";
 import VocabularyUtils from "../../util/VocabularyUtils";
 import "./CollectionsList.scss";
 import { getInitialPagination } from "../../util/UISettingsUtil";
@@ -75,7 +75,7 @@ export const CollectionsList: FunctionComponent<CollectionsListProps> = ({
       const vocabularyIri = VocabularyUtils.create(vocabulary.iri);
       trackPromise(
         dispatch(
-          loadSkosCollections(
+          loadVocabularySkosCollections(
             vocabularyIri,
             searchString,
             shortLocale,

@@ -1,8 +1,11 @@
 import { FunctionComponent, useCallback, useMemo } from "react";
 import { FetchOptionsFn, IntelligentTreeSelect } from "intelligent-tree-select";
 import { useDispatch } from "react-redux";
-import { loadSkosCollections } from "../../action/AsyncCollectionActions";
-import { SkosCollectionData } from "../../model/Collection";
+import {
+  loadAllSkosCollections,
+  loadVocabularySkosCollections,
+} from "../../action/AsyncCollectionActions";
+import { SkosCollection, SkosCollectionData } from "../../model/Collection";
 import Constants from "../../util/Constants";
 import { getShortLocale } from "../../util/IntlUtil";
 import { ThunkDispatch } from "../../util/Types";
@@ -10,12 +13,16 @@ import Utils from "../../util/Utils";
 import VocabularyUtils from "../../util/VocabularyUtils";
 import { useI18n } from "../hook/useI18n";
 import Vocabulary from "../../model/Vocabulary";
-import { EMPTY_PAGE } from "../../model/ResultPage";
+import { EMPTY_PAGE, ResultPage } from "../../model/ResultPage";
 import { CollectionMemberSelectOption } from "./CollectionMemberSelectOption";
 import { getLocalized } from "../../model/MultilingualString";
+import {
+  AsyncActionSuccess,
+  AsyncFailureAction,
+} from "../../action/ActionType";
 
 export type CollectionSelectProps = {
-  vocabulary: Vocabulary;
+  vocabulary?: Vocabulary;
   // collections that will not be offered by the select
   exclude?: SkosCollectionData[];
 } & (
@@ -57,23 +64,34 @@ export const CollectionSelect: FunctionComponent<CollectionSelectProps> = (
         options.offset,
         options.limit
       );
-      return dispatch(
-        loadSkosCollections(
-          VocabularyUtils.create(vocabulary.iri),
-          options.searchString ?? "",
-          shortLocale,
-          {
-            page: page ?? 0,
-            size: size ?? Constants.DEFAULT_TREE_SELECT_FETCH_SIZE,
-          }
-        )
-      ).then((result) =>
+      const pageRequest = {
+        page: page ?? 0,
+        size: size ?? Constants.DEFAULT_TREE_SELECT_FETCH_SIZE,
+      };
+      let promise: Promise<
+        AsyncFailureAction | AsyncActionSuccess<ResultPage<SkosCollection>>
+      >;
+      if (vocabulary?.iri) {
+        promise = dispatch(
+          loadVocabularySkosCollections(
+            VocabularyUtils.create(vocabulary.iri),
+            options.searchString ?? "",
+            shortLocale,
+            pageRequest
+          )
+        );
+      } else {
+        promise = dispatch(
+          loadAllSkosCollections(options.searchString ?? "", pageRequest)
+        );
+      }
+      return promise.then((result) =>
         "payload" in result
           ? result.payload.pageContent
           : EMPTY_PAGE.pageContent
       );
     },
-    [dispatch, shortLocale, vocabulary.iri]
+    [dispatch, shortLocale, vocabulary?.iri]
   );
 
   // Excluded collections are hidden here instead of being removed from the fetched pages,
@@ -95,7 +113,7 @@ export const CollectionSelect: FunctionComponent<CollectionSelectProps> = (
 
   return (
     <IntelligentTreeSelect<SkosCollectionData, boolean, true>
-      key={vocabulary.iri}
+      key={vocabulary?.iri}
       onChange={setValue}
       value={value}
       fetchOptions={fetchOptions}
