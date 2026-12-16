@@ -1,6 +1,5 @@
 import * as React from "react";
-import withI18n, { HasI18n } from "../hoc/withI18n";
-import { Route, RouteComponentProps, Switch, withRouter } from "react-router";
+import { Route, Switch, useLocation } from "react-router";
 import Utils from "../../util/Utils";
 import classNames from "classnames";
 import { Container, Nav, Navbar, NavItem } from "reactstrap";
@@ -8,12 +7,10 @@ import Messages from "../message/Messages";
 import BreadcrumbRoute from "../breadcrumb/BreadcrumbRoute";
 import Routes from "../../util/Routes";
 import Footer from "../footer/Footer";
-import { connect } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import TermItState from "../../model/TermItState";
 import { ThunkDispatch } from "../../util/Types";
 import { changeView } from "../../action/SyncActions";
-import { injectIntl } from "react-intl";
-import withLoading from "../hoc/withLoading";
 import Sidebar from "./Sidebar";
 import Dashboard from "./Dashboard";
 import { FaUserSlash } from "react-icons/fa";
@@ -28,47 +25,42 @@ import Breadcrumbs from "../breadcrumb/Breadcrumbs";
 import Routing, { PUBLIC_LOGIN_ROUTE } from "../../util/Routing";
 import { getEnv } from "../../util/Constants";
 import ConfigParam from "../../util/ConfigParam";
+import Mask from "../misc/Mask";
+import { useI18n } from "../hook/useI18n";
 
-interface MainViewProps extends HasI18n, RouteComponentProps<any> {
-  sidebarExpanded: boolean;
-  desktopView: boolean;
-  changeView: () => void;
-  loadConfiguration: () => void;
-  loadTermStates: () => void;
-}
+export const MainView: React.FC = () => {
+  const { i18n } = useI18n();
+  const dispatch: ThunkDispatch = useDispatch();
+  const location = useLocation();
+  const loading = useSelector((state: TermItState) => state.loading);
+  const sidebarExpanded = useSelector(
+    (state: TermItState) => state.sidebarExpanded
+  );
+  const desktopView = useSelector((state: TermItState) => state.desktopView);
 
-export class MainView extends React.Component<MainViewProps> {
-  constructor(props: MainViewProps) {
-    super(props);
-  }
+  const desktopViewRef = React.useRef(desktopView);
+  desktopViewRef.current = desktopView;
 
-  public componentDidMount(): void {
+  React.useEffect(() => {
     if (getEnv(ConfigParam.DISABLE_PUBLIC_VIEW, "") === "true") {
       Routing.transitionTo(Routes.login);
     }
-    window.addEventListener("resize", this.handleResize, false);
-    this.props.loadConfiguration();
-    this.props.loadTermStates();
-  }
+    const handleResize = (): void => {
+      if (Utils.isDesktopView() !== desktopViewRef.current) {
+        dispatch(changeView());
+      }
+    };
+    window.addEventListener("resize", handleResize, false);
+    dispatch(loadConfiguration());
+    dispatch(loadTermStates());
+    return () => window.removeEventListener("resize", handleResize, false);
+  }, [dispatch]);
 
-  public componentWillUnmount(): void {
-    window.removeEventListener("resize", this.handleResize, false);
-  }
+  const isDashboardRoute = location.pathname === Routes.publicDashboard.path;
 
-  private handleResize = (): void => {
-    if (Utils.isDesktopView() !== this.props.desktopView) {
-      this.props.changeView();
-    }
-  };
-
-  private isDashboardRoute() {
-    return this.props.location.pathname === Routes.publicDashboard.path;
-  }
-
-  public render() {
-    const { i18n, sidebarExpanded, desktopView } = this.props;
-
-    return (
+  return (
+    <div className={classNames("app-container", "relative")}>
+      {loading && <Mask />}
       <div className="main-container">
         <SearchListenerHelper />
         <Sidebar />
@@ -106,7 +98,7 @@ export class MainView extends React.Component<MainViewProps> {
               </Navbar>
             )}
 
-            {!this.isDashboardRoute() && (
+            {!isDashboardRoute && (
               <Breadcrumbs className="breadcrumb-bar" separator="/" />
             )}
           </header>
@@ -115,7 +107,7 @@ export class MainView extends React.Component<MainViewProps> {
             id="content-container"
             fluid={true}
             className={classNames("pt-3", "flex-grow-1", {
-              "content-container-dashboard": this.isDashboardRoute(),
+              "content-container-dashboard": isDashboardRoute,
             })}
           >
             <Switch>
@@ -135,30 +127,8 @@ export class MainView extends React.Component<MainViewProps> {
         </div>
         <Footer authenticated={false} sidebarExpanded={sidebarExpanded} />
       </div>
-    );
-  }
-}
+    </div>
+  );
+};
 
-export default connect(
-  (state: TermItState) => {
-    return {
-      loading: state.loading,
-      intl: state.intl, // Pass intl in props to force UI re-render on language switch
-      sidebarExpanded: state.sidebarExpanded,
-      desktopView: state.desktopView,
-    };
-  },
-  (dispatch: ThunkDispatch) => {
-    return {
-      changeView: () => dispatch(changeView()),
-      loadConfiguration: () => dispatch(loadConfiguration()),
-      loadTermStates: () => dispatch(loadTermStates()),
-    };
-  }
-)(
-  injectIntl(
-    withI18n(
-      withLoading(withRouter(MainView), { containerClass: "app-container" })
-    )
-  )
-);
+export default MainView;

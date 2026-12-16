@@ -1,45 +1,44 @@
 import * as React from "react";
-import { injectIntl } from "react-intl";
 import { Button, FormGroup, FormText, Label } from "reactstrap";
-import withI18n, { HasI18n } from "../hoc/withI18n";
-import Vocabulary from "../../model/Vocabulary";
 import "intelligent-tree-select/styles.css";
-import { connect } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import TermItState from "../../model/TermItState";
 import { selectVocabularyTerm } from "../../action/SyncActions";
-import { RouteComponentProps, withRouter } from "react-router";
 import Term, { TermData } from "../../model/Term";
 import { ThunkDispatch } from "../../util/Types";
 import { GoPlus } from "react-icons/go";
 import IfVocabularyActionAuthorized from "../vocabulary/authorization/IfVocabularyActionAuthorized";
 import AccessLevel from "../../model/acl/AccessLevel";
 import AnnotatorTermsSelector from "./AnnotatorTermsSelector";
+import { useI18n } from "../hook/useI18n";
 
-interface GlossaryTermsProps extends HasI18n, RouteComponentProps<any> {
-  vocabulary: Vocabulary;
-  selectVocabularyTerm: (selectedTerms: Term | null) => void;
-}
-
-interface AnnotationTermsProps extends GlossaryTermsProps {
+interface AnnotationTermsProps {
   canCreateTerm?: boolean;
   onChange: (term: Term | null) => void;
   selectedTerm: Term | null;
   onCreateTerm?: () => void;
 }
 
-export class AnnotationTerms extends React.Component<AnnotationTermsProps> {
-  public static defaultProps: Partial<AnnotationTermsProps> = {
-    canCreateTerm: true,
-  };
+export const AnnotationTerms: React.FC<AnnotationTermsProps> = ({
+  canCreateTerm = true,
+  onChange,
+  selectedTerm,
+  onCreateTerm,
+}) => {
+  const { i18n } = useI18n();
+  const dispatch: ThunkDispatch = useDispatch();
+  const vocabulary = useSelector((state: TermItState) => state.vocabulary);
 
-  public componentWillUnmount() {
-    this.props.selectVocabularyTerm(null);
-  }
+  React.useEffect(() => {
+    return () => {
+      dispatch(selectVocabularyTerm(null));
+    };
+  }, [dispatch]);
 
-  private handleChange = (term: TermData | null) => {
+  const handleChange = (term: TermData | null) => {
     if (term === null) {
-      this.props.selectVocabularyTerm(term);
-      this.props.onChange(null);
+      dispatch(selectVocabularyTerm(term));
+      onChange(null);
     } else {
       // The tree component adds depth and expanded attributes to the options when rendering,
       // We need to get rid of them before working with the term
@@ -51,62 +50,43 @@ export class AnnotationTerms extends React.Component<AnnotationTermsProps> {
       // @ts-ignore
       delete cloneData.depth;
       const clone = new Term(cloneData);
-      this.props.selectVocabularyTerm(clone);
-      this.props.onChange(clone);
+      dispatch(selectVocabularyTerm(clone));
+      onChange(clone);
     }
   };
 
-  public render() {
-    const { i18n, vocabulary } = this.props;
-
-    return (
-      <IfVocabularyActionAuthorized
-        vocabulary={vocabulary}
-        requiredAccessLevel={AccessLevel.WRITE}
-        unauthorized={<p>{i18n("annotator.unknown.unauthorized")}</p>}
-      >
-        <FormGroup>
-          <div className="align-items-center d-flex mb-2">
-            <div className="flex-grow-1">
-              <Label className="attribute-label mb-0">
-                {i18n("type.term") + ":"}
-              </Label>
-            </div>
-            {this.props.canCreateTerm && (
-              <Button
-                key="annotator.createTerm"
-                color="primary"
-                title={i18n("glossary.createTerm.tooltip")}
-                size="sm"
-                onClick={this.props.onCreateTerm}
-                className="float-right"
-              >
-                <GoPlus className="mr-1" />
-                {i18n("annotator.createTerm.button")}
-              </Button>
-            )}
+  return (
+    <IfVocabularyActionAuthorized
+      vocabulary={vocabulary}
+      requiredAccessLevel={AccessLevel.WRITE}
+      unauthorized={<p>{i18n("annotator.unknown.unauthorized")}</p>}
+    >
+      <FormGroup>
+        <div className="align-items-center d-flex mb-2">
+          <div className="flex-grow-1">
+            <Label className="attribute-label mb-0">
+              {i18n("type.term") + ":"}
+            </Label>
           </div>
-          <AnnotatorTermsSelector
-            onChange={this.handleChange}
-            term={this.props.selectedTerm}
-          />
-          <FormText>{i18n("annotation.term.select.placeholder")}</FormText>
-        </FormGroup>
-      </IfVocabularyActionAuthorized>
-    );
-  }
-}
+          {canCreateTerm && (
+            <Button
+              key="annotator.createTerm"
+              color="primary"
+              title={i18n("glossary.createTerm.tooltip")}
+              size="sm"
+              onClick={onCreateTerm}
+              className="float-right"
+            >
+              <GoPlus className="mr-1" />
+              {i18n("annotator.createTerm.button")}
+            </Button>
+          )}
+        </div>
+        <AnnotatorTermsSelector onChange={handleChange} term={selectedTerm} />
+        <FormText>{i18n("annotation.term.select.placeholder")}</FormText>
+      </FormGroup>
+    </IfVocabularyActionAuthorized>
+  );
+};
 
-export default connect(
-  (state: TermItState) => {
-    return {
-      vocabulary: state.vocabulary,
-    };
-  },
-  (dispatch: ThunkDispatch) => {
-    return {
-      selectVocabularyTerm: (selectedTerm: Term | null) =>
-        dispatch(selectVocabularyTerm(selectedTerm)),
-    };
-  }
-)(injectIntl(withI18n(withRouter(AnnotationTerms))));
+export default AnnotationTerms;

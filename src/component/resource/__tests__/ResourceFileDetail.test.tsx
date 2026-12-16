@@ -1,16 +1,27 @@
 import VocabularyUtils, { IRI } from "../../../util/VocabularyUtils";
 import { TextAnalysisRecord } from "../../../model/TextAnalysisRecord";
-import { createMemoryHistory } from "history";
+import { createMemoryHistory, MemoryHistory } from "history";
+import { Route, Router } from "react-router-dom";
 import { ResourceFileDetail } from "../ResourceFileDetail";
-import { intlFunctions } from "../../../__tests__/environment/IntlUtil";
+import { mockUseI18n } from "../../../__tests__/environment/IntlUtil";
 import File from "../../../model/File";
 import Generator from "../../../__tests__/environment/Generator";
 import Resource, { EMPTY_RESOURCE } from "../../../model/Resource";
 import Routes from "../../../util/Routes";
-import { renderWithIntl } from "../../../__tests__/environment/Environment";
-import { act, screen, waitFor } from "@testing-library/react";
-import type { ComponentProps } from "react";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import * as redux from "react-redux";
+import * as AsyncActions from "../../../action/AsyncActions";
+import * as SyncActions from "../../../action/SyncActions";
 import type { Mock } from "vitest";
+
+vi.mock("react-redux", async (importOriginal) => {
+  const actual = (await importOriginal()) as any;
+  return {
+    ...actual,
+    useSelector: vi.fn(),
+    useDispatch: vi.fn(),
+  };
+});
 
 vi.mock("../../file/FileContentDetail", () => ({
   default: ({
@@ -33,73 +44,75 @@ vi.mock("../../vocabulary/VocabularySelect", () => ({
 describe("ResourceFileDetail", () => {
   const resourceName = "test-resource";
   const resourceNamespace = VocabularyUtils.FILE + "/";
-  let resource: File;
-  let props: ComponentProps<typeof ResourceFileDetail>;
-  let loadResource: Mock<
-    ComponentProps<typeof ResourceFileDetail>["loadResource"]
-  >;
-  let loadLatestTextAnalysisRecord: Mock<
-    ComponentProps<typeof ResourceFileDetail>["loadLatestTextAnalysisRecord"]
-  >;
-  let popRoutingPayload: Mock<
-    ComponentProps<typeof ResourceFileDetail>["popRoutingPayload"]
-  >;
+  let history: MemoryHistory;
+  let resource: Resource;
+  let routeTransitionPayload: { [key: string]: any };
+  let fakeDispatch: Mock;
+
+  function mockSelectors() {
+    (redux.useSelector as Mock).mockImplementation((selector) =>
+      selector({ selectedFile: resource, routeTransitionPayload })
+    );
+  }
+
+  function url(fileName = resourceName, namespace = resourceNamespace) {
+    return `/vocabularies/voc/document/${fileName}?fileNamespace=${namespace}`;
+  }
 
   beforeEach(() => {
-    loadResource = vi.fn();
-    loadLatestTextAnalysisRecord = vi.fn().mockResolvedValue(null);
-    popRoutingPayload = vi.fn();
-    const location = {
-      pathname: "/resource/" + resourceName + "/annotate/",
-      search: "?fileNamespace=" + resourceNamespace,
-      hash: "",
-      state: {},
-    };
+    vi.clearAllMocks();
     resource = new File({
       iri: resourceNamespace + resourceName,
       label: "Test resource",
       types: [VocabularyUtils.FILE, VocabularyUtils.RESOURCE],
     });
-    props = {
-      resource,
-      routeTransitionPayload: {},
-      loadResource,
-      loadLatestTextAnalysisRecord,
-      popRoutingPayload,
-      clearResource: vi.fn(),
-      location,
-      history: createMemoryHistory(),
-      match: {
-        params: { fileName: resourceName },
-        path: location.pathname,
-        isExact: true,
-        url: "http://localhost:3000/" + location.pathname + location.search,
-      },
-      ...intlFunctions(),
-    };
+    routeTransitionPayload = {};
+    history = createMemoryHistory({ initialEntries: [url()] });
+    fakeDispatch = vi.fn().mockImplementation((action) => action);
+    (redux.useDispatch as Mock).mockReturnValue(fakeDispatch);
+    mockSelectors();
+    mockUseI18n();
+    vi.spyOn(AsyncActions, "loadResource").mockReturnValue(
+      "loadResource" as any
+    );
+    vi.spyOn(AsyncActions, "loadLatestTextAnalysisRecord").mockResolvedValue(
+      null as any
+    );
+    vi.spyOn(SyncActions, "clearResource").mockReturnValue(
+      "clearResource" as any
+    );
+    vi.spyOn(SyncActions, "popRoutingPayload").mockReturnValue(
+      "popRoutingPayload" as any
+    );
   });
 
-  async function renderDetail(overrides: Partial<typeof props> = {}) {
-    props = { ...props, ...overrides };
-    const result = renderWithIntl(<ResourceFileDetail {...props} />);
-    await act(async () => {});
-    return {
-      ...result,
-      update: async (changes: Partial<typeof props>) => {
-        props = { ...props, ...changes };
-        await act(async () => {
-          result.rerender(<ResourceFileDetail {...props} />);
-        });
-      },
-    };
+  function renderDetail() {
+    return render(
+      <Route path={Routes.annotateFile.path}>
+        <ResourceFileDetail />
+      </Route>,
+      {
+        wrapper: ({ children }) => (
+          <Router history={history}>{children}</Router>
+        ),
+      }
+    );
+  }
+
+  function rerenderDetail(rerender: (ui: React.ReactElement) => void) {
+    rerender(
+      <Route path={Routes.annotateFile.path}>
+        <ResourceFileDetail />
+      </Route>
+    );
   }
 
   function setOwner(vocabularyIri = Generator.generateUri()) {
-    resource.owner = {
+    (resource as File).owner = {
       iri: Generator.generateUri(),
       label: "Test document",
       vocabulary: { iri: vocabularyIri },
-      files: [resource],
+      files: [resource as File],
     };
     return vocabularyIri;
   }
@@ -112,7 +125,9 @@ describe("ResourceFileDetail", () => {
 
   function mockAnalysisRecord() {
     const vocabularyIri = Generator.generateUri();
-    loadLatestTextAnalysisRecord.mockResolvedValue(
+    (
+      AsyncActions.loadLatestTextAnalysisRecord as unknown as Mock
+    ).mockResolvedValue(
       new TextAnalysisRecord({
         iri: Generator.generateUri(),
         analyzedResource: resource,
@@ -124,30 +139,45 @@ describe("ResourceFileDetail", () => {
   }
 
   it("loads resource on mount", async () => {
-    await renderDetail();
-    expect(loadResource).toHaveBeenCalledWith(
+    renderDetail();
+    await act(async () => {});
+    expect(AsyncActions.loadResource).toHaveBeenCalledWith(
       VocabularyUtils.create(resourceNamespace + resourceName)
     );
+    expect(fakeDispatch).toHaveBeenCalledWith("loadResource");
   });
 
   it("retrieves vocabulary IRI from provided resource when it belongs to a document related to a vocabulary", async () => {
     const vocabularyIri = setOwner();
-    await renderDetail();
+    renderDetail();
+    await act(async () => {});
     expectVocabulary(vocabularyIri);
-    expect(loadLatestTextAnalysisRecord).not.toHaveBeenCalled();
+    expect(AsyncActions.loadLatestTextAnalysisRecord).not.toHaveBeenCalled();
   });
 
   it("retrieves vocabulary IRI from resource when it belongs to a document related to a vocabulary on update", async () => {
     const vocabularyIri = setOwner();
-    const view = await renderDetail({ resource: EMPTY_RESOURCE });
-    await view.update({ resource });
+    resource = EMPTY_RESOURCE;
+    mockSelectors();
+    const view = renderDetail();
+    await act(async () => {});
+    resource = new File({
+      iri: resourceNamespace + resourceName,
+      label: "Test resource",
+      types: [VocabularyUtils.FILE, VocabularyUtils.RESOURCE],
+    });
+    setOwner(vocabularyIri);
+    mockSelectors();
+    rerenderDetail(view.rerender);
+    await act(async () => {});
     expectVocabulary(vocabularyIri);
   });
 
   it("retrieves latest text analysis record for a standalone file on mount", async () => {
     const vocabularyIri = mockAnalysisRecord();
-    await renderDetail();
-    expect(loadLatestTextAnalysisRecord).toHaveBeenCalledWith(
+    renderDetail();
+    await act(async () => {});
+    expect(AsyncActions.loadLatestTextAnalysisRecord).toHaveBeenCalledWith(
       VocabularyUtils.create(resourceNamespace + resourceName)
     );
     await waitFor(() => expectVocabulary(vocabularyIri));
@@ -155,29 +185,52 @@ describe("ResourceFileDetail", () => {
 
   it("retrieves latest text analysis record for a standalone file", async () => {
     const vocabularyIri = mockAnalysisRecord();
-    const view = await renderDetail({ resource: EMPTY_RESOURCE });
-    await view.update({ resource });
-    expect(loadLatestTextAnalysisRecord).toHaveBeenCalledWith(
+    resource = EMPTY_RESOURCE;
+    mockSelectors();
+    const view = renderDetail();
+    await act(async () => {});
+    resource = new File({
+      iri: resourceNamespace + resourceName,
+      label: "Test resource",
+      types: [VocabularyUtils.FILE, VocabularyUtils.RESOURCE],
+    });
+    mockSelectors();
+    rerenderDetail(view.rerender);
+    await act(async () => {});
+    expect(AsyncActions.loadLatestTextAnalysisRecord).toHaveBeenCalledWith(
       VocabularyUtils.create(resourceNamespace + resourceName)
     );
-    expectVocabulary(vocabularyIri);
+    await waitFor(() => expectVocabulary(vocabularyIri));
   });
 
   it("renders vocabulary selector when no text analysis record exists for a standalone file", async () => {
-    const view = await renderDetail({ resource: EMPTY_RESOURCE });
-    await view.update({ resource });
-    expect(loadLatestTextAnalysisRecord).toHaveBeenCalledWith(
+    resource = EMPTY_RESOURCE;
+    mockSelectors();
+    const view = renderDetail();
+    await act(async () => {});
+    resource = new File({
+      iri: resourceNamespace + resourceName,
+      label: "Test resource",
+      types: [VocabularyUtils.FILE, VocabularyUtils.RESOURCE],
+    });
+    mockSelectors();
+    rerenderDetail(view.rerender);
+    await act(async () => {});
+    expect(AsyncActions.loadLatestTextAnalysisRecord).toHaveBeenCalledWith(
       VocabularyUtils.create(resourceNamespace + resourceName)
     );
+    await waitFor(() =>
+      expect(screen.getByText("Vocabulary selector")).toBeInTheDocument()
+    );
     expect(screen.queryByTestId("file-detail")).not.toBeInTheDocument();
-    expect(screen.getByText("Vocabulary selector")).toBeInTheDocument();
   });
 
   it("rechecks for Vocabulary IRI when new File is provided", async () => {
     setOwner();
-    const view = await renderDetail();
+    const view = renderDetail();
+    await act(async () => {});
     const vocabularyIri = Generator.generateUri();
-    const anotherFile = new File({
+    resource = new File({
       iri: Generator.generateUri(),
       label: resourceName,
       owner: {
@@ -188,26 +241,34 @@ describe("ResourceFileDetail", () => {
       },
       types: [VocabularyUtils.FILE, VocabularyUtils.RESOURCE],
     });
-    await view.update({ resource: anotherFile });
+    mockSelectors();
+    rerenderDetail(view.rerender);
+    await act(async () => {});
     expectVocabulary(vocabularyIri);
   });
 
   it("does not attempt to load text analysis record when current resource is empty", async () => {
-    const view = await renderDetail();
-    loadLatestTextAnalysisRecord.mockClear();
-    await view.update({ resource: EMPTY_RESOURCE });
-    expect(loadLatestTextAnalysisRecord).not.toHaveBeenCalled();
+    setOwner();
+    const view = renderDetail();
+    await act(async () => {});
+    (AsyncActions.loadLatestTextAnalysisRecord as unknown as Mock).mockClear();
+    resource = EMPTY_RESOURCE;
+    mockSelectors();
+    rerenderDetail(view.rerender);
+    await act(async () => {});
+    expect(AsyncActions.loadLatestTextAnalysisRecord).not.toHaveBeenCalled();
   });
 
   it("does not attempt to load text analysis record when current resource is not file", async () => {
-    await renderDetail({
-      resource: new Resource({
-        iri: Generator.generateUri(),
-        label: "test resource",
-        types: [VocabularyUtils.RESOURCE],
-      }),
+    resource = new Resource({
+      iri: Generator.generateUri(),
+      label: "test resource",
+      types: [VocabularyUtils.RESOURCE],
     });
-    expect(loadLatestTextAnalysisRecord).not.toHaveBeenCalled();
+    mockSelectors();
+    renderDetail();
+    await act(async () => {});
+    expect(AsyncActions.loadLatestTextAnalysisRecord).not.toHaveBeenCalled();
   });
 
   it("extracts selector of annotation to highlight from route transition payload", async () => {
@@ -217,56 +278,55 @@ describe("ResourceFileDetail", () => {
       exactMatch: "test-term",
       types: [VocabularyUtils.TEXT_QUOTE_SELECTOR],
     };
-    await renderDetail({
-      routeTransitionPayload: { [Routes.annotateFile.name]: { selector } },
-    });
+    routeTransitionPayload = {
+      [Routes.annotateFile.name]: { selector },
+    };
+    mockSelectors();
+    renderDetail();
+    await act(async () => {});
     expect(screen.getByText(selector.exactMatch)).toBeInTheDocument();
   });
 
   it("clears route transition payload for file annotation route after mount", async () => {
-    await renderDetail();
-    expect(popRoutingPayload).toHaveBeenCalled();
+    renderDetail();
+    await act(async () => {});
+    expect(SyncActions.popRoutingPayload).toHaveBeenCalledWith(
+      Routes.annotateFile
+    );
+    expect(fakeDispatch).toHaveBeenCalledWith("popRoutingPayload");
   });
 
   it("reloads resource when filename in URL changes", async () => {
-    const view = await renderDetail();
+    renderDetail();
+    await act(async () => {});
     const newResourceName = "different-resource";
-    await view.update({
-      match: { ...props.match, params: { fileName: newResourceName } },
+    await act(async () => {
+      history.push(url(newResourceName));
     });
-    expect(loadResource).toHaveBeenCalledWith(
+    expect(AsyncActions.loadResource).toHaveBeenCalledWith(
       VocabularyUtils.create(resourceNamespace + newResourceName)
     );
   });
 
   it("reloads resource when namespace in URL changes", async () => {
-    const view = await renderDetail();
+    renderDetail();
+    await act(async () => {});
     const newNamespace = `${Generator.generateUri()}/`;
-    const location = {
-      ...props.location,
-      search: `?fileNamespace=${newNamespace}`,
-    };
-    await view.update({
-      location,
-      match: {
-        ...props.match,
-        url: "http://localhost:3000/" + location.pathname + location.search,
-      },
+    await act(async () => {
+      history.push(url(resourceName, newNamespace));
     });
-    expect(loadResource).toHaveBeenCalledWith(
+    expect(AsyncActions.loadResource).toHaveBeenCalledWith(
       VocabularyUtils.create(newNamespace + resourceName)
     );
   });
 
   it("sets vocabulary IRI in state to undefined to force its reload when namespace in URL changes", async () => {
     const vocabularyIri = setOwner();
-    const view = await renderDetail();
+    renderDetail();
+    await act(async () => {});
     expectVocabulary(vocabularyIri);
-    await view.update({
-      location: {
-        ...props.location,
-        search: `?fileNamespace=${Generator.generateUri()}/`,
-      },
+    await act(async () => {
+      history.push(url(resourceName, `${Generator.generateUri()}/`));
     });
     expect(screen.queryByTestId("file-detail")).not.toBeInTheDocument();
   });
@@ -274,14 +334,23 @@ describe("ResourceFileDetail", () => {
   // Bug #1587
   it("does not reset vocabulary IRI when namespace is only encoded", async () => {
     const vocabularyIri = setOwner();
-    const view = await renderDetail();
+    renderDetail();
+    await act(async () => {});
     expectVocabulary(vocabularyIri);
-    await view.update({
-      location: {
-        ...props.location,
-        search: "?fileNamespace=" + encodeURIComponent(resourceNamespace),
-      },
+    await act(async () => {
+      history.push(
+        `/vocabularies/voc/document/${resourceName}?fileNamespace=` +
+          encodeURIComponent(resourceNamespace)
+      );
     });
     expectVocabulary(vocabularyIri);
+  });
+
+  it("clears resource on unmount", async () => {
+    const view = renderDetail();
+    await act(async () => {});
+    view.unmount();
+    expect(SyncActions.clearResource).toHaveBeenCalled();
+    expect(fakeDispatch).toHaveBeenCalledWith("clearResource");
   });
 });

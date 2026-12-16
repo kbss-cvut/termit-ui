@@ -1,15 +1,28 @@
 import { FileContentDetail } from "../FileContentDetail";
-import VocabularyUtils, { IRI } from "../../../util/VocabularyUtils";
-import { intlFunctions } from "../../../__tests__/environment/IntlUtil";
+import VocabularyUtils from "../../../util/VocabularyUtils";
+import { mockUseI18n } from "../../../__tests__/environment/IntlUtil";
 import {
   flushPromises,
   renderWithIntl,
 } from "../../../__tests__/environment/Environment";
 import { act } from "react";
-import Term from "../../../model/Term";
 import AppNotification from "../../../model/AppNotification";
 import { screen } from "@testing-library/react";
 import en from "../../../i18n/en";
+import * as redux from "react-redux";
+import * as AsyncActions from "../../../action/AsyncActions";
+import * as SyncActions from "../../../action/SyncActions";
+import * as AsyncAnnotatorActions from "../../../action/AsyncAnnotatorActions";
+import { type Mock, vi } from "vitest";
+
+vi.mock("react-redux", async (importOriginal) => {
+  const actual = (await importOriginal()) as any;
+  return {
+    ...actual,
+    useSelector: vi.fn(),
+    useDispatch: vi.fn(),
+  };
+});
 
 vi.mock("../../annotator/Annotator", () => ({
   default: (props: { initialHtml: string }) => (
@@ -22,34 +35,41 @@ describe("FileDetail", () => {
   const vocabularyIri = VocabularyUtils.create(
     "http://vocabulary.org/vocabulary-iri"
   );
-  let fileContent: string;
-  let mockedFunctionLikeProps: {
-    consumeNotification: (notification: AppNotification) => void;
-    loadFileContent: (fileIri: IRI) => Promise<any>;
-    saveFileContent: (fileIri: IRI, fileContent: string) => Promise<any>;
-    clearFileContent: () => void;
-    loadVocabulary: (vocabularyIri: IRI) => void;
-    fetchTerms: (vocabularyIri: IRI) => Promise<Term[]>;
-  };
-  let mockDataProps: {
-    defaultTerms: Term[];
-    notifications: AppNotification[];
-  };
+  let fileContent: string | null;
+  let notifications: AppNotification[];
+  let fakeDispatch: Mock;
+
+  function mockSelectors() {
+    (redux.useSelector as Mock).mockImplementation((selector) =>
+      selector({ fileContent, notifications })
+    );
+  }
 
   beforeEach(() => {
     fileContent = "<html lang='en'><body>Test content</body></html>";
-    mockedFunctionLikeProps = {
-      consumeNotification: vi.fn(),
-      loadFileContent: vi.fn(),
-      saveFileContent: vi.fn(),
-      clearFileContent: vi.fn(),
-      fetchTerms: vi.fn().mockResolvedValue({}),
-      loadVocabulary: vi.fn(),
-    };
-    mockDataProps = {
-      defaultTerms: [],
-      notifications: [],
-    };
+    notifications = [];
+    mockSelectors();
+    fakeDispatch = vi.fn().mockImplementation((action) => action);
+    (redux.useDispatch as Mock).mockReturnValue(fakeDispatch);
+    mockUseI18n();
+    vi.spyOn(AsyncActions, "loadFileContent").mockReturnValue(
+      "loadFileContent" as any
+    );
+    vi.spyOn(AsyncActions, "loadVocabulary").mockReturnValue(
+      "loadVocabulary" as any
+    );
+    vi.spyOn(AsyncActions, "saveFileContent").mockReturnValue(
+      "saveFileContent" as any
+    );
+    vi.spyOn(SyncActions, "clearFileContent").mockReturnValue(
+      "clearFileContent" as any
+    );
+    vi.spyOn(SyncActions, "consumeNotification").mockReturnValue(
+      "consumeNotification" as any
+    );
+    vi.spyOn(AsyncAnnotatorActions, "loadAllTerms").mockResolvedValue(
+      {} as any
+    );
   });
 
   function renderFileContentDetail(
@@ -59,10 +79,6 @@ describe("FileDetail", () => {
       <FileContentDetail
         iri={fileIri}
         vocabularyIri={vocabularyIri}
-        fileContent={fileContent}
-        {...mockDataProps}
-        {...mockedFunctionLikeProps}
-        {...intlFunctions()}
         {...props}
       />
     );
@@ -73,9 +89,8 @@ describe("FileDetail", () => {
     await act(async () => {
       await flushPromises();
     });
-    expect(mockedFunctionLikeProps.loadFileContent).toHaveBeenCalledWith(
-      fileIri
-    );
+    expect(AsyncActions.loadFileContent).toHaveBeenCalledWith(fileIri);
+    expect(fakeDispatch).toHaveBeenCalledWith("loadFileContent");
   });
 
   it("loads vocabulary on mount", async () => {
@@ -83,9 +98,8 @@ describe("FileDetail", () => {
     await act(async () => {
       await flushPromises();
     });
-    expect(mockedFunctionLikeProps.loadVocabulary).toHaveBeenCalledWith(
-      vocabularyIri
-    );
+    expect(AsyncActions.loadVocabulary).toHaveBeenCalledWith(vocabularyIri);
+    expect(fakeDispatch).toHaveBeenCalledWith("loadVocabulary");
   });
 
   it("renders annotator of file content", async () => {
@@ -93,44 +107,42 @@ describe("FileDetail", () => {
     await act(async () => {
       await flushPromises();
     });
-    expect(screen.getByTestId("annotator")).toHaveTextContent(fileContent);
+    expect(screen.getByTestId("annotator")).toHaveTextContent(
+      fileContent as string
+    );
   });
 
   it("fetches all terms within initialization", async () => {
-    mockedFunctionLikeProps.fetchTerms = vi.fn(() => Promise.resolve([]));
     renderFileContentDetail();
     await act(async () => {
       await flushPromises();
     });
-    expect(mockedFunctionLikeProps.fetchTerms).toHaveBeenCalledWith(
-      vocabularyIri
+    expect(AsyncAnnotatorActions.loadAllTerms).toHaveBeenCalledWith(
+      vocabularyIri,
+      true
     );
   });
 
   it("resets file content before unmounting", () => {
     const { unmount } = renderFileContentDetail();
     unmount();
-    expect(mockedFunctionLikeProps.clearFileContent).toHaveBeenCalled();
+    expect(SyncActions.clearFileContent).toHaveBeenCalled();
+    expect(fakeDispatch).toHaveBeenCalledWith("clearFileContent");
   });
 
   it("shows loading mask while content is being loaded", async () => {
-    const { rerender } = renderFileContentDetail({ fileContent: null });
+    fileContent = null;
+    const { rerender } = renderFileContentDetail();
     await act(async () => {
       await flushPromises();
     });
     expect(
       screen.getByText(en.messages["annotator.content.loading"])
     ).toBeInTheDocument();
-    rerender(
-      <FileContentDetail
-        iri={fileIri}
-        vocabularyIri={vocabularyIri}
-        fileContent={fileContent}
-        {...mockDataProps}
-        {...mockedFunctionLikeProps}
-        {...intlFunctions()}
-      />
-    );
+
+    fileContent = "<html lang='en'><body>Test content</body></html>";
+    mockSelectors();
+    rerender(<FileContentDetail iri={fileIri} vocabularyIri={vocabularyIri} />);
     await act(async () => {
       await flushPromises();
     });

@@ -1,7 +1,5 @@
 import * as React from "react";
-import { injectIntl } from "react-intl";
-import withI18n, { HasI18n } from "../hoc/withI18n";
-import { connect } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import TermItState from "../../model/TermItState";
 import {
   loadFileContent,
@@ -17,162 +15,121 @@ import {
 } from "../../action/SyncActions";
 import { TextQuoteSelector } from "../../model/TermOccurrence";
 import Mask from "../misc/Mask";
-import AppNotification from "../../model/AppNotification";
 import NotificationType from "../../model/NotificationType";
 import { loadAllTerms } from "../../action/AsyncAnnotatorActions";
 import PromiseTrackingMask from "../misc/PromiseTrackingMask";
 import { trackPromise } from "react-promise-tracker";
 import ResourceSaveReason from "../annotator/ResourceSaveReason";
+import { useI18n } from "../hook/useI18n";
 
-interface FileDetailProvidedProps {
+interface FileContentDetailProps {
   iri: IRI;
   vocabularyIri: IRI;
   scrollTo?: TextQuoteSelector; // Selector of an annotation to scroll to (and highlight) after rendering
   annotationLanguage?: string;
 }
 
-interface FileDetailOwnProps extends HasI18n {
-  fileContent: string | null;
-  consumeNotification: (notification: AppNotification) => void;
-  notifications: AppNotification[];
-  loadFileContent: (fileIri: IRI) => Promise<any>;
-  saveFileContent: (
-    fileIri: IRI,
-    fileContent: string,
-    reason: ResourceSaveReason
-  ) => Promise<any>;
-  clearFileContent: () => void;
-  loadVocabulary: (vocabularyIri: IRI) => void;
-  fetchTerms: (vocabularyIri: IRI) => Promise<any>;
+function iriToString(iri?: IRI): string | null {
+  return iri ? iri.namespace + iri.fragment : null;
 }
 
-type FileDetailProps = FileDetailOwnProps & FileDetailProvidedProps;
+export const FileContentDetail: React.FC<FileContentDetailProps> = ({
+  iri,
+  vocabularyIri,
+  scrollTo,
+  annotationLanguage,
+}) => {
+  const { i18n } = useI18n();
+  const dispatch: ThunkDispatch = useDispatch();
+  const fileContent = useSelector((state: TermItState) => state.fileContent);
+  const notifications = useSelector(
+    (state: TermItState) => state.notifications
+  );
+  const [fileContentId, setFileContentId] = React.useState(1);
 
-interface FileDetailState {
-  fileContentId: number;
-}
+  const iriString = iriToString(iri);
+  const vocabularyIriString = iriToString(vocabularyIri);
 
-export class FileContentDetail extends React.Component<
-  FileDetailProps,
-  FileDetailState
-> {
-  constructor(props: FileDetailProps) {
-    super(props);
-    this.state = {
-      fileContentId: 1,
-    };
-  }
+  const loadFileContentData = React.useCallback((): void => {
+    dispatch(
+      loadFileContent({
+        fragment: iri.fragment,
+        namespace: iri.namespace,
+      })
+    );
+  }, [dispatch, iri.fragment, iri.namespace]);
 
-  private loadFileContentData = (): void => {
-    this.props.loadFileContent({
-      fragment: this.props.iri.fragment,
-      namespace: this.props.iri.namespace,
-    });
-  };
+  const initializeTermFetching = React.useCallback((): void => {
+    trackPromise(dispatch(loadAllTerms(vocabularyIri, true)), "annotator");
+  }, [dispatch, vocabularyIri]);
 
-  private initializeTermFetching = (): void => {
-    trackPromise(this.props.fetchTerms(this.props.vocabularyIri), "annotator");
-  };
+  React.useEffect(() => {
+    loadFileContentData();
+    initializeTermFetching();
+    dispatch(loadVocabulary(vocabularyIri));
+  }, [
+    dispatch,
+    iriString,
+    vocabularyIriString,
+    loadFileContentData,
+    initializeTermFetching,
+    vocabularyIri,
+  ]);
 
-  public componentDidMount(): void {
-    this.loadFileContentData();
-    this.initializeTermFetching();
-    this.props.loadVocabulary(this.props.vocabularyIri);
-  }
-
-  public componentDidUpdate(prevProps: FileDetailProps): void {
-    if (
-      isDifferent(this.props.iri, prevProps.iri) ||
-      isDifferent(this.props.vocabularyIri, prevProps.vocabularyIri)
-    ) {
-      this.loadFileContentData();
-      this.initializeTermFetching();
-      this.props.loadVocabulary(this.props.vocabularyIri);
-    }
-
-    const analysisFinishedNotification = this.props.notifications.find(
+  React.useEffect(() => {
+    const analysisFinishedNotification = notifications.find(
       (n) => n.source.type === NotificationType.TEXT_ANALYSIS_FINISHED
     );
     if (analysisFinishedNotification) {
-      this.props.consumeNotification(analysisFinishedNotification);
-      this.loadFileContentData();
-      this.initializeTermFetching();
+      dispatch(consumeNotification(analysisFinishedNotification));
+      loadFileContentData();
+      initializeTermFetching();
     }
+  }, [dispatch, notifications, loadFileContentData, initializeTermFetching]);
 
-    if (prevProps.fileContent !== this.props.fileContent) {
-      this.setState({ fileContentId: this.state.fileContentId + 1 });
-    }
-  }
+  React.useEffect(() => {
+    setFileContentId((id) => id + 1);
+  }, [fileContent]);
 
-  public componentWillUnmount(): void {
-    this.props.clearFileContent();
-  }
+  React.useEffect(() => {
+    return () => {
+      dispatch(clearFileContent());
+    };
+  }, [dispatch]);
 
-  private onUpdate = (newFileContent: string, reason: ResourceSaveReason) => {
+  const onUpdate = (newFileContent: string, reason: ResourceSaveReason) => {
     return trackPromise(
-      this.props.saveFileContent(
-        {
-          fragment: this.props.iri.fragment,
-          namespace: this.props.iri.namespace,
-        },
-        newFileContent,
-        reason
-      ),
+      dispatch(
+        saveFileContent(
+          {
+            fragment: iri.fragment,
+            namespace: iri.namespace,
+          },
+          newFileContent,
+          reason
+        )
+      ).then(() => undefined),
       "annotator"
     );
   };
 
-  public render() {
-    if (!this.props.fileContent) {
-      return <Mask text={this.props.i18n("annotator.content.loading")} />;
-    }
-    return (
-      <>
-        <PromiseTrackingMask area="annotator" coverViewport={true} />
-        <Annotator
-          key={this.state.fileContentId}
-          fileIri={this.props.iri}
-          vocabularyIri={this.props.vocabularyIri}
-          initialHtml={this.props.fileContent}
-          scrollTo={this.props.scrollTo}
-          onUpdate={this.onUpdate}
-          annotationLanguage={this.props.annotationLanguage}
-        />
-      </>
-    );
+  if (!fileContent) {
+    return <Mask text={i18n("annotator.content.loading")} />;
   }
-}
+  return (
+    <>
+      <PromiseTrackingMask area="annotator" coverViewport={true} />
+      <Annotator
+        key={fileContentId}
+        fileIri={iri}
+        vocabularyIri={vocabularyIri}
+        initialHtml={fileContent}
+        scrollTo={scrollTo}
+        onUpdate={onUpdate}
+        annotationLanguage={annotationLanguage}
+      />
+    </>
+  );
+};
 
-function isDifferent(iri1?: IRI, iri2?: IRI): boolean {
-  const iri1Str = iri1 ? iri1!.namespace + iri1!.fragment : null;
-  const iri2Str = iri2 ? iri2!.namespace + iri2!.fragment : null;
-
-  return iri1Str !== iri2Str;
-}
-
-export default connect(
-  (state: TermItState) => {
-    return {
-      fileContent: state.fileContent,
-      notifications: state.notifications,
-      intl: state.intl,
-    };
-  },
-  (dispatch: ThunkDispatch) => {
-    return {
-      loadFileContent: (fileIri: IRI) => dispatch(loadFileContent(fileIri)),
-      saveFileContent: (
-        fileIri: IRI,
-        fileContent: string,
-        reason: ResourceSaveReason
-      ) => dispatch(saveFileContent(fileIri, fileContent, reason)),
-      clearFileContent: () => dispatch(clearFileContent()),
-      loadVocabulary: (vocabularyIri: IRI) =>
-        dispatch(loadVocabulary(vocabularyIri)),
-      fetchTerms: (vocabularyIri: IRI) =>
-        dispatch(loadAllTerms(vocabularyIri, true)),
-      consumeNotification: (notification: AppNotification) =>
-        dispatch(consumeNotification(notification)),
-    };
-  }
-)(injectIntl(withI18n(FileContentDetail)));
+export default FileContentDetail;

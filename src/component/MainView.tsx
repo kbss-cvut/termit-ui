@@ -1,15 +1,12 @@
 import * as React from "react";
 import classNames from "classnames";
-import { injectIntl } from "react-intl";
-import withI18n, { HasI18n } from "./hoc/withI18n";
-import withLoading from "./hoc/withLoading";
-import { connect } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import TermItState from "../model/TermItState";
 import { Container, Jumbotron, Nav, Navbar } from "reactstrap";
-import User, { EMPTY_USER } from "../model/User";
+import { EMPTY_USER } from "../model/User";
 import Routes from "../util/Routes";
 import Footer from "./footer/Footer";
-import { Route, RouteComponentProps, Switch, withRouter } from "react-router";
+import { Route, Switch, useLocation } from "react-router";
 import Messages from "./message/Messages";
 import NavbarSearch from "./search/label/NavbarSearch";
 import { ThunkDispatch } from "../util/Types";
@@ -24,12 +21,13 @@ import Utils from "../util/Utils";
 import Mask from "./misc/Mask";
 import "./MainView.scss";
 import Routing from "../util/Routing";
-import { Configuration, DEFAULT_CONFIGURATION } from "../model/Configuration";
+import { DEFAULT_CONFIGURATION } from "../model/Configuration";
 import Breadcrumbs from "./breadcrumb/Breadcrumbs";
 import { loadTermStates } from "../action/AsyncActions";
 import { LongRunningTasksStatus } from "./main/LongRunningTasksStatus";
 import SearchListenerHelper from "./search/SearchListenerHelper";
 import { Banner } from "./main/Banner";
+import { useI18n } from "./hook/useI18n";
 
 const AdministrationRoute = React.lazy(
   () => import("./administration/AdministrationRoute")
@@ -40,56 +38,54 @@ const VocabularyManagementRoute = React.lazy(
 const Statistics = React.lazy(() => import("./statistics/Statistics"));
 const AdvancedSearch = React.lazy(() => import("./search/AdvancedSearch"));
 
-interface MainViewProps extends HasI18n, RouteComponentProps<any> {
-  user: User;
-  configuration: Configuration;
-  loadUser: () => Promise<any>;
-  loadTermStates: () => void;
-  sidebarExpanded: boolean;
-  desktopView: boolean;
-  changeView: () => void;
-}
+export const MainView: React.FC = () => {
+  const { i18n } = useI18n();
+  const dispatch: ThunkDispatch = useDispatch();
+  const location = useLocation();
+  const loading = useSelector((state: TermItState) => state.loading);
+  const user = useSelector((state: TermItState) => state.user);
+  const configuration = useSelector(
+    (state: TermItState) => state.configuration
+  );
+  const sidebarExpanded = useSelector(
+    (state: TermItState) => state.sidebarExpanded
+  );
+  const desktopView = useSelector((state: TermItState) => state.desktopView);
 
-export class MainView extends React.Component<MainViewProps> {
-  constructor(props: MainViewProps) {
-    super(props);
-  }
+  const desktopViewRef = React.useRef(desktopView);
+  desktopViewRef.current = desktopView;
+  const userRef = React.useRef(user);
+  userRef.current = user;
 
-  public componentDidMount(): void {
-    this.props.loadTermStates();
-    if (this.props.user === EMPTY_USER) {
+  React.useEffect(() => {
+    dispatch(loadTermStates());
+    if (userRef.current === EMPTY_USER) {
       Routing.saveOriginalTarget();
-      this.props.loadUser();
+      dispatch(loadUser());
     }
 
-    window.addEventListener("resize", this.handleResize, false);
-  }
+    const handleResize = (): void => {
+      if (Utils.isDesktopView() !== desktopViewRef.current) {
+        dispatch(changeView());
+      }
+    };
+    window.addEventListener("resize", handleResize, false);
+    return () => window.removeEventListener("resize", handleResize, false);
+  }, [dispatch]);
 
-  public componentWillUnmount(): void {
-    window.removeEventListener("resize", this.handleResize, false);
-  }
+  const isDashboardRoute = location.pathname === Routes.dashboard.path;
 
-  private handleResize = (): void => {
-    if (Utils.isDesktopView() !== this.props.desktopView) {
-      this.props.changeView();
-    }
-  };
-
-  private isDashboardRoute() {
-    return this.props.location.pathname === Routes.dashboard.path;
-  }
-
-  public render() {
-    const { i18n, user, sidebarExpanded, desktopView } = this.props;
-
-    if (
-      user === EMPTY_USER ||
-      this.props.configuration === DEFAULT_CONFIGURATION
-    ) {
-      return this.renderPlaceholder();
-    }
-
-    return (
+  let content;
+  if (user === EMPTY_USER || configuration === DEFAULT_CONFIGURATION) {
+    content = (
+      <div id="loading-placeholder" className="wrapper center">
+        <Jumbotron>
+          <h1>{i18n("message.welcome")}</h1>
+        </Jumbotron>
+      </div>
+    );
+  } else {
+    content = (
       <div className="main-container">
         <SearchListenerHelper />
         <Sidebar />
@@ -108,7 +104,7 @@ export class MainView extends React.Component<MainViewProps> {
                 id="navbar"
                 light={true}
                 fixed="top"
-                className={classNames("bg-white", "navbar-top", "d-flex")}
+                className="bg-white navbar-top d-flex"
               >
                 <Nav navbar={true} className="nav-search">
                   <NavbarSearch navbar={true} />
@@ -125,7 +121,7 @@ export class MainView extends React.Component<MainViewProps> {
               </Navbar>
             )}
 
-            {!this.isDashboardRoute() && (
+            {!isDashboardRoute && (
               <Breadcrumbs className="breadcrumb-bar" separator="/" />
             )}
           </header>
@@ -134,7 +130,7 @@ export class MainView extends React.Component<MainViewProps> {
             id="content-container"
             fluid={true}
             className={classNames("pt-3", "flex-grow-1", {
-              "content-container-dashboard": this.isDashboardRoute(),
+              "content-container-dashboard": isDashboardRoute,
             })}
           >
             <React.Suspense fallback={<Mask />}>
@@ -174,41 +170,12 @@ export class MainView extends React.Component<MainViewProps> {
     );
   }
 
-  private renderPlaceholder() {
-    return (
-      <div id="loading-placeholder" className="wrapper center">
-        <Jumbotron>
-          <h1>{this.props.i18n("message.welcome")}</h1>
-        </Jumbotron>
-      </div>
-    );
-  }
-}
+  return (
+    <div className="app-container relative">
+      {loading && <Mask />}
+      {content}
+    </div>
+  );
+};
 
-export default connect(
-  (state: TermItState) => {
-    return {
-      loading: state.loading,
-      user: state.user,
-      configuration: state.configuration,
-      intl: state.intl, // Pass intl in props to force UI re-render on language switch
-      sidebarExpanded: state.sidebarExpanded,
-      desktopView: state.desktopView,
-    };
-  },
-  (dispatch: ThunkDispatch) => {
-    return {
-      loadUser: () => dispatch(loadUser()),
-      changeView: () => dispatch(changeView()),
-      loadTermStates: () => dispatch(loadTermStates()),
-    };
-  }
-)(
-  injectIntl(
-    withI18n(
-      withLoading(withRouter(MainView), {
-        containerClass: "app-container",
-      })
-    )
-  )
-);
+export default MainView;

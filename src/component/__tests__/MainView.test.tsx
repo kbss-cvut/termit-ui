@@ -5,14 +5,26 @@ import {
   Configuration,
   DEFAULT_CONFIGURATION,
 } from "../../model/Configuration";
-import { intlFunctions } from "../../__tests__/environment/IntlUtil";
-import { createMemoryHistory } from "history";
-import { match, routingProps } from "../../__tests__/environment/TestUtil";
+import { mockUseI18n } from "../../__tests__/environment/IntlUtil";
 import Generator from "../../__tests__/environment/Generator";
 import Constants from "../../util/Constants";
 import { renderWithIntl } from "../../__tests__/environment/Environment";
 import { MemoryRouter } from "react-router";
-import { vi } from "vitest";
+import TermItState from "../../model/TermItState";
+import * as redux from "react-redux";
+import * as AsyncUserActions from "../../action/AsyncUserActions";
+import * as AsyncActions from "../../action/AsyncActions";
+import * as SyncActions from "../../action/SyncActions";
+import type { Mock } from "vitest";
+
+vi.mock("react-redux", async (importOriginal) => {
+  const actual = (await importOriginal()) as any;
+  return {
+    ...actual,
+    useSelector: vi.fn(),
+    useDispatch: vi.fn(),
+  };
+});
 
 // MainView pulls in the whole application tree (sidebar, dashboard widgets, lazy-loaded
 // route modules, ...). Since RTL - unlike Enzyme's shallow rendering - always renders the
@@ -53,11 +65,6 @@ vi.mock("../search/AdvancedSearch", () => ({
 }));
 
 describe("MainView", () => {
-  let loadUser: () => Promise<any>;
-  let logout: () => void;
-  let changeView: () => void;
-  let loadTermStates: () => void;
-
   const nonEmptyUser = new User({
     firstName: "Catherine",
     lastName: "Halsey",
@@ -73,122 +80,95 @@ describe("MainView", () => {
     indexedLanguages: [],
   };
 
-  let actions: {
-    loadUser: () => Promise<any>;
-    logout: () => void;
-    changeView: () => void;
-    loadTermStates: () => void;
-  };
+  let user: User;
+  let config: Configuration;
+  let desktopView: boolean;
+  let fakeDispatch: Mock;
+
+  function mockSelectors() {
+    (redux.useSelector as Mock).mockImplementation((selector) =>
+      selector(
+        Object.assign(new TermItState(), {
+          loading: false,
+          user,
+          configuration: config,
+          sidebarExpanded: true,
+          desktopView,
+        })
+      )
+    );
+  }
 
   beforeEach(() => {
-    loadUser = vi.fn().mockResolvedValue({});
-    logout = vi.fn();
-    changeView = vi.fn();
-    loadTermStates = vi.fn();
-    actions = {
-      loadUser,
-      logout,
-      changeView,
-      loadTermStates,
-    };
+    vi.clearAllMocks();
+    user = nonEmptyUser;
+    config = configuration;
+    desktopView = true;
+    fakeDispatch = vi.fn().mockImplementation((action) => action);
+    (redux.useDispatch as Mock).mockReturnValue(fakeDispatch);
+    mockSelectors();
+    mockUseI18n();
+    vi.spyOn(AsyncUserActions, "loadUser").mockResolvedValue({} as any);
+    vi.spyOn(AsyncActions, "loadTermStates").mockReturnValue(
+      "loadTermStates" as any
+    );
+    vi.spyOn(SyncActions, "changeView").mockReturnValue("changeView" as any);
   });
 
-  function renderMainView(props: any, pathname: string = "/") {
+  function renderMainView(pathname: string = "/") {
     return renderWithIntl(
       <MemoryRouter initialEntries={[pathname]}>
-        <MainView
-          {...actions}
-          {...intlFunctions()}
-          {...routingProps()}
-          {...props}
-        />
+        <MainView />
       </MemoryRouter>
     );
   }
 
   describe("component mount", () => {
     it("loads user on mount", () => {
-      renderMainView({
-        user: EMPTY_USER,
-        sidebarExpanded: true,
-        desktopView: true,
-        configuration: DEFAULT_CONFIGURATION,
-      });
-      expect(loadUser).toHaveBeenCalled();
+      user = EMPTY_USER;
+      config = DEFAULT_CONFIGURATION;
+      mockSelectors();
+      renderMainView();
+      expect(AsyncUserActions.loadUser).toHaveBeenCalled();
+      expect(AsyncActions.loadTermStates).toHaveBeenCalled();
     });
 
     it("does not load user when it is already present in store", () => {
-      renderMainView({
-        user: nonEmptyUser,
-        sidebarExpanded: true,
-        desktopView: true,
-        configuration: DEFAULT_CONFIGURATION,
-      });
-      expect(loadUser).not.toHaveBeenCalled();
+      config = DEFAULT_CONFIGURATION;
+      mockSelectors();
+      renderMainView();
+      expect(AsyncUserActions.loadUser).not.toHaveBeenCalled();
     });
 
     it("renders placeholder UI when user is being loaded", () => {
-      const { container } = renderMainView({
-        user: EMPTY_USER,
-        sidebarExpanded: true,
-        desktopView: true,
-        configuration: DEFAULT_CONFIGURATION,
-      });
+      user = EMPTY_USER;
+      config = DEFAULT_CONFIGURATION;
+      mockSelectors();
+      const { container } = renderMainView();
       expect(container.querySelector("#loading-placeholder")).toBeTruthy();
     });
   });
 
   it("does not render breadcrumb on dashboard", () => {
-    const { container } = renderMainView({
-      user: nonEmptyUser,
-      sidebarExpanded: true,
-      desktopView: true,
-      configuration: DEFAULT_CONFIGURATION,
-    });
+    const { container } = renderMainView("/");
     expect(container.querySelector(".breadcrumb-bar")).toBeFalsy();
   });
 
   it("renders breadcrumb on route different to dashboard", async () => {
-    const locationVocabularies = {
-      pathname: "/vocabularies",
-      search: "",
-      hash: "",
-      state: {},
-    };
-
-    const { container } = renderMainView(
-      {
-        user: nonEmptyUser,
-        sidebarExpanded: true,
-        desktopView: true,
-        configuration,
-        history: createMemoryHistory(),
-        location: locationVocabularies,
-        match: match(),
-      },
-      "/vocabularies"
-    );
+    const { container } = renderMainView("/vocabularies");
     await screen.findByTestId("vocabulary-management-route");
     expect(container.querySelector(".breadcrumb-bar")).toBeTruthy();
   });
 
   it("renders navbar on >= 768px", () => {
-    const { container } = renderMainView({
-      user: nonEmptyUser,
-      sidebarExpanded: true,
-      desktopView: true,
-      configuration,
-    });
+    const { container } = renderMainView();
     expect(container.querySelector("#navbar")).toBeTruthy();
   });
 
   it("does not render navbar on > 768px", () => {
-    const { container } = renderMainView({
-      user: nonEmptyUser,
-      sidebarExpanded: true,
-      desktopView: false,
-      configuration,
-    });
+    desktopView = false;
+    mockSelectors();
+    const { container } = renderMainView();
     expect(container.querySelector("#navbar")).toBeFalsy();
   });
 });
