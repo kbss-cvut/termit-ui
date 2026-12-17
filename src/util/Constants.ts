@@ -136,7 +136,7 @@ const constants = {
   ANNOTATOR_TUTORIAL: {} as Record<string, string>,
   TIMESTAMP_PARAM_FORMAT: "yyyyMMdd'T'HHmmss'Z'",
   // Use a timestamp old enough to pre-date all deployments of TermIt to use as original file requested timestamp
-  ORIGINAL_FILE_TIMESTAMP: "20000101'T'000000'Z'",
+  ORIGINAL_FILE_TIMESTAMP: "20000101T000001Z",
   FTS_SNIPPET_TEXT_SIZE: 250,
   // Search debounce delay in milliseconds
   SEARCH_DEBOUNCE_DELAY: 400,
