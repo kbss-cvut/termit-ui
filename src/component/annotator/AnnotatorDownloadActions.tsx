@@ -11,9 +11,8 @@ import { FaCloudDownloadAlt } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import { ThunkDispatch } from "../../util/Types";
 import { trackPromise } from "react-promise-tracker";
-import { DateTime } from "luxon";
-import Constants from "../../util/Constants";
 import { exportFileContent } from "../../action/AsyncResourceActions";
+import Constants from "../../util/Constants";
 
 const AnnotatorDownloadActions: React.FC<{ fileIri: IRI }> = ({ fileIri }) => {
   const { i18n } = useI18n();
@@ -23,11 +22,10 @@ const AnnotatorDownloadActions: React.FC<{ fileIri: IRI }> = ({ fileIri }) => {
     trackPromise(dispatch(exportFileContent(fileIri)), "annotator");
   };
   const downloadOriginalFile = () => {
-    const timestamp = DateTime.fromMillis(0).toFormat(
-      Constants.TIMESTAMP_PARAM_FORMAT
-    );
     trackPromise(
-      dispatch(exportFileContent(fileIri, { at: timestamp })),
+      dispatch(
+        exportFileContent(fileIri, { at: Constants.ORIGINAL_FILE_TIMESTAMP })
+      ),
       "annotator"
     );
   };

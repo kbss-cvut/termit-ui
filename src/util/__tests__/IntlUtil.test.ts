@@ -1,4 +1,5 @@
 import {
+  ensureLocaleLoaded,
   getLanguages,
   loadInitialLocalizationData,
   loadLocalizationData,
@@ -17,6 +18,11 @@ import { pluralLangString } from "../../model/MultilingualString";
 vi.mock("../BrowserStorage");
 
 describe("IntlUtil", () => {
+  beforeAll(async () => {
+    // Non-default locales are lazy-loaded; make them available synchronously
+    await Promise.all([ensureLocaleLoaded("cs"), ensureLocaleLoaded("de")]);
+  });
+
   beforeEach(() => {
     vi.resetAllMocks();
   });

@@ -17,7 +17,6 @@ import AddFile from "./AddFile";
 import RemoveFile from "./RemoveFile";
 import ModifyFile from "./ModifyFile";
 import FileContentActions from "./FileContentActions";
-import { DateTime } from "luxon";
 import Constants from "../../../util/Constants";
 import AccessLevel, { hasAccess } from "../../../model/acl/AccessLevel";
 import { IfAuthorized } from "react-authorization";
@@ -73,12 +72,9 @@ export const DocumentFiles = (props: DocumentFilesProps) => {
   const downloadFile = (termitFile: TermItFile) =>
     dispatch(exportFileContent(VocabularyUtils.create(termitFile.iri)));
   const downloadOriginal = (termitFile: TermItFile) => {
-    const timestamp = DateTime.fromMillis(0).toFormat(
-      Constants.TIMESTAMP_PARAM_FORMAT
-    );
     dispatch(
       exportFileContent(VocabularyUtils.create(termitFile.iri), {
-        at: timestamp,
+        at: Constants.ORIGINAL_FILE_TIMESTAMP,
       })
     );
   };

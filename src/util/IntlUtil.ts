@@ -5,23 +5,56 @@ import Utils from "./Utils";
 import ISO6391 from "iso-639-1";
 
 import enMessages from "../i18n/en";
-import csMessages from "../i18n/cs";
-import deMessages from "../i18n/de";
 
-const messagesMap: Record<
-  string,
-  { locale: string; messages: Record<string, string> }
-> = {
+const messagesMap: Record<string, IntlData> = {
   en: enMessages,
-  cs: csMessages,
-  de: deMessages,
 };
 
-export function loadInitialLocalizationData(): IntlData {
+// Non-default locales are loaded on demand to keep them out of the
+// entry-point bundle
+const localeLoaders: Record<string, () => Promise<{ default: IntlData }>> = {
+  cs: () => import("../i18n/cs"),
+  de: () => import("../i18n/de"),
+};
+
+/**
+ * Asynchronously loads localization data for the specified language code and
+ * makes it available to {@link loadLocalizationData}.
+ * @param code Short language code, e.g. "cs"
+ */
+export async function ensureLocaleLoaded(code: string): Promise<IntlData> {
+  if (!messagesMap[code] && localeLoaders[code]) {
+    messagesMap[code] = (await localeLoaders[code]()).default;
+  }
+  return messagesMap[code] || enMessages;
+}
+
+/**
+ * Determines the preferred application language (browser storage or
+ * navigator), without loading its localization data.
+ */
+export function resolvePreferredLanguageCode(): string {
   const prefLang = BrowserStorage.get(Constants.STORAGE_LANG_KEY);
   const lang = prefLang ? prefLang : navigator.language;
   const langObj = Object.values(Constants.LANG).find((loc) =>
     loc.isoCode.some((v) => lang.startsWith(v))
+  );
+  return langObj ? langObj.isoCode[0] : Constants.LANG.EN.isoCode[0];
+}
+
+/**
+ * Starts loading all non-default locales in the background so that a later
+ * language switch does not have to wait for the download.
+ */
+export function preloadLocales(): void {
+  Object.keys(localeLoaders).forEach((code) => {
+    void ensureLocaleLoaded(code);
+  });
+}
+
+export function loadInitialLocalizationData(): IntlData {
+  const langObj = Object.values(Constants.LANG).find(
+    (loc) => loc.isoCode[0] === resolvePreferredLanguageCode()
   );
   if (langObj) {
     setHtmlLanguage(langObj.locale);
@@ -32,7 +65,7 @@ export function loadInitialLocalizationData(): IntlData {
 }
 
 export function loadLocalizationData(code: string): IntlData {
-  return messagesMap[code];
+  return messagesMap[code] || enMessages;
 }
 
 export function saveLanguagePreference(language: string): void {

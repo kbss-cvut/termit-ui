@@ -12,6 +12,7 @@ import {
 } from "reactstrap";
 import classNames from "classnames";
 import { useI18n } from "../hook/useI18n";
+import { ensureLocaleLoaded } from "../../util/IntlUtil";
 
 const LanguageSelector: React.FC<{
   fixed: boolean;
@@ -25,7 +26,9 @@ const LanguageSelector: React.FC<{
     if (language === lang.locale) {
       return;
     }
-    dispatch(switchLanguage(lang));
+    ensureLocaleLoaded(lang.isoCode[0]).then(() =>
+      dispatch(switchLanguage(lang))
+    );
   };
 
   const selectedLanguage = Object.values(Constants.LANG).find(

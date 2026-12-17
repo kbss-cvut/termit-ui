@@ -2,7 +2,7 @@
  * Vocabulary used by the application ontological model.
  */
 import en from "../i18n/en";
-import cs from "../i18n/cs";
+import { loadLocalizationData } from "./IntlUtil";
 
 export interface IRI {
   namespace?: string;
@@ -240,7 +240,8 @@ export function getShortVocabularyLabel(iri: string): string {
   const removedDuplicates = lastIriPart.replace(/([^a-zA-Z0-9])\1{2,}/g, "$1");
   // Remove slovnik/vocabulary and everything before it (typically test-vocabulary-...)
   const vocTypeEn = en.messages["type.vocabulary"].toLowerCase();
-  const vocTypeCs = cs.messages["type.vocabulary"].toLowerCase();
+  const vocTypeCs =
+    loadLocalizationData("cs").messages["type.vocabulary"].toLowerCase();
   let removedTypeLabel = "";
   if (removedDuplicates.indexOf(vocTypeEn) !== -1) {
     removedTypeLabel = removedDuplicates.substring(

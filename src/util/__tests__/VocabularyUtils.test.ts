@@ -6,8 +6,11 @@ import VocabularyUtils, {
   IRI,
   IRIImpl,
 } from "../VocabularyUtils";
+import { ensureLocaleLoaded } from "../IntlUtil";
 
 describe("VocabularyUtils", () => {
+  beforeAll(() => ensureLocaleLoaded("cs"));
+
   const namespace = VocabularyUtils.PREFIX;
 
   describe("getFragment", () => {

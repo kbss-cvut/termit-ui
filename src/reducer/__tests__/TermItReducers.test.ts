@@ -49,6 +49,7 @@ import Routes from "../../util/Routes";
 import { langString } from "../../model/MultilingualString";
 import { Configuration } from "../../model/Configuration";
 import { removeSearchListener } from "../../action/SearchActions";
+import { ensureLocaleLoaded } from "../../util/IntlUtil";
 import JsonLdUtils from "../../util/JsonLdUtils";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -264,10 +265,9 @@ describe("Reducers", () => {
   describe("intl", () => {
     it("loads localization data on action", async () => {
       const action = switchLanguage(Constants.LANG.CS);
+      const intl = await ensureLocaleLoaded(Constants.LANG.CS.isoCode[0]);
       expect(reducers(stateToPlainObject(initialState), action)).toEqual(
-        Object.assign({}, initialState, {
-          intl: await import("../../i18n/cs").then((module) => module.default),
-        })
+        Object.assign({}, initialState, { intl })
       );
     });
   });

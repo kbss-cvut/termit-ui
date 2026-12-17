@@ -16,7 +16,9 @@ import Utils from "../../util/Utils";
 import { useI18n } from "../hook/useI18n";
 import "easymde/dist/easymde.min.css";
 import "./MarkdownEditor.scss";
-import { marked } from "marked";
+// Reuses the marked instance bundled with easymde instead of a separate copy
+// (the .cjs path matches easymde's own require("marked") resolution)
+import { marked } from "easymde/node_modules/marked/lib/marked.cjs";
 
 interface MarkdownEditorProps {
   name: string;
@@ -126,8 +128,7 @@ function removeListStyleWhenCheckbox(htmlText: string): string {
  * - easymde: 2.15.0 -> 2.18.0
  * - react-simplemde-editor: ^5.0.2 -> ^5.2.0
  *
- * Added package:
- * - marked: ^9.1.6 (v10s drops support for node v16)
+ * The marked package bundled with easymde is used for the renderer below.
  *
  * To keep the editor working, this function will substitute the preview renderer in EasyMDE (until it gets somehow fixed).
  * @see https://github.com/Ionaru/easy-markdown-editor/blob/a6b121f2e6436fb3b7e3705fe5ca1ba1c991e0a9/src/js/easymde.js#L2059

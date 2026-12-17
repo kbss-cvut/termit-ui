@@ -1,14 +1,13 @@
 import * as React from "react";
 import Term, { TermData } from "../../model/Term";
 import { AnnotationSpanProps } from "./Annotator";
-import {
-  Parser as HtmlToReactParser,
-  ProcessNodeDefinitions,
-} from "html-to-react";
-import {
-  Element as DomHandlerElement,
-  ChildNode as DomHandlerNode,
-} from "domhandler";
+import parse, {
+  domToReact,
+  DOMNode,
+  Element,
+  HTMLReactParserOptions,
+} from "html-react-parser";
+import { ChildNode as DomHandlerNode } from "domhandler";
 import AnnotationDomHelper from "./AnnotationDomHelper";
 import HtmlParserUtils from "./HtmlParserUtils";
 import Annotation from "./Annotation";
@@ -31,27 +30,18 @@ interface AnnotatorContentProps {
 }
 
 const ANNOTATION_MINIMUM_SCORE_THRESHOLD = 0.65;
-const PREPROCESSING_INSTRUCTIONS = [
-  {
-    shouldPreprocessNode: (node: any): boolean =>
-      node.name && node.name === "a",
-    preprocessNode: (node: any) => {
-      // Remove href from relative links, absolute links will open in blank tab
-      if (!Utils.isLink(node.attribs.href)) {
-        node.attribs["data-href"] = node.attribs.href;
-        delete node.attribs.href;
-      } else {
-        node.attribs["data-target"] = node.attribs.target;
-        node.attribs["target"] = "_blank";
-        node.attribs["data-rel"] = node.attribs.rel;
-        node.attribs["rel"] = "noopener noreferrer";
-      }
-    },
-  },
-];
 
-function trueFunc() {
-  return true;
+function preprocessAnchorNode(node: Element) {
+  // Remove href from relative links, absolute links will open in blank tab
+  if (!Utils.isLink(node.attribs.href)) {
+    node.attribs["data-href"] = node.attribs.href;
+    delete node.attribs.href;
+  } else {
+    node.attribs["data-target"] = node.attribs.target;
+    node.attribs["target"] = "_blank";
+    node.attribs["data-rel"] = node.attribs.rel;
+    node.attribs["rel"] = "noopener noreferrer";
+  }
 }
 
 const AnnotatorContent: React.FC<AnnotatorContentProps> = (props) => {
@@ -70,71 +60,65 @@ const AnnotatorContent: React.FC<AnnotatorContentProps> = (props) => {
 
   // Using memoization to skip processing and re-rendering of the content DOM in case it hasn't changed
   const reactComponents = React.useMemo(() => {
-    const htmlToReactParser = new HtmlToReactParser();
-    const processNodeDefinitions = new ProcessNodeDefinitions(React);
-    const processingInstructions = [
-      {
+    const options: HTMLReactParserOptions = {
+      replace: (node) => {
+        // Element from html-react-parser resolves to the same domhandler
+        // class that html-dom-parser instantiates
+        if (!(node instanceof Element)) {
+          return;
+        }
+        if (node.name === "a") {
+          preprocessAnchorNode(node);
+          return;
+        }
         // Custom annotated element processing
-        shouldProcessNode: (node: any): boolean =>
-          AnnotationDomHelper.isAnnotation(node, prefixMap),
-        processNode: (node: DomHandlerNode, children?: React.ReactNode[]) => {
-          const elem = node as DomHandlerElement;
-          // filter annotations by score
-          if (
-            !AnnotationDomHelper.isAnnotationWithMinimumScore(
-              elem,
-              ANNOTATION_MINIMUM_SCORE_THRESHOLD
-            )
-          ) {
-            return (
-              <React.Fragment key={elem.attribs.about}>
-                {children}
-              </React.Fragment>
-            );
-          }
-          const sticky = stickyAnnotationId === elem.attribs.about;
-
-          const attribs = HtmlParserUtils.resolveRDFAttributes(
-            elem.attribs,
-            prefixMap
-          );
-
+        if (!AnnotationDomHelper.isAnnotation(node, prefixMap)) {
+          return;
+        }
+        const children = domToReact(node.children as DOMNode[], options);
+        // filter annotations by score
+        if (
+          !AnnotationDomHelper.isAnnotationWithMinimumScore(
+            node,
+            ANNOTATION_MINIMUM_SCORE_THRESHOLD
+          )
+        ) {
           return (
-            <Annotation
-              key={elem.attribs.about}
-              tag={elem.name}
-              onRemove={onRemove}
-              onUpdate={onUpdate}
-              onResetSticky={onResetSticky}
-              onCreateTerm={onCreateTerm}
-              sticky={sticky}
-              text={HtmlDomUtils.getTextContent(node)}
-              accessLevel={accessLevel}
-              highlight={
-                highlightedTerm !== null &&
-                elem.attribs.resource === highlightedTerm.iri
-              }
-              language={annotationLanguage}
-              {...attribs}
-            >
-              {children}
-            </Annotation>
+            <React.Fragment key={node.attribs.about}>{children}</React.Fragment>
           );
-        },
-      },
-      {
-        // Anything else
-        shouldProcessNode: trueFunc,
-        processNode: processNodeDefinitions.processDefaultNode,
-      },
-    ];
+        }
+        const sticky = stickyAnnotationId === node.attribs.about;
 
-    return htmlToReactParser.parseWithInstructions(
-      HtmlParserUtils.dom2html(content),
-      trueFunc,
-      processingInstructions,
-      PREPROCESSING_INSTRUCTIONS
-    );
+        const attribs = HtmlParserUtils.resolveRDFAttributes(
+          node.attribs,
+          prefixMap
+        );
+
+        return (
+          <Annotation
+            key={node.attribs.about}
+            tag={node.name}
+            onRemove={onRemove}
+            onUpdate={onUpdate}
+            onResetSticky={onResetSticky}
+            onCreateTerm={onCreateTerm}
+            sticky={sticky}
+            text={HtmlDomUtils.getTextContent(node)}
+            accessLevel={accessLevel}
+            highlight={
+              highlightedTerm !== null &&
+              node.attribs.resource === highlightedTerm.iri
+            }
+            language={annotationLanguage}
+            {...attribs}
+          >
+            {children}
+          </Annotation>
+        );
+      },
+    };
+
+    return parse(HtmlParserUtils.dom2html(content), options);
   }, [
     prefixMap,
     stickyAnnotationId,

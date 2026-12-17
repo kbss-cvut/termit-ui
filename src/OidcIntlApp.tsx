@@ -7,8 +7,9 @@ import { useSelector } from "react-redux";
 import TermItState from "./model/TermItState";
 import BreadcrumbRoute from "./component/breadcrumb/BreadcrumbRoute";
 import Mask from "./component/misc/Mask";
-import OidcAuthWrapper from "./component/misc/oidc/OidcAuthWrapper";
-
+const OidcAuthWrapper = React.lazy(
+  () => import("./component/misc/oidc/OidcAuthWrapper")
+);
 const PublicMainView = React.lazy(() => import("./component/public/MainView"));
 const MainView = React.lazy(() => import("./component/MainView"));
 

@@ -41,7 +41,6 @@ import {
   CONTEXT as PAT_CONTEXT,
   PersonalAccessToken,
 } from "../model/PersonalAccessToken";
-import { DateTime } from "luxon";
 
 const USERS_ENDPOINT = "/users";
 
@@ -469,13 +468,13 @@ export function loadPersonalAccessTokens() {
   };
 }
 
-export function createNewPersonalAccessToken(expiration?: DateTime) {
+export function createNewPersonalAccessToken(expiration?: string) {
   const action = { type: ActionType.CREATE_PERSONAL_ACCESS_TOKEN };
   return (dispatch: ThunkDispatch) => {
     dispatch(asyncActionRequest(action));
     return Ajax.post(
       `${Constants.API_PREFIX}/users/current/tokens`,
-      param("expiration", expiration?.toISODate() || "")
+      param("expiration", expiration || "")
     )
       .then((data) => {
         dispatch(asyncActionSuccess(action));

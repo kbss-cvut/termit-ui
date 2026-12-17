@@ -1,6 +1,5 @@
 import * as React from "react";
 import { useState } from "react";
-import { DateTime } from "luxon";
 import { publishMessage } from "../../action/SyncActions";
 import Message from "../../model/Message";
 import MessageType from "../../model/MessageType";
@@ -18,10 +17,12 @@ interface PersonalAccessTokenCreationDialogProps {
   onCancel: () => void;
 }
 
-function isFuture(date: DateTime) {
-  const dateTime = date.startOf("day");
-  const now = DateTime.now().startOf("day");
-  return dateTime.toUnixInteger() > now.toUnixInteger();
+function isFuture(date: Date) {
+  const dateTime = new Date(date);
+  const now = new Date();
+  dateTime.setHours(0, 0, 0, 0);
+  now.setHours(0, 0, 0, 0);
+  return dateTime.getTime() > now.getTime();
 }
 
 const PersonalAccessTokenCreationDialog: React.FC<
@@ -32,15 +33,17 @@ const PersonalAccessTokenCreationDialog: React.FC<
   const dispatch: ThunkDispatch = useDispatch();
 
   const createNewToken = () => {
-    let expiration: DateTime | undefined = undefined;
+    let expiration: string | undefined = undefined;
     if (newExpirationValue.trim().length > 0) {
-      expiration = DateTime.fromFormat(newExpirationValue, "yyyy-MM-dd");
+      const parsed = new Date(newExpirationValue);
       let errorMessage: string | null = null;
 
-      if (!expiration.isValid) {
+      if (isNaN(parsed.getTime())) {
         errorMessage = i18n("profile.pat.error.invalidDate");
-      } else if (!isFuture(expiration)) {
+      } else if (!isFuture(parsed)) {
         errorMessage = i18n("profile.pat.error.notFuture");
+      } else {
+        expiration = newExpirationValue;
       }
 
       if (errorMessage) {

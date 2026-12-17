@@ -1,4 +1,5 @@
 /// <reference types="vitest" />
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import svgr from "vite-plugin-svgr";
@@ -21,8 +22,21 @@ export default defineConfig({
       : undefined,
   ],
   base: "./",
+  resolve: {
+    alias: [
+      // react-apexcharts imports "apexcharts/client"; redirect it to a slim
+      // bundle registering only the chart types this app uses
+      {
+        find: /^apexcharts\/client$/,
+        replacement: fileURLToPath(
+          new URL("./src/util/ApexChartsBundle.ts", import.meta.url)
+        ),
+      },
+    ],
+  },
   build: {
     outDir: "build", // CRA's default build output
+    chunkSizeWarningLimit: 600,
   },
   server: {
     port: 3000,

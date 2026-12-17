@@ -66,11 +66,6 @@ const TermDistribution: React.FC = () => {
       },
     },
     labels: sortOutedList.map((t) => t.label),
-    donut: {
-      total: {
-        show: true,
-      },
-    },
     chart: {
       events: {
         dataPointSelection(event: any, chartContext: any, config: any) {
