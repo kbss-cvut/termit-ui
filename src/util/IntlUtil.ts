@@ -3,8 +3,12 @@ import IntlData from "../model/IntlData";
 import BrowserStorage from "./BrowserStorage";
 import Utils from "./Utils";
 import ISO6391 from "iso-639-1";
+import TimeAgo from "javascript-time-ago";
+import timeagoEn from "javascript-time-ago/locale/en";
 
 import enMessages from "../i18n/en";
+
+TimeAgo.addLocale(timeagoEn);
 
 const messagesMap: Record<string, IntlData> = {
   en: enMessages,
@@ -17,15 +21,39 @@ const localeLoaders: Record<string, () => Promise<{ default: IntlData }>> = {
   de: () => import("../i18n/de"),
 };
 
+// TimeAgo locale data is loaded together with the corresponding messages
+const timeAgoLocaleLoaders: Record<
+  string,
+  () => Promise<{ default: Parameters<typeof TimeAgo.addLocale>[0] }>
+> = {
+  cs: () => import("javascript-time-ago/locale/cs"),
+  de: () => import("javascript-time-ago/locale/de"),
+};
+
+const registeredTimeAgoLocales = new Set(["en"]);
+
+async function ensureTimeAgoLocale(code: string): Promise<void> {
+  const loader = timeAgoLocaleLoaders[code];
+  if (loader && !registeredTimeAgoLocales.has(code)) {
+    registeredTimeAgoLocales.add(code);
+    TimeAgo.addLocale((await loader()).default);
+  }
+}
+
 /**
- * Asynchronously loads localization data for the specified language code and
- * makes it available to {@link loadLocalizationData}.
+ * Asynchronously loads localization data (messages and TimeAgo locale) for
+ * the specified language code and makes it available to
+ * {@link loadLocalizationData}.
  * @param code Short language code, e.g. "cs"
  */
 export async function ensureLocaleLoaded(code: string): Promise<IntlData> {
+  const tasks: Promise<unknown>[] = [ensureTimeAgoLocale(code)];
   if (!messagesMap[code] && localeLoaders[code]) {
-    messagesMap[code] = (await localeLoaders[code]()).default;
+    tasks.push(
+      localeLoaders[code]().then((m) => void (messagesMap[code] = m.default))
+    );
   }
+  await Promise.all(tasks);
   return messagesMap[code] || enMessages;
 }
 

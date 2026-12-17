@@ -1,5 +1,13 @@
-import { compact, JsonLdContext, JsonLdDictionary, JsonLdInput } from "jsonld";
+import type { JsonLdContext, JsonLdDictionary, JsonLdInput } from "jsonld";
 import Utils from "./Utils";
+
+// jsonld (+ rdf-canonize and uri-js) is several hundred kB; load it on
+// first use instead of in the entry-point bundle. All methods needing it
+// are already asynchronous, so callers are unaffected.
+let jsonldModule: Promise<typeof import("jsonld")> | undefined;
+function loadJsonLd(): Promise<typeof import("jsonld")> {
+  return (jsonldModule ??= import("jsonld"));
+}
 
 /**
  * Utility functions for processing JSON-LD data.
@@ -19,10 +27,12 @@ export default class JsonLdUtils {
     input: JsonLdInput,
     context: JsonLdContext
   ): Promise<T> {
-    return compact<T>(input, context).then((res) => {
-      res = JsonLdUtils.removeEmptyPluralLanguageContainers<T>(res, context);
-      return JsonLdUtils.resolveReferences<T>(res, new Map<string, object>());
-    });
+    return loadJsonLd()
+      .then(({ compact }) => compact<T>(input, context))
+      .then((res) => {
+        res = JsonLdUtils.removeEmptyPluralLanguageContainers<T>(res, context);
+        return JsonLdUtils.resolveReferences<T>(res, new Map<string, object>());
+      });
   }
 
   /**
@@ -79,7 +89,8 @@ export default class JsonLdUtils {
       return Promise.resolve([]);
     }
     const idMap = new Map<string, object>();
-    return compact(input, context)
+    return loadJsonLd()
+      .then(({ compact }) => compact(input, context))
       .then((res) => JsonLdUtils.loadArrayFromCompactedGraph<T>(res))
       .then((arr) =>
         arr.map((item) => JsonLdUtils.resolveReferences<T>(item, idMap))
