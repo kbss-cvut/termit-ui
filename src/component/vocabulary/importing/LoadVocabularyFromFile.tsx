@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Alert, Modal, ModalBody, ModalHeader } from "reactstrap";
 import { useI18n } from "../../hook/useI18n";
 import PromiseTrackingMask from "../../misc/PromiseTrackingMask";
@@ -12,6 +12,8 @@ import TermItState from "../../../model/TermItState";
 import Tabs from "../../misc/Tabs";
 import { ImportTranslationsDialog } from "./ImportTranslationsDialog";
 import Utils from "../../../util/Utils";
+import ValidationResult from "../../../model/ValidationResult";
+import { ImportViolationsReport } from "./ImportViolationsReport";
 
 interface LoadVocabularyFromFileProps {
   showDialog: boolean;
@@ -29,14 +31,31 @@ export const LoadVocabularyFromFile: React.FC<LoadVocabularyFromFileProps> = ({
   const [selectedTab, setSelectedTab] = useState<string>(
     "vocabulary.summary.import.dialog.tab.replaceContent"
   );
+  const [failure, setFailure] = useState<{ violations?: ValidationResult[] }>();
+  const importAttempt = useRef(0);
   const onClose = () => {
+    importAttempt.current++;
     closeDialog();
     setSelectedTab("vocabulary.summary.import.dialog.tab.replaceContent");
+    setFailure(undefined);
   };
-  const onImportContent = (file: File) =>
-    trackPromise(onImport(file, false), "vocabulary-import").then(onClose);
-  const onImportTranslations = (file: File) => {
-    trackPromise(onImport(file, true), "vocabulary-import").then(onClose);
+  const submitImport = (file: File, translationsOnly: boolean) => {
+    const attempt = ++importAttempt.current;
+    return trackPromise(
+      onImport(file, translationsOnly),
+      "vocabulary-import"
+    ).then(
+      () => {
+        if (attempt === importAttempt.current) {
+          onClose();
+        }
+      },
+      (error: unknown) => {
+        if (attempt === importAttempt.current) {
+          setFailure({ violations: Array.isArray(error) ? error : undefined });
+        }
+      }
+    );
   };
   const downloadTemplate = () => {
     dispatch(downloadExcelTemplate());
@@ -48,11 +67,25 @@ export const LoadVocabularyFromFile: React.FC<LoadVocabularyFromFileProps> = ({
     (useSelector((state: TermItState) => state.vocabulary.termCount) || 0) > 0;
 
   return (
-    <>
-      <Modal isOpen={showDialog} toggle={onClose}>
-        <ModalHeader>
-          {i18n("vocabulary.summary.import.dialog.title")}
-        </ModalHeader>
+    <Modal
+      isOpen={showDialog}
+      toggle={onClose}
+      size={failure ? "lg" : undefined}
+    >
+      <ModalHeader toggle={failure ? onClose : undefined}>
+        {i18n(
+          failure
+            ? "vocabulary.import.error.message"
+            : "vocabulary.summary.import.dialog.title"
+        )}
+      </ModalHeader>
+      {failure ? (
+        failure.violations && (
+          <ModalBody>
+            <ImportViolationsReport violations={failure.violations} />
+          </ModalBody>
+        )
+      ) : (
         <ModalBody>
           <PromiseTrackingMask area="vocabulary-import" />
           <Tabs
@@ -99,7 +132,7 @@ export const LoadVocabularyFromFile: React.FC<LoadVocabularyFromFileProps> = ({
                   )}
                   <ImportVocabularyDialog
                     propKeyPrefix="vocabulary.summary.import"
-                    onCreate={onImportContent}
+                    onCreate={(file) => submitImport(file, false)}
                     onCancel={onClose}
                     allowRename={false}
                   />
@@ -107,7 +140,7 @@ export const LoadVocabularyFromFile: React.FC<LoadVocabularyFromFileProps> = ({
               ),
               "vocabulary.summary.import.dialog.tab.translations": (
                 <ImportTranslationsDialog
-                  onSubmit={onImportTranslations}
+                  onSubmit={(file) => submitImport(file, true)}
                   onCancel={onClose}
                   onDownloadTemplate={downloadTranslationsTemplate}
                 />
@@ -116,8 +149,8 @@ export const LoadVocabularyFromFile: React.FC<LoadVocabularyFromFileProps> = ({
             changeTab={setSelectedTab as (t: string) => void}
           />
         </ModalBody>
-      </Modal>
-    </>
+      )}
+    </Modal>
   );
 };
 
