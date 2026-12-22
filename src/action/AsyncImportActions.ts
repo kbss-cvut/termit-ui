@@ -49,32 +49,7 @@ export function importIntoExistingVocabulary(
     )
       .then(() => processSuccess(dispatch, action, data, false))
       .then(() => dispatch(loadVocabulary(vocabularyIri)))
-      .catch(async (error: ErrorData & JsonLdDictionary) => {
-        if (error.status === Constants.STATUS_CONFLICT) {
-          // Ajax merges array response bodies into the error as numeric keys.
-          const entries = Object.keys(error).filter((key) => /^\d+$/.test(key));
-          const report = entries.length
-            ? entries.map((key) => error[key] as JsonLdDictionary)
-            : error["@graph"]
-            ? { "@context": error["@context"], "@graph": error["@graph"] }
-            : undefined;
-          if (report) {
-            const violations =
-              await JsonLdUtils.compactAndResolveReferencesAsArray<ValidationResult>(
-                report,
-                VALIDATION_RESULT_CONTEXT
-              );
-            if (
-              violations.length &&
-              violations.every((result) => result.term?.iri)
-            ) {
-              dispatch(asyncActionFailure(action, error));
-              throw violations;
-            }
-          }
-        }
-        return processError(dispatch, action)(error);
-      });
+      .catch(processImportError(dispatch, action));
   };
 }
 export function getAvailableVocabularies() {
@@ -105,14 +80,17 @@ export function importSkosAsNewVocabulary(data: File, rename: Boolean) {
     dispatch(asyncActionRequest(action, true));
     return Ajax.post(
       `${Constants.API_PREFIX}/vocabularies/import`,
-      contentType(Constants.MULTIPART_FORM_DATA).formData(formData)
+      contentType(Constants.MULTIPART_FORM_DATA)
+        .formData(formData)
+        .accept(Constants.JSON_LD_MIME_TYPE)
+        .preserveAcceptHeaderInPost()
     )
       .then((response) => {
         processSuccess(dispatch, action, data);
         return response.headers[Constants.Headers.LOCATION];
       })
-      .catch((error) => {
-        processError(dispatch, action)(error);
+      .catch(async (error) => {
+        await processImportError(dispatch, action)(error);
         return undefined;
       });
   };
@@ -178,6 +156,35 @@ const processError =
     return dispatch(
       SyncActions.publishMessage(new Message(error, MessageType.ERROR))
     );
+  };
+
+const processImportError =
+  (dispatch: ThunkDispatch, action: Action) =>
+  async (error: ErrorData & JsonLdDictionary) => {
+    if (error.status === Constants.STATUS_CONFLICT) {
+      // Ajax merges array response bodies into the error as numeric keys.
+      const entries = Object.keys(error).filter((key) => /^\d+$/.test(key));
+      const report = entries.length
+        ? entries.map((key) => error[key] as JsonLdDictionary)
+        : error["@graph"]
+        ? { "@context": error["@context"], "@graph": error["@graph"] }
+        : undefined;
+      if (report) {
+        const violations =
+          await JsonLdUtils.compactAndResolveReferencesAsArray<ValidationResult>(
+            report,
+            VALIDATION_RESULT_CONTEXT
+          );
+        if (
+          violations.length &&
+          violations.every((result) => result.term?.iri)
+        ) {
+          dispatch(asyncActionFailure(action, error));
+          throw violations;
+        }
+      }
+    }
+    return processError(dispatch, action)(error);
   };
 
 export function downloadExcelTemplate(translationsOnly: boolean = false) {

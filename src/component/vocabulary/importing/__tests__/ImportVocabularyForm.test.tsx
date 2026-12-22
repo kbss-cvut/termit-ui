@@ -1,7 +1,7 @@
 import { renderWithIntl } from "../../../../__tests__/environment/Environment";
-import ImportVocabularyDialog from "../ImportVocabularyDialog";
+import ImportVocabularyForm from "../ImportVocabularyForm";
 
-describe("ImportVocabularyDialog", () => {
+describe("ImportVocabularyForm", () => {
   let onCreate: (file: File, rename: Boolean) => any;
   let onCancel: () => void;
 
@@ -13,7 +13,7 @@ describe("ImportVocabularyDialog", () => {
   describe("allowRename", () => {
     it("renders rename checkbox when allowRename is true", () => {
       const { container } = renderWithIntl(
-        <ImportVocabularyDialog
+        <ImportVocabularyForm
           propKeyPrefix="vocabulary.import"
           onCreate={onCreate}
           onCancel={onCancel}
@@ -27,7 +27,7 @@ describe("ImportVocabularyDialog", () => {
 
     it("does not render rename checkbox when allowRename is false", () => {
       const { container } = renderWithIntl(
-        <ImportVocabularyDialog
+        <ImportVocabularyForm
           propKeyPrefix="vocabulary.summary.import"
           onCreate={onCreate}
           onCancel={onCancel}

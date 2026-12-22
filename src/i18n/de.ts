@@ -473,6 +473,10 @@ const de: IntlData = {
       "Die importierte Datei muss im SKOS-Format vorliegen. ",
     "vocabulary.import.title": "Vokabular importieren",
     "vocabulary.import.success": "Vokabular erfolgreich importiert.",
+    "vocabulary.import.error.message":
+      "Das Vokabular konnte nicht importiert werden.",
+    "vocabulary.import.error.validation":
+      "Das importierte Vokabular hat die Validierung nicht bestanden.",
     "vocabulary.import.allow-changing-identifiers":
       "Sich ändernde Bezeichner erlauben",
     "vocabulary.import.allow-changing-identifiers.tooltip":

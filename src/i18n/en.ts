@@ -471,6 +471,8 @@ const en: IntlData = {
     "vocabulary.import.success": "Vocabulary successfully imported.",
     "vocabulary.import.success.message": "Vocabulary successfully imported.",
     "vocabulary.import.error.message": "Failed to import vocabulary.",
+    "vocabulary.import.error.validation":
+      "Imported vocabulary does not pass validation",
     "vocabulary.import.allow-changing-identifiers":
       "Allow changing identifiers",
     "vocabulary.import.allow-changing-identifiers.tooltip":
