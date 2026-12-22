@@ -4,7 +4,7 @@ import { useI18n } from "../../hook/useI18n";
 import PromiseTrackingMask from "../../misc/PromiseTrackingMask";
 import { trackPromise } from "react-promise-tracker";
 import { FormattedMessage } from "react-intl";
-import ImportVocabularyDialog from "./ImportVocabularyDialog";
+import ImportVocabularyForm from "./ImportVocabularyForm";
 import { useDispatch, useSelector } from "react-redux";
 import { ThunkDispatch } from "../../../util/Types";
 import { downloadExcelTemplate } from "../../../action/AsyncImportActions";
@@ -75,7 +75,7 @@ export const LoadVocabularyFromFile: React.FC<LoadVocabularyFromFileProps> = ({
       <ModalHeader toggle={failure ? onClose : undefined}>
         {i18n(
           failure
-            ? "vocabulary.import.error.message"
+            ? "vocabulary.import.error.validation"
             : "vocabulary.summary.import.dialog.title"
         )}
       </ModalHeader>
@@ -130,7 +130,7 @@ export const LoadVocabularyFromFile: React.FC<LoadVocabularyFromFileProps> = ({
                       <FormattedMessage id="vocabulary.summary.import.nonEmpty.warning" />
                     </Alert>
                   )}
-                  <ImportVocabularyDialog
+                  <ImportVocabularyForm
                     propKeyPrefix="vocabulary.summary.import"
                     onCreate={(file) => submitImport(file, false)}
                     onCancel={onClose}

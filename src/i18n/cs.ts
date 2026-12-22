@@ -476,6 +476,7 @@ const cs: IntlData = {
     "vocabulary.import.success": "Slovník úspěšně importován.",
     "vocabulary.import.success.message": "Slovník úspěšně importován.",
     "vocabulary.import.error.message": "Slovník se nepodařilo naimportovat.",
+    "vocabulary.import.error.validation": "Validace odhalila při importu chyby",
     "vocabulary.import.allow-changing-identifiers":
       "Povolit změnu identifikátorů",
     "vocabulary.import.allow-changing-identifiers.tooltip":

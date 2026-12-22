@@ -5,14 +5,14 @@ import UploadFile from "../../resource/file/UploadFile";
 import CustomCheckBoxInput from "../../misc/CustomCheckboxInput";
 import "./ImportVocabularyDialog.scss";
 
-interface ImportVocabularyDialogProps {
+interface ImportVocabularyFormProps {
   propKeyPrefix: string;
   onCreate: (file: File, rename: boolean) => any;
   onCancel: () => void;
   allowRename?: boolean;
 }
 
-const ImportVocabularyDialog = (props: ImportVocabularyDialogProps) => {
+const ImportVocabularyForm = (props: ImportVocabularyFormProps) => {
   const { i18n } = useI18n();
   const [file, setFile] = useState<File>();
   const [rename, setRename] = useState<boolean>(false);
@@ -69,4 +69,4 @@ const ImportVocabularyDialog = (props: ImportVocabularyDialogProps) => {
   );
 };
 
-export default ImportVocabularyDialog;
+export default ImportVocabularyForm;
