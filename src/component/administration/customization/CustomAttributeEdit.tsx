@@ -98,7 +98,10 @@ export const CustomAttributeEdit: React.FC = () => {
     () => customAttributes.find((p) => p.iri.endsWith("/" + name)),
     [customAttributes, name]
   );
-  const editingMode = React.useMemo(() => name !== "create", [name]);
+  const editingMode = React.useMemo(
+    () => name !== undefined && name !== "create",
+    [name]
+  );
 
   React.useEffect(() => {
     dispatch(getCustomAttributes());
